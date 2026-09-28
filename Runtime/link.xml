@@ -1,0 +1,5 @@
+<linker>
+  <assembly fullname="Geurts.GameForge.SaveLoad">
+    <type fullname="Geurts.GameForge.SaveLoad.SaveLoadBrick" preserve="all" />
+  </assembly>
+</linker>

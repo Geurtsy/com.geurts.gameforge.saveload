@@ -1,0 +1,21 @@
+{
+  "name": "Geurts.GameForge.SaveLoad.Editor",
+  "rootNamespace": "Geurts.GameForge.SaveLoad.Editor",
+  "references": [
+    "Geurts.GameForge.SaveLoad",
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.God.Editor",
+    "QFSW.QC"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "autoReferenced": true,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Sirenix.OdinInspector.Attributes.dll",
+    "Sirenix.OdinInspector.Editor.dll",
+    "Sirenix.Utilities.dll",
+    "Sirenix.Utilities.Editor.dll"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Geurts.GameForge.SaveLoad.Editor.Tests",
+  "rootNamespace": "Geurts.GameForge.SaveLoad.Tests",
+  "references": [
+    "Geurts.GameForge.SaveLoad",
+    "Geurts.GameForge.SaveLoad.Editor",
+    "Geurts.GameForge.God",
+    "Geurts.GameForge.God.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}
