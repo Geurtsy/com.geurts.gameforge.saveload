@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Target Unity 6000.6.3f1 and use EntityId for isolated Editor test object inventories.
+
 ## 0.1.0 — 2026-09-29
 
 - Establish the standalone Save and Load starter package.
