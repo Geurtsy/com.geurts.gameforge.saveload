@@ -3,6 +3,7 @@
 ## 0.2.0
 
 - Target Unity 6000.6.3f1 and use EntityId for isolated Editor test object inventories.
+- Require God 0.22.0 as the Unity 6000.6.3f1-compatible shared brick.
 
 ## 0.1.0 — 2026-09-29
 

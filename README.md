@@ -10,7 +10,7 @@ This release provides an informational Editor menu, a standalone UPM package and
 
 ## Install and update
 
-Install **Geurts Game Forge God 0.14.2 or later** first from its published source. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. This package references their actual installed assemblies and does not redistribute their assets. God is the only required Geurts brick; all peer-brick integrations remain optional.
+Install **Geurts Game Forge God 0.22.0 or later** first from its published source. Import licensed **Odin Inspector** and **Quantum Console** separately through their supported distributions. This package references their actual installed assemblies and does not redistribute their assets. God is the only required Geurts brick; all peer-brick integrations remain optional.
 
 After this release is published and catalogued, open **Tools > Geurts Game Forge > Game Forge God**, refresh the catalogue and install this brick. To update an installed copy, check for updates and use God's explicit Update action. A catalogue refresh alone does not update installed packages. For a development checkout, use Unity Package Manager's **Install package from disk** and select this repository's root package.json. Private repository access requires an authenticated Git client.
 
