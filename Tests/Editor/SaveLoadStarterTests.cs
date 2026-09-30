@@ -44,7 +44,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
         {
             string storePath = Path.Combine(Path.GetTempPath(), "GeurtsStarterTests", Guid.NewGuid().ToString("N"));
             string[] beforeScenes = SceneState();
-            int[] beforeObjects = SceneObjects();
+            ulong[] beforeObjects = SceneObjects();
             var brick = new SaveLoadBrick();
             brick.Stop();
             brick.Stop();
@@ -70,7 +70,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
         {
             SaveLoadWindow existing = Resources.FindObjectsOfTypeAll<SaveLoadWindow>().FirstOrDefault();
             string[] beforeScenes = SceneState();
-            int[] beforeObjects = SceneObjects();
+            ulong[] beforeObjects = SceneObjects();
             string settingsPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "ProjectSettings", "GeurtsGameForge", SaveLoadBrick.PackageId + ".json"));
             byte[] beforeSettings = File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null;
             SaveLoadWindow window = null;
