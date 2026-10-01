@@ -1,6 +1,6 @@
 # Geurts Game Forge Save and Load
 
-**Version:** 0.2.0 · **Package:** com.geurts.gameforge.saveload · **Unity:** 6000.6.3f1
+**Version:** 0.2.2 · **Package:** com.geurts.gameforge.saveload · **Unity:** 6000.6.3f1
 
 ## Starter package
 

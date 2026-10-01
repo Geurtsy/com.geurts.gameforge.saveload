@@ -11,7 +11,7 @@ namespace Geurts.GameForge.SaveLoad
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.saveload";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.2.1";
+        public const string PackageVersion = "0.2.2";
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Save and Load";
 
