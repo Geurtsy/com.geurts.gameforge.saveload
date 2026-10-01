@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.saveload",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "displayName": "Geurts Game Forge Save and Load",
   "description": "Starter package for planned save and load functionality. Includes an informational Editor menu and God lifecycle registration; the planned runtime system is not implemented. Requires separately licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",

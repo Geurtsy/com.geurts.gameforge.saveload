@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.2.1] - 2026-10-01
+
+- Adopt Commandments guidance names and canonical links; preserve package/API identities, Unity metadata GUIDs and existing consumer content.
+
 ## 0.2.0
 
 - Target Unity 6000.6.3f1 and use EntityId for isolated Editor test object inventories.
