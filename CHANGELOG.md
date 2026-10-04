@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Apply God0.33.1 canonical presentation to labelled boxed native foldouts with persistent expansion identity, closed Information text/icons and a pinned starter status. Preserve truthful future scope; no planned save/load gameplay functionality is implemented.
+- Preserve independent God embedding and package-action suppression across reconstruction while retaining standalone navigation. Opening/collapsing/rebuilding remains read-only and leaves scene/settings content intact.
+- Require God0.33.1 for supported automatic player assembly preservation after an actual Windows build exposed stripping of the unreferenced starter assembly.
+- Add two native menu-preservation regressions, current immutable-installation guidance and explicit CRLF source policy. Record isolated Editor, embedded and Windows evidence separately from rendered/physical acceptance.
+
 ## 0.2.2 - 2026-10-01
 
 - Align current package guide version and supported immutable installation example with the coordinated Commandments release. No behavior, API or Unity GUID changes.
