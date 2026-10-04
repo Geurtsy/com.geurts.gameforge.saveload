@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.saveload",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "displayName": "Geurts Game Forge Save and Load",
   "description": "Starter package for planned save and load functionality. Includes an informational Editor menu and God lifecycle registration; the planned runtime system is not implemented. Requires separately licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
@@ -16,7 +16,7 @@
   "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/main/README.md",
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/main/CHANGELOG.md",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.22.0",
+    "com.geurts.gameforge.god": "0.33.0",
     "com.unity.modules.uielements": "1.0.0"
   }
 }

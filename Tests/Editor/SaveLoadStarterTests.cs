@@ -29,7 +29,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
             Assert.That(package.version, Is.EqualTo(brick.Version));
             Assert.That(brick.Dependencies, Is.EqualTo(new[] { BrickHost.GodId }));
             Assert.That(package.dependencies.Count(dependency => dependency.name.StartsWith("com.geurts.", StringComparison.Ordinal)), Is.EqualTo(1));
-            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.22.0"));
+            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.33.0"));
             Assert.That(typeof(SaveLoadBrick).GetCustomAttribute<BrickAttribute>(), Is.Not.Null);
             Assert.That(typeof(SaveLoadBrick).GetCustomAttribute<PreserveAttribute>(), Is.Not.Null);
             Assert.That(File.ReadAllText(Path.Combine(package.resolvedPath, "Runtime", "link.xml")), Does.Contain(typeof(SaveLoadBrick).FullName));
@@ -95,6 +95,48 @@ namespace Geurts.GameForge.SaveLoad.Tests
             {
                 if (existing == null && window != null) window.Close();
             }
+        }
+
+        [Test]
+        public void CollapsedStarterSectionsRetainScopeIconsAndReadOnlyControls()
+        {
+            string[] scenes = SceneState(); ulong[] objects = SceneObjects();
+            var window = ScriptableObject.CreateInstance<SaveLoadWindow>();
+            try
+            {
+                window.CreateGUI(); var root = window.rootVisualElement;
+                Assert.That(root.Q<Label>("starter-status").GetFirstAncestorOfType<ScrollView>(), Is.Null);
+                foreach (string name in new[] { "starter-purpose", "starter-release", "starter-updates" })
+                {
+                    var section = root.Q<Foldout>(name); Assert.That(section, Is.Not.Null);
+                    section.value = false; Assert.That(section.text, Does.Contain("Information"));
+                    Assert.That(section.Q<Toggle>().Q<Image>().image, Is.Not.Null);
+                    section.value = true;
+                }
+                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("not implemented yet"));
+                Assert.That(root.Q<Button>("open-game-forge-god"), Is.Not.Null);
+                Assert.That(root.Q<Button>("open-repository"), Is.Not.Null);
+                Assert.That(SceneState(), Is.EqualTo(scenes)); Assert.That(SceneObjects(), Is.EqualTo(objects));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(window); }
+        }
+
+        [Test]
+        public void IndependentEmbeddedRebuildSuppressesPackageActionsWithoutChangingStandalone()
+        {
+            var embedded = ScriptableObject.CreateInstance<SaveLoadWindow>();
+            var standalone = ScriptableObject.CreateInstance<SaveLoadWindow>();
+            try
+            {
+                embedded.hideFlags = HideFlags.HideAndDontSave; standalone.CreateGUI();
+                embedded.CreateGUI(); embedded.CreateGUI();
+                Assert.That(embedded.rootVisualElement.Q<Button>("open-game-forge-god"), Is.Null);
+                Assert.That(embedded.rootVisualElement.Q<VisualElement>(className: "forge-package-management"), Is.Null);
+                Assert.That(embedded.rootVisualElement.Q<Label>("release-scope").text, Does.Contain("not implemented yet"));
+                Assert.That(standalone.rootVisualElement.Q<Button>("open-game-forge-god"), Is.Not.Null);
+                Assert.That(standalone.rootVisualElement.Q<Button>("open-repository"), Is.Not.Null);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(embedded); UnityEngine.Object.DestroyImmediate(standalone); }
         }
 
         private static string[] SceneState()

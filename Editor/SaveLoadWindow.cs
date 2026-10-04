@@ -35,24 +35,22 @@ namespace Geurts.GameForge.SaveLoad.Editor
             header.Add(Text("Geurts Game Forge", "forge-eyebrow"));
             header.Add(Text("Save and Load", "forge-title"));
             header.Add(Text("Starter package · " + SaveLoadBrick.PackageVersion, name: "starter-status"));
-            scroll.Add(header);
+            root.Insert(0, header);
 
-            var plan = new VisualElement();
-            plan.AddToClassList("forge-card");
-            plan.Add(Text("What will be made", "forge-eyebrow"));
+            var plan = Section("What will be made", "starter-purpose", true);
             plan.Add(Text("This brick will provide reusable support for saving and loading game data, with clear entry points for games to supply their own data and storage needs. Future work will define explicit save and load operations and useful result reporting, while keeping integrations with other bricks optional.", name: "planned-purpose"));
             scroll.Add(plan);
 
-            var release = new VisualElement();
-            release.AddToClassList("forge-card");
-            release.Add(Text("Available in this release", "forge-eyebrow"));
+            var release = Section("Available in this release", "starter-release", true);
             release.Add(Text("This release provides this information menu and a registered package identity for future updates. The planned functionality is not implemented yet.", name: "release-scope"));
             release.Add(Text("God may show the package lifecycle as Running. That means registration is active; it does not mean the planned system is available.", "forge-secondary"));
             scroll.Add(release);
 
-            var updates = new VisualElement();
-            updates.AddToClassList("forge-card");
-            updates.Add(Text("Install and update", "forge-eyebrow"));
+            // God's independent hidden owner must not recreate package actions on a late rebuild.
+            if ((hideFlags & HideFlags.HideAndDontSave) == HideFlags.HideAndDontSave) return;
+
+            var updates = Section("Install and update", "starter-updates", false);
+            updates.AddToClassList("forge-package-management");
             updates.Add(Text("Open Game Forge God, refresh the catalogue, then check this brick for updates. Installation and updates use God's existing explicit package actions."));
             var manager = new Button(BrickManagerWindow.Open)
             {
@@ -70,6 +68,20 @@ namespace Geurts.GameForge.SaveLoad.Editor
             });
             updates.Add(Text(SaveLoadBrick.PackageId, "forge-secondary"));
             scroll.Add(updates);
+        }
+
+        // There are no authoring values or save/load operations to validate in this starter.
+        // Static scope information stays visible in each native collapsed header with its icon.
+        private static Foldout Section(string title, string name, bool expanded)
+        {
+            var section = new Foldout { text = title + " · Information", name = name,
+                value = expanded, viewDataKey = SaveLoadBrick.PackageId + "." + name };
+            section.AddToClassList("forge-card");
+            var toggle = section.Q<Toggle>();
+            var icon = new Image { image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION) };
+            icon.style.width = 20; icon.style.height = 20; icon.style.marginRight = 6; toggle.Add(icon);
+            var label = toggle.Q<Label>(); if (label != null) { label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; }
+            return section;
         }
 
         private static Label Text(string value, string className = null, string name = null)
