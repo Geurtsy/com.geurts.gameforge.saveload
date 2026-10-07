@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 - 2026-10-07
+
+- Add versioned AI capability declarations and a documentation/source-evidence release gate.
+- Add structured supported owner operations and read-only inspection, retaining existing APIs, lifecycle and required reviews.
+
+
 ## 0.3.0
 
 - Apply God0.33.1 canonical presentation to labelled boxed native foldouts with persistent expansion identity, closed Information text/icons and a pinned starter status. Preserve truthful future scope; no planned save/load gameplay functionality is implemented.

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.saveload",
+  "packageVersion": "0.3.1",
+  "maturity": "starter",
+  "prerequisites": [
+    {
+      "id": "com.geurts.gameforge.god",
+      "kind": "package",
+      "minimumVersion": "0.35.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "com.unity.modules.uielements",
+      "kind": "package",
+      "minimumVersion": "1.0.0",
+      "required": true,
+      "detail": "Exact minimum dependency declared by this release."
+    },
+    {
+      "id": "odin_inspector",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Odin Inspector through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "quantum_console",
+      "kind": "licensed_integration",
+      "minimumVersion": "",
+      "required": true,
+      "detail": "Import licensed Quantum Console through its supported distribution; declaration does not prove vendor readiness."
+    }
+  ],
+  "features": [
+    {
+      "id": "informational_starter",
+      "description": "Informational brick registration only; no gameplay persistence API.",
+      "implemented": true,
+      "maturity": "starter",
+      "provider": "none",
+      "operations": [],
+      "validation": [
+        "metadata_and_existing_owner_contract"
+      ]
+    },
+    {
+      "id": "gameplay_persistence",
+      "description": "Gameplay save/load, slots and migrations are planned.",
+      "implemented": false,
+      "maturity": "planned",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "not_implemented"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "id": "inspect_sources",
+      "description": "Read-only supported owner source rules. No deep/runtime checks.",
+      "source": "Editor/SaveLoadAutomationProvider.cs",
+      "symbol": "SaveLoadAutomationProvider",
+      "confirmationRequired": false
+    }
+  ],
+  "validation": {
+    "unityVersion": "6000.6.3f1",
+    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "unverified": [
+      "Interactive desktop and physical input acceptance.",
+      "Declared runtime features have not been exercised by merely capturing a report."
+    ]
+  }
+}

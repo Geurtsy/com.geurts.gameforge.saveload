@@ -1,6 +1,6 @@
 # Geurts Game Forge Save and Load
 
-**Version:** 0.3.0 · **Package:** com.geurts.gameforge.saveload · **Unity:** 6000.6.3f1
+**Version:** 0.3.1 · **Package:** com.geurts.gameforge.saveload · **Unity:** 6000.6.3f1
 
 ## Starter package
 
@@ -30,3 +30,16 @@ Read the consuming project's active Geurts documentation entry and manifest befo
 ## Validation
 
 See [current scoped authoring validation](Documentation~/AuthoringValidation.md) and [repeatable checks and historical evidence](Documentation~/Validation.md). Native tests and operation checks remain separate from rendered/physical acceptance. Independently publish each new version with matching package.json, runtime version and changelog, then pin its published immutable commit in the authoritative catalogue.
+
+<!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
+```json
+{
+  "packageId": "com.geurts.gameforge.saveload",
+  "packageVersion": "0.3.1",
+  "dependencies": {
+    "com.geurts.gameforge.god": "0.35.0",
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}
+```
+<!-- GEURTS-RELEASE-CONTEXT:END -->
