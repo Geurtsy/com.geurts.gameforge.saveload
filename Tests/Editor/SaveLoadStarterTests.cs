@@ -97,6 +97,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
             }
         }
 
+        /// <summary>Verifies collapsed Starter Sections Retain Scope Icons And Read Only Controls.</summary>
         [Test]
         public void CollapsedStarterSectionsRetainScopeIconsAndReadOnlyControls()
         {
@@ -121,6 +122,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
             finally { UnityEngine.Object.DestroyImmediate(window); }
         }
 
+        /// <summary>Verifies independent Embedded Rebuild Suppresses Package Actions Without Changing Standalone.</summary>
         [Test]
         public void IndependentEmbeddedRebuildSuppressesPackageActionsWithoutChangingStandalone()
         {
