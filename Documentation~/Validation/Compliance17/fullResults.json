@@ -1,0 +1,38 @@
+{
+  "kind": "full",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "1dff14eaf37dff56a7ab6d337a9387d4d17cd3d9",
+  "startUtc": "2026-10-10 23:10:15Z",
+  "endUtc": "2026-10-10 23:10:54Z",
+  "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+  "passed": 5,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.CollapsedStarterSectionsRetainScopeIconsAndReadOnlyControls",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.IndependentEmbeddedRebuildSuppressesPackageActionsWithoutChangingStandalone",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PackageContractMatchesManifestAndPreservation",
+      "result": "Passed",
+      "reason": null
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
+      "result": "Passed",
+      "reason": null
+    }
+  ]
+}
