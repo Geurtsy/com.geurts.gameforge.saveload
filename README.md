@@ -4,7 +4,7 @@ See [release capabilities and supported AI usage](Documentation~/AIUsability.md)
 
 This release requires **God 0.35.0**. Optional peer integrations retain their existing boundaries.
 
-**Version:** 0.3.1 · **Package:** com.geurts.gameforge.saveload · **Unity:** 6000.6.3f1
+**Version:** 0.3.2 · **Package:** com.geurts.gameforge.saveload · **Unity:** 6000.6.3f1
 
 ## Starter package
 
@@ -39,7 +39,7 @@ See [current scoped authoring validation](Documentation~/AuthoringValidation.md)
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.3.1",
+  "packageVersion": "0.3.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.35.0",
     "com.unity.modules.uielements": "1.0.0"
