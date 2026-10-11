@@ -1,0 +1,166 @@
+// IMPORTANT: Follow the active Geurts technical, code, naming and folder techniques.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using UnityEngine;
+
+namespace Geurts.GameForge.SaveLoad
+{
+    [Serializable]
+    internal sealed class SaveEnvelope
+    {
+        public int formatVersion = 1;
+        public string profileId, slotId, savedUtc, progress, sessionId;
+        public bool cheatsEnabled;
+        public SavePart[] parts;
+        internal SaveMetadata Metadata => new SaveMetadata(progress, sessionId, cheatsEnabled, DateTime.Parse(savedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+    }
+
+    [Serializable]
+    internal sealed class SavePart { public string id, data; public int version; }
+
+    /// <summary>Bounded worker-thread file operations; no gameplay provider or Unity object is accessed here.</summary>
+    internal sealed class FileSaveStore
+    {
+        private static readonly byte[] _magic = Encoding.ASCII.GetBytes("GFGSAVE1");
+        private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
+        private readonly string _root;
+        private readonly Action _beforeCommit;
+        internal FileSaveStore(string root, Action beforeCommit = null)
+        { if (string.IsNullOrEmpty(root) || !Path.IsPathRooted(root)) throw new ArgumentException("An absolute local storage root is required."); _root = Path.GetFullPath(root); _beforeCommit = beforeCommit; Guard(_root); }
+
+        internal SaveEnvelope Read(SavePolicy policy, string slot, SAVE_SOURCE source, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            return Decode(PathFor(policy, slot, source == SAVE_SOURCE.BACKUP ? ".backup" : ".save"), policy, slot, token);
+        }
+
+        internal SaveMetadata Write(SavePolicy policy, SaveEnvelope envelope, CancellationToken token, Action<Action> commit)
+        {
+            string path = PathFor(policy, envelope.slotId, ".save"), backup = PathFor(policy, envelope.slotId, ".backup");
+            string directory = Path.GetDirectoryName(path);
+            token.ThrowIfCancellationRequested(); Guard(directory); Directory.CreateDirectory(directory); Guard(directory);
+            string lockPath = Path.Combine(directory, "profile.lock"); Guard(lockPath);
+            using (var ownership = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+            {
+                token.ThrowIfCancellationRequested(); Guard(path); Guard(backup);
+                if (File.Exists(path))
+                {
+                    SaveEnvelope old = Decode(path, policy, envelope.slotId, token);
+                    if (old.parts.Any(part => !envelope.parts.Any(next => next.id == part.id && next.version >= part.version)))
+                        throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Existing participant data is newer or belongs to a different provider set. Choose a new slot; existing bytes were retained.");
+                }
+                else if (Directory.EnumerateFiles(directory, "*.save", SearchOption.TopDirectoryOnly).Take(129).Count() >= policy.MaximumSlots)
+                    throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "The profile's named-slot limit is reached. Select an existing slot or deliberately author a higher bound.");
+
+                byte[] bytes = Encode(envelope, policy.MaximumBytes);
+                string temporary = Path.Combine(directory, envelope.slotId + "." + Guid.NewGuid().ToString("N") + ".tmp"); Guard(temporary);
+                bool created = false;
+                try
+                {
+                    using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 8192, FileOptions.WriteThrough))
+                    { created = true; token.ThrowIfCancellationRequested(); stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
+                    Decode(temporary, policy, envelope.slotId, token);
+                    _beforeCommit?.Invoke();
+                    commit(() =>
+                    {
+                        token.ThrowIfCancellationRequested(); Guard(path); Guard(backup); Guard(temporary);
+                        // File.Replace is the supported Windows atomic replacement boundary. No delete/move fallback is safe.
+                        if (File.Exists(path)) File.Replace(temporary, path, backup, true);
+                        else File.Move(temporary, path);
+                    });
+                    return envelope.Metadata;
+                }
+                finally
+                {
+                    // Only the regular temporary file created by this operation is eligible for cleanup.
+                    if (created && File.Exists(temporary)) { Guard(temporary); File.Delete(temporary); }
+                }
+            }
+        }
+
+        internal IReadOnlyList<SaveSlotInfo> List(SavePolicy policy, CancellationToken token)
+        {
+            string directory = Path.Combine(_root, policy.Id); Guard(directory);
+            if (!Directory.Exists(directory)) return Array.Empty<SaveSlotInfo>();
+            var paths = Directory.EnumerateFiles(directory, "*.save", SearchOption.TopDirectoryOnly).Take(129).OrderBy(value => value, StringComparer.Ordinal).ToArray();
+            if (paths.Length > 128) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "More than 128 primary files exist. Inspect storage manually; no files were removed.");
+            var slots = new List<SaveSlotInfo>();
+            foreach (string path in paths)
+            {
+                token.ThrowIfCancellationRequested(); string id = Path.GetFileNameWithoutExtension(path);
+                bool hasBackup = false;
+                try
+                {
+                    if (!SaveProfile.ValidId(id)) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Filename is not a supported slot ID.");
+                    string backup = PathFor(policy, id, ".backup"); Guard(backup);
+                    hasBackup = File.Exists(backup); var envelope = Decode(path, policy, id, token);
+                    slots.Add(new SaveSlotInfo(id, SAVE_STATUS.SUCCEEDED, "Valid primary save.", envelope.Metadata, hasBackup));
+                }
+                catch (SaveFailure error) { slots.Add(new SaveSlotInfo(id, error.Status, error.Message, null, hasBackup)); }
+                catch (IOException error) { slots.Add(new SaveSlotInfo(id, SAVE_STATUS.IO_FAILED, error.Message, null, hasBackup)); }
+            }
+            return slots.AsReadOnly();
+        }
+
+        private string PathFor(SavePolicy policy, string slot, string suffix)
+        {
+            if (!SaveProfile.ValidId(slot)) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Slot ID must use lowercase snake_case, at most 48 characters, excluding Windows device names.");
+            string path = Path.Combine(_root, policy.Id, slot + suffix); Guard(path); return path;
+        }
+
+        private static byte[] Encode(SaveEnvelope envelope, int maximumBytes)
+        {
+            byte[] payload = _utf8.GetBytes(JsonUtility.ToJson(envelope));
+            if (payload.Length > maximumBytes - 44) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Captured data exceeds Maximum Bytes; the previous save was retained.");
+            using (var stream = new MemoryStream(payload.Length + 44))
+            using (var writer = new BinaryWriter(stream, _utf8, true))
+            using (var hash = SHA256.Create())
+            { writer.Write(_magic); writer.Write(payload.Length); writer.Write(hash.ComputeHash(payload)); writer.Write(payload); writer.Flush(); return stream.ToArray(); }
+        }
+
+        private static SaveEnvelope Decode(string path, SavePolicy policy, string slot, CancellationToken token)
+        {
+            Guard(path); if (!File.Exists(path)) throw new SaveFailure(SAVE_STATUS.NOT_FOUND, "The selected save file does not exist.");
+            byte[] payload;
+            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            using (var reader = new BinaryReader(stream, _utf8, true))
+            {
+                if (stream.Length < 44 || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
+                if (!reader.ReadBytes(8).SequenceEqual(_magic)) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save header is invalid; bytes were retained.");
+                int length = reader.ReadInt32(); byte[] expected = reader.ReadBytes(32);
+                if (length != stream.Length - 44) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save payload is truncated or has trailing bytes; bytes were retained.");
+                token.ThrowIfCancellationRequested(); payload = reader.ReadBytes(length);
+                using (var hash = SHA256.Create()) if (!hash.ComputeHash(payload).SequenceEqual(expected)) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save checksum differs; use an explicit backup load or another slot.");
+            }
+            SaveEnvelope envelope;
+            try { envelope = JsonUtility.FromJson<SaveEnvelope>(_utf8.GetString(payload)); }
+            catch (Exception error) when (error is ArgumentException || error is DecoderFallbackException) { throw new SaveFailure(SAVE_STATUS.CORRUPT, "Invalid save payload: " + error.Message); }
+            if (envelope == null) throw new SaveFailure(SAVE_STATUS.CORRUPT, "The save has no envelope.");
+            if (envelope.formatVersion != 1) throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Unsupported gameplay envelope version " + envelope.formatVersion + "; bytes were retained.");
+            if (envelope.profileId != policy.Id || envelope.slotId != slot || envelope.progress == null || envelope.progress.Length > 2000 || envelope.sessionId == null || envelope.sessionId.Length > 128 ||
+                !DateTime.TryParse(envelope.savedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var time) || time.Kind != DateTimeKind.Utc ||
+                envelope.parts == null || envelope.parts.Length == 0 || envelope.parts.Length > 128 || envelope.parts.Any(part => part == null || !SaveProfile.ValidId(part.id) || part.version < 1 || part.data == null) ||
+                envelope.parts.Select(part => part.id).Distinct(StringComparer.Ordinal).Count() != envelope.parts.Length)
+                throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save identities, metadata or participant declarations are invalid; bytes were retained.");
+            token.ThrowIfCancellationRequested(); return envelope;
+        }
+
+        private static void Guard(string path)
+        {
+            string absolute = Path.GetFullPath(path);
+            if (absolute.Length >= 260) throw new IOException("Save path exceeds the supported Windows path bound: " + absolute);
+            for (string current = absolute; !string.IsNullOrEmpty(current); current = Path.GetDirectoryName(current))
+            {
+                try { if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new IOException("Save storage contains a symbolic link or junction: " + current); }
+                catch (FileNotFoundException) { }
+                catch (DirectoryNotFoundException) { }
+            }
+        }
+    }
+}

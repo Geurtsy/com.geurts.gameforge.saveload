@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.3.2",
-  "previousVersion": "0.3.1",
+  "packageVersion": "0.4.0",
+  "previousVersion": "0.3.2",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "README.md"
@@ -15,6 +15,10 @@
     {
       "source": "Tools~/Examples/AutomationExample.cs",
       "symbol": "GeurtsGameForgeSaveandLoadAutomationExample"
+    },
+    {
+      "source": "Tools~/Examples/GameplayExample.cs",
+      "symbol": "GeurtsGameForgeSaveLoadGameplayExample"
     }
   ]
 }

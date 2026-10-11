@@ -1,0 +1,202 @@
+// IMPORTANT: Follow the active Geurts technical, code, lifecycle, diagnostics and folder techniques.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Geurts.GameForge.God;
+
+namespace Geurts.GameForge.SaveLoad
+{
+    /// <summary>Local persistence coordinator. Provider callbacks and migration registration belong to the creating Unity thread.</summary>
+    public sealed class SaveLoadService : ISaveLoadService, IDisposable
+    {
+        private readonly FileSaveStore _store;
+        private readonly Func<IForgeGameplaySession> _session;
+        private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
+        private readonly object _lifetimeGate = new object();
+        private readonly int _threadId = Thread.CurrentThread.ManagedThreadId;
+        private readonly Dictionary<(string id, int version), ISaveMigration> _migrations = new Dictionary<(string, int), ISaveMigration>();
+        private Task _fileWork;
+        private bool _stopped;
+        private int _busy;
+        private bool _loadedCheats;
+        private string _loadedSessionId = "";
+        public bool Available { get { lock (_lifetimeGate) return !_stopped; } }
+        internal SaveLoadService(string root, Func<IForgeGameplaySession> session = null, Action beforeCommit = null)
+        { _store = new FileSaveStore(root, beforeCommit); _session = session; }
+
+        /// <inheritdoc/>
+        public Task<SaveResult> SaveAsync(SaveProfile profile, string slotId, IReadOnlyList<ISaveParticipant> participants, SaveMetadata metadata = null, CancellationToken cancellation = default)
+            => Run(cancellation, async token =>
+            {
+                SavePolicy policy = Policy(profile); var providers = Providers(policy, participants); CheckAuthority(policy);
+                if (!SaveProfile.ValidId(slotId)) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Choose a valid slot ID.");
+                metadata = metadata ?? new SaveMetadata();
+                var session = _session?.Invoke(); var flags = session != null && session.Active ? session.CaptureSave() : null;
+                string sessionId = flags?.SessionId ?? (metadata.SessionId.Length > 0 ? metadata.SessionId : _loadedSessionId);
+                bool cheats = metadata.CheatsEnabled || _loadedCheats || (flags?.CheatsEnabled ?? false) || (session?.CheatsEnabled ?? false) || policy.CheatPolicy == FORGE_CHEAT_POLICY.REQUIRED;
+                if (metadata.Progress.Length > 2000 || sessionId.Length > 128) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Progress is limited to 2000 characters and session identity to 128.");
+                var parts = new List<SavePart>(); int bytes = 0;
+                for (int index = 0; index < providers.Length; index++)
+                {
+                    var provider = providers[index]; string id = provider.Id; int version = provider.SchemaVersion;
+                    token.ThrowIfCancellationRequested(); EnsureAvailable();
+                    string data;
+                    try { data = provider.Capture(); }
+                    catch (Exception error) { throw new SaveFailure(SAVE_STATUS.PROVIDER_FAILED, provider.Id + " capture failed: " + error.Message); }
+                    CheckData(data, policy); bytes = checked(bytes + System.Text.Encoding.UTF8.GetByteCount(data));
+                    if (bytes > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Captured participant data exceeds Maximum Bytes.");
+                    if (provider.Id != id || provider.SchemaVersion != version) throw new SaveFailure(SAVE_STATUS.PROVIDER_FAILED, "Provider identity or schema changed during capture.");
+                    parts.Add(new SavePart { id = id, version = version, data = data });
+                }
+                var envelope = new SaveEnvelope { profileId = policy.Id, slotId = slotId, savedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
+                    progress = metadata.Progress, sessionId = sessionId, cheatsEnabled = cheats, parts = parts.ToArray() };
+                SaveMetadata saved = await Io(() => _store.Write(policy, envelope, token, action => Commit(token, action)), token);
+                return new SaveResult(SAVE_STATUS.SUCCEEDED, "Save committed. The previous successful primary, when present, is retained as the backup.", saved);
+            });
+
+        /// <inheritdoc/>
+        public Task<SaveResult> LoadAsync(SaveProfile profile, string slotId, IReadOnlyList<ISaveParticipant> participants, SAVE_SOURCE source = SAVE_SOURCE.PRIMARY, CancellationToken cancellation = default)
+            => Run(cancellation, async token =>
+            {
+                SavePolicy policy = Policy(profile); var providers = Providers(policy, participants); CheckAuthority(policy);
+                if (!Enum.IsDefined(typeof(SAVE_SOURCE), source)) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Choose Primary or Backup explicitly.");
+                var versions = providers.Select(provider => provider.SchemaVersion).ToArray();
+                // Freeze migration admission before yielding; provider callbacks remain on the caller's Unity context.
+                var migrations = new Dictionary<(string, int), ISaveMigration>(_migrations);
+                SaveEnvelope envelope = await Io(() => _store.Read(policy, slotId, source, token), token);
+                EnsureThread(); token.ThrowIfCancellationRequested(); EnsureAvailable(); CheckAuthority(policy);
+                if (envelope.parts.Length != providers.Length || envelope.parts.Any(part => !policy.Participants.Contains(part.id, StringComparer.Ordinal)))
+                    throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "The saved participant set differs from this profile. Use an explicitly compatible profile; no gameplay changed.");
+                bool cheats = envelope.cheatsEnabled || _loadedCheats || policy.CheatPolicy == FORGE_CHEAT_POLICY.REQUIRED;
+                var session = _session?.Invoke(); cheats |= session?.CheatsEnabled ?? false;
+                if (cheats && policy.CheatPolicy == FORGE_CHEAT_POLICY.FORBIDDEN)
+                    throw new SaveFailure(SAVE_STATUS.POLICY_DENIED, "This profile forbids cheated saves or the current session is already cheated. End the session explicitly before entering a clean game.");
+                if (cheats && session != null && !session.Active)
+                    throw new SaveFailure(SAVE_STATUS.POLICY_DENIED, "Begin or restore the game-owned gameplay session explicitly before loading cheat-enabled state. Slot inspection supplies its saved provenance.");
+                var steps = new List<ISaveRestoreStep>();
+                for (int index = 0; index < providers.Length; index++)
+                {
+                    token.ThrowIfCancellationRequested(); EnsureAvailable(); var provider = providers[index];
+                    if (provider.Id != policy.Participants[index] || provider.SchemaVersion != versions[index]) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "A provider identity or version changed during the read. Retry explicitly.");
+                    var part = envelope.parts.Single(value => value.id == provider.Id); string data = part.data; int version = part.version;
+                    if (version > versions[index]) throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, provider.Id + " uses a newer schema. No gameplay changed.");
+                    while (version < versions[index])
+                    {
+                        token.ThrowIfCancellationRequested();
+                        if (!migrations.TryGetValue((provider.Id, version), out var migration) || !_migrations.TryGetValue((provider.Id, version), out var owned) || !ReferenceEquals(owned, migration) ||
+                            migration.ParticipantId != provider.Id || migration.FromVersion != version || migration.ToVersion <= version || migration.ToVersion > versions[index])
+                            throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Register an explicit migration for " + provider.Id + " from schema " + version + ". No gameplay changed.");
+                        try { data = migration.Migrate(data); }
+                        catch (Exception error) { throw new SaveFailure(SAVE_STATUS.PROVIDER_FAILED, "Migration for " + provider.Id + " failed: " + error.Message); }
+                        CheckData(data, policy); version = migration.ToVersion;
+                    }
+                    try { steps.Add(provider.PrepareRestore(data) ?? throw new InvalidOperationException("PrepareRestore returned no reversible step.")); }
+                    catch (Exception error) { throw new SaveFailure(SAVE_STATUS.PROVIDER_FAILED, provider.Id + " rejected restoration: " + error.Message); }
+                }
+                token.ThrowIfCancellationRequested(); EnsureAvailable(); CheckAuthority(policy);
+                // This updates sticky provenance in an already game-owned session; Save and Load never calls Begin, End or Restore.
+                if (cheats && session != null && !session.CheatsEnabled)
+                { try { session.EnableCheats(); } catch (Exception error) { throw new SaveFailure(SAVE_STATUS.POLICY_DENIED, "Gameplay session refused cheat provenance: " + error.Message); } }
+                _loadedCheats |= cheats; _loadedSessionId = envelope.sessionId;
+                int attempted = -1;
+                try
+                {
+                    for (int i = 0; i < steps.Count; i++)
+                    { token.ThrowIfCancellationRequested(); EnsureAvailable(); attempted = i; steps[i].Apply(); token.ThrowIfCancellationRequested(); EnsureAvailable(); }
+                }
+                catch (Exception error)
+                {
+                    var failures = new List<string>();
+                    for (int i = attempted; i >= 0; i--) try { steps[i].Rollback(); } catch (Exception rollback) { failures.Add(policy.Participants[i] + ": " + rollback.Message); }
+                    if (failures.Count > 0) return new SaveResult(SAVE_STATUS.PARTIAL, "Restore failed and some prior state could not be restored. Game-owned recovery is required: " + error.Message + "; " + string.Join("; ", failures), envelope.Metadata);
+                    return new SaveResult(error is OperationCanceledException ? SAVE_STATUS.CANCELLED : SAVE_STATUS.RESTORE_FAILED,
+                        "Restore did not complete; attempted participant changes were rolled back. Cheat provenance remains conservatively retained. " + error.Message, envelope.Metadata);
+                }
+                return new SaveResult(SAVE_STATUS.SUCCEEDED, source == SAVE_SOURCE.BACKUP ? "Backup state restored explicitly. Save to a new slot if the primary is corrupt; all source files were retained." : "Gameplay restored. Migrations ran in memory; no save file was rewritten.",
+                    new SaveMetadata(envelope.progress, envelope.sessionId, cheats, envelope.Metadata.SavedUtc));
+            });
+
+        /// <inheritdoc/>
+        public Task<SaveResult> ListAsync(SaveProfile profile, CancellationToken cancellation = default)
+            => Run(cancellation, async token => { SavePolicy policy = Policy(profile); var slots = await Io(() => _store.List(policy, token), token); return new SaveResult(SAVE_STATUS.SUCCEEDED, "Read-only local slot inspection completed.", slots: slots); });
+
+        /// <inheritdoc/>
+        public IDisposable RegisterMigration(ISaveMigration migration)
+        {
+            EnsureThread(); EnsureAvailable();
+            if (Volatile.Read(ref _busy) != 0) throw new InvalidOperationException("Finish or cancel the active operation before changing migrations.");
+            if (migration == null || !SaveProfile.ValidId(migration.ParticipantId) || migration.FromVersion < 1 || migration.ToVersion <= migration.FromVersion || _migrations.Count >= 128)
+                throw new ArgumentException("A bounded, forward migration with a valid participant ID is required.");
+            var key = (migration.ParticipantId, migration.FromVersion);
+            if (_migrations.ContainsKey(key)) throw new InvalidOperationException("A migration from this participant schema is already registered.");
+            _migrations.Add(key, migration); return new MigrationToken(() => { EnsureThread(); if (_migrations.TryGetValue(key, out var current) && ReferenceEquals(current, migration)) _migrations.Remove(key); });
+        }
+
+        /// <inheritdoc/>
+        public void EndPersistenceSession()
+        {
+            EnsureThread(); EnsureAvailable();
+            if (Volatile.Read(ref _busy) != 0 || (_session?.Invoke()?.Active ?? false)) throw new InvalidOperationException("Finish persistence work and explicitly end the game-owned session before clearing loaded provenance.");
+            _loadedCheats = false; _loadedSessionId = "";
+        }
+
+        /// <summary>Withdraws availability, cancels uncommitted work and drains the current file worker without waiting on Unity continuations.</summary>
+        public void Dispose()
+        {
+            Task pending;
+            lock (_lifetimeGate) { if (_stopped) return; _stopped = true; _lifetime.Cancel(); pending = _fileWork; }
+            if (pending != null) try { pending.GetAwaiter().GetResult(); } catch (Exception) { /* The operation retains its typed failure; shutdown still drains the worker. */ }
+            _migrations.Clear(); _lifetime.Dispose();
+        }
+
+        private async Task<SaveResult> Run(CancellationToken cancellation, Func<CancellationToken, Task<SaveResult>> operation)
+        {
+            if (Thread.CurrentThread.ManagedThreadId != _threadId) return new SaveResult(SAVE_STATUS.INVALID_REQUEST, "Invoke persistence from the creating Unity main thread.");
+            if (!Available) return new SaveResult(SAVE_STATUS.UNAVAILABLE, "Save and Load is stopped or disabled. Resolve the current God capability instead of retaining a stale service.");
+            if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0) return new SaveResult(SAVE_STATUS.BUSY, "A persistence operation is already active. It was not queued.");
+            try
+            {
+                using (var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellation, _lifetime.Token))
+                { linked.Token.ThrowIfCancellationRequested(); return await operation(linked.Token); }
+            }
+            catch (OperationCanceledException) { return new SaveResult(SAVE_STATUS.CANCELLED, "Cancelled before completion. No pending operation was retried."); }
+            catch (SaveFailure error) { return new SaveResult(error.Status, error.Message); }
+            catch (Exception error) { return new SaveResult(SAVE_STATUS.IO_FAILED, error.Message + " Existing save data was not reset."); }
+            finally { Interlocked.Exchange(ref _busy, 0); }
+        }
+
+        private async Task<T> Io<T>(Func<T> work, CancellationToken token)
+        {
+            Task<T> task;
+            lock (_lifetimeGate) { EnsureAvailable(); token.ThrowIfCancellationRequested(); task = Task.Run(work, token); _fileWork = task; }
+            try { return await task; }
+            finally { lock (_lifetimeGate) if (ReferenceEquals(_fileWork, task)) _fileWork = null; }
+        }
+        private void Commit(CancellationToken token, Action action)
+        { lock (_lifetimeGate) { token.ThrowIfCancellationRequested(); EnsureAvailable(); action(); } }
+        private void EnsureThread() { if (Thread.CurrentThread.ManagedThreadId != _threadId) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Provider restoration requires Unity's main synchronization context."); }
+        private void EnsureAvailable() { if (_stopped) throw new OperationCanceledException("Save and Load stopped."); }
+        private static SavePolicy Policy(SaveProfile profile)
+        { if (!profile) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Assign a Save Profile."); return profile.Freeze(); }
+        private static ISaveParticipant[] Providers(SavePolicy policy, IReadOnlyList<ISaveParticipant> participants)
+        {
+            if (participants == null || participants.Count != policy.Participants.Length || participants.Any(provider => provider == null || !SaveProfile.ValidId(provider.Id) || provider.SchemaVersion < 1) ||
+                participants.Select(provider => provider.Id).Distinct(StringComparer.Ordinal).Count() != participants.Count || participants.Any(provider => !policy.Participants.Contains(provider.Id, StringComparer.Ordinal)))
+                throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Supply the exact profile participant set, with one valid provider per ID and a positive schema version.");
+            return policy.Participants.Select(id => participants.Single(provider => provider.Id == id)).ToArray();
+        }
+        private static void CheckAuthority(SavePolicy policy)
+        { if (policy.Multiplayer && !(ForgeDiagnostics.Network?.HasHostAuthority ?? false)) throw new SaveFailure(SAVE_STATUS.POLICY_DENIED, "An explicitly configured multiplayer profile requires game-owned host/server authority. Save and Load does not replicate state."); }
+        private static void CheckData(string data, SavePolicy policy)
+        { if (data == null || data.Length > policy.MaximumBytes || System.Text.Encoding.UTF8.GetByteCount(data) > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.PROVIDER_FAILED, "Participant data is null or exceeds the profile's bounded size."); }
+        private sealed class MigrationToken : IDisposable
+        {
+            private Action _release;
+            internal MigrationToken(Action release) { _release = release; }
+            public void Dispose() { var release = _release; if (release == null) return; release(); _release = null; }
+        }
+    }
+}

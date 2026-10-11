@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.3.2",
-  "maturity": "starter",
+  "packageVersion": "0.4.0",
+  "maturity": "implemented",
   "prerequisites": [
     {
       "id": "com.geurts.gameforge.god",
       "kind": "package",
-      "minimumVersion": "0.35.0",
+      "minimumVersion": "0.38.3",
       "required": true,
       "detail": "Exact minimum dependency declared by this release."
     },
@@ -31,29 +31,57 @@
       "minimumVersion": "",
       "required": true,
       "detail": "Import licensed Quantum Console through its supported distribution; declaration does not prove vendor readiness."
+    },
+    {
+      "id": "com.unity.modules.jsonserialize",
+      "kind": "package",
+      "required": true,
+      "minimumVersion": "1.0.0",
+      "detail": "Fixed typed gameplay envelope uses supported Unity JSON serialization."
     }
   ],
   "features": [
     {
-      "id": "informational_starter",
-      "description": "Informational brick registration only; no gameplay persistence API.",
+      "provider": "runtime",
       "implemented": true,
-      "maturity": "starter",
-      "provider": "none",
-      "operations": [],
+      "id": "local_gameplay_persistence",
       "validation": [
-        "metadata_and_existing_owner_contract"
-      ]
+        "real_file_roundtrip",
+        "corruption",
+        "interrupted_writes",
+        "windows_player"
+      ],
+      "maturity": "implemented",
+      "description": "Named local slots, bounded checksum-protected files, atomic writes and an explicit prior-success backup.",
+      "operations": []
     },
     {
-      "id": "gameplay_persistence",
-      "description": "Gameplay save/load, slots and migrations are planned.",
-      "implemented": false,
-      "maturity": "planned",
       "provider": "runtime",
-      "operations": [],
+      "implemented": true,
+      "id": "provider_migrations",
       "validation": [
-        "not_implemented"
+        "version_compatibility",
+        "provider_transactions",
+        "cancellation_lifetime"
+      ],
+      "maturity": "implemented",
+      "description": "Exact explicit provider sets, pure forward migrations, prepared reversible restore and typed partial-failure reporting.",
+      "operations": []
+    },
+    {
+      "provider": "editor",
+      "implemented": true,
+      "id": "authored_save_controls",
+      "validation": [
+        "source_rules",
+        "no_code_api_equivalence",
+        "editor_layout"
+      ],
+      "maturity": "implemented",
+      "description": "Guarded Save Profiles, Saved Transform/Value components, gameplay UnityEvent controls and deliberate default-off autosave.",
+      "operations": [
+        "inspect_sources",
+        "create_profile"
       ]
     }
   ],
@@ -64,14 +92,21 @@
       "source": "Editor/SaveLoadAutomationProvider.cs",
       "symbol": "SaveLoadAutomationProvider",
       "confirmationRequired": false
+    },
+    {
+      "id": "create_profile",
+      "symbol": "SaveLoadAutomationProvider",
+      "description": "Creates one exact new Save Profile in an existing first-party folder using SaveProfileDraft.",
+      "source": "Editor/SaveLoadAutomationProvider.cs",
+      "confirmationRequired": false
     }
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Editor APIs, owner source rules, metadata and supported examples. See matching release evidence.",
+    "scope": "Candidate local-persistence foundation; source-matched evidence is required before publication.",
     "unverified": [
-      "Interactive desktop and physical input acceptance.",
-      "Declared runtime features have not been exercised by merely capturing a report."
+      "Cloud/account/Steam storage is outside this release.",
+      "Physical input, alternate skin and high-DPI acceptance are not certified by API tests."
     ]
   }
 }

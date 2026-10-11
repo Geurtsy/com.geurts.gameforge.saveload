@@ -15,7 +15,7 @@ using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.SaveLoad.Tests
 {
-    /// <summary>Checks starter discovery, lifecycle safety, and read-only menu behavior.</summary>
+    /// <summary>Checks package discovery, capability cleanup and read-only window opening.</summary>
     public sealed class SaveLoadStarterTests
     {
         /// <summary>Checks the installed package identity, version, mandatory dependency, and stripping declarations.</summary>
@@ -29,7 +29,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
             Assert.That(package.version, Is.EqualTo(brick.Version));
             Assert.That(brick.Dependencies, Is.EqualTo(new[] { BrickHost.GodId }));
             Assert.That(package.dependencies.Count(dependency => dependency.name.StartsWith("com.geurts.", StringComparison.Ordinal)), Is.EqualTo(1));
-            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.35.0"));
+            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.38.3"));
             Assert.That(typeof(SaveLoadBrick).GetCustomAttribute<BrickAttribute>(), Is.Not.Null);
             Assert.That(typeof(SaveLoadBrick).GetCustomAttribute<PreserveAttribute>(), Is.Not.Null);
             Assert.That(File.ReadAllText(Path.Combine(package.resolvedPath, "Runtime", "link.xml")), Does.Contain(typeof(SaveLoadBrick).FullName));
@@ -54,12 +54,14 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 Assert.That(registry.Find(brick.Id).Status, Is.EqualTo(BRICK_STATUS.WAITING_FOR_DEPENDENCY));
                 registry.Register(new TestGod());
                 Assert.That(registry.Find(brick.Id).Status, Is.EqualTo(BRICK_STATUS.RUNNING));
+                Assert.That(registry.TryGet<ISaveLoadService>(out var service), Is.True); Assert.That(service.Available, Is.True);
                 registry.Unregister(BrickHost.GodId);
+                Assert.That(service.Available, Is.False); Assert.That(registry.TryGet<ISaveLoadService>(out _), Is.False);
                 Assert.That(registry.Find(brick.Id).Status, Is.EqualTo(BRICK_STATUS.WAITING_FOR_DEPENDENCY));
                 registry.Register(new TestGod());
                 Assert.That(registry.Find(brick.Id).Status, Is.EqualTo(BRICK_STATUS.RUNNING));
             }
-            Assert.That(Directory.Exists(storePath), Is.False, "Informational registration must not create settings.");
+            Assert.That(Directory.Exists(storePath), Is.False, "Capability publication must not create settings.");
             Assert.That(SceneState(), Is.EqualTo(beforeScenes));
             Assert.That(SceneObjects(), Is.EqualTo(beforeObjects));
         }
@@ -82,11 +84,11 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 VisualElement root = window.rootVisualElement;
                 Assert.That(root.ClassListContains(ForgeEditorTheme.RootClass), Is.True);
                 Assert.That(root.styleSheets.count, Is.GreaterThan(0));
-                Assert.That(root.Q<ScrollView>("starter-content"), Is.Not.Null);
-                Assert.That(root.Q<Label>("starter-status").text, Does.Contain("Starter package"));
-                Assert.That(root.Q<Label>("planned-purpose").text, Does.StartWith("This brick will"));
-                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("not implemented yet"));
-                Assert.That(root.Query<Button>().ToList().Select(button => button.name), Is.EquivalentTo(new[] { "open-game-forge-god", "open-repository" }));
+                Assert.That(root.Q<TabView>("save-load-tabs"), Is.Not.Null);
+                Assert.That(root.Query<Tab>().ToList().Count, Is.EqualTo(3));
+                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("Local persistence"));
+                Assert.That(root.Q<Button>("create-profile-button"), Is.Not.Null);
+                Assert.That(root.Q<Label>("authoring-result").text, Is.EqualTo("No profile creation requested."));
                 Assert.That(SceneState(), Is.EqualTo(beforeScenes));
                 Assert.That(SceneObjects(), Is.EqualTo(beforeObjects));
                 Assert.That(File.Exists(settingsPath) ? File.ReadAllBytes(settingsPath) : null, Is.EqualTo(beforeSettings));
@@ -106,15 +108,14 @@ namespace Geurts.GameForge.SaveLoad.Tests
             try
             {
                 window.CreateGUI(); var root = window.rootVisualElement;
-                Assert.That(root.Q<Label>("starter-status").GetFirstAncestorOfType<ScrollView>(), Is.Null);
-                foreach (string name in new[] { "starter-purpose", "starter-release", "starter-updates" })
+                Assert.That(root.Q<Label>("release-scope").GetFirstAncestorOfType<ScrollView>(), Is.Null);
+                foreach (string name in new[] { "create-profile", "no-code-setup", "package-updates" })
                 {
                     var section = root.Q<Foldout>(name); Assert.That(section, Is.Not.Null);
-                    section.value = false; Assert.That(section.text, Does.Contain("Information"));
-                    Assert.That(section.Q<Toggle>().Q<Image>().image, Is.Not.Null);
+                    section.value = false; Assert.That(section.text, Is.Not.Empty);
                     section.value = true;
                 }
-                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("not implemented yet"));
+                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("Local persistence"));
                 Assert.That(root.Q<Button>("open-game-forge-god"), Is.Not.Null);
                 Assert.That(root.Q<Button>("open-repository"), Is.Not.Null);
                 Assert.That(SceneState(), Is.EqualTo(scenes)); Assert.That(SceneObjects(), Is.EqualTo(objects));
@@ -134,7 +135,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 embedded.CreateGUI(); embedded.CreateGUI();
                 Assert.That(embedded.rootVisualElement.Q<Button>("open-game-forge-god"), Is.Null);
                 Assert.That(embedded.rootVisualElement.Q<VisualElement>(className: "forge-package-management"), Is.Null);
-                Assert.That(embedded.rootVisualElement.Q<Label>("release-scope").text, Does.Contain("not implemented yet"));
+                Assert.That(embedded.rootVisualElement.Q<Label>("release-scope").text, Does.Contain("Local persistence"));
                 Assert.That(standalone.rootVisualElement.Q<Button>("open-game-forge-god"), Is.Not.Null);
                 Assert.That(standalone.rootVisualElement.Q<Button>("open-repository"), Is.Not.Null);
             }
@@ -162,7 +163,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
         {
             public string Id => BrickHost.GodId;
             public string DisplayName => "Test God";
-            public string Version => "0.14.2";
+            public string Version => "0.38.3";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the isolated dependency stub without project integration.</summary>
             public void Start(BrickContext context) { }

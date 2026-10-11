@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — local gameplay persistence foundation
+
+- Named bounded local slots, checksum verification, flushed atomic replacement and explicit prior-success backup loading.
+- Exact game-owned versioned provider sets, explicit in-memory migrations, prepared reversible restore and typed failure/partial outcomes.
+- Guarded Save Profile authoring, Saved Transform/Value providers, standard UnityEvent controls and deliberately configured default-off interval autosave.
+- Optional God gameplay-session provenance retained without implicit scene/session transitions; capability, migration and worker cleanup on shutdown.
+- Source-matched Editor/API and Windows-player validation is recorded in the owning release evidence. Physical/alternate-skin/high-DPI acceptance remains separately scoped.
+
 ## 0.3.2 — 2026-10-11
 
 - Retain current supported behavior and dependency boundaries while completing public API documentation.

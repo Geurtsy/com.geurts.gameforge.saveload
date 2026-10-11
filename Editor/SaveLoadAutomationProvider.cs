@@ -13,12 +13,34 @@ namespace Geurts.GameForge.SaveLoad.Editor
     public sealed class SaveLoadAutomationProvider : ForgeAutomationProvider
     {
         public override string OwnerPackageId => SaveLoadBrick.PackageId;
-        /// <summary>Reports the actual starter limit; no gameplay storage or persistence API is implied.</summary>
+        /// <summary>Inspects owner profiles, providers and binding sources without reading saves or mutating gameplay.</summary>
         /// <param name="targets">Caller-supplied IEnumerable&lt;Object&gt; input selecting the targets for this operation.</param>
         /// <returns>The IEnumerable&lt;ForgeAuthoringObjectResult&gt; result of the operation described above; absence and failures retain this owner&apos;s documented contract.</returns>
         public override IEnumerable<ForgeAuthoringObjectResult> Inspect(IEnumerable<Object> targets)
         {
-            yield return new ForgeAuthoringObjectResult("Save and Load starter", FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "Informational starter only. Gameplay save/load, slots and migrations are planned and unavailable.");
+            foreach (var item in ForgeAutomationUtility.Targets<SaveProfile>(targets)) yield return SaveLoadAuthoringRules.Inspect(item);
+            foreach (var item in ForgeAutomationUtility.Targets<SaveLoadBinding>(targets)) yield return SaveLoadAuthoringRules.Inspect(item);
+            foreach (var item in ForgeAutomationUtility.Targets<SavedTransformParticipant>(targets)) yield return SaveLoadAuthoringRules.Inspect(item);
+            foreach (var item in ForgeAutomationUtility.Targets<SavedValueParticipant>(targets)) yield return SaveLoadAuthoringRules.Inspect(item);
+        }
+        /// <summary>Declares exact read-only inspection and guarded profile creation without starting either.</summary>
+        /// <returns>Supported operations sharing their implementation with the no-code window.</returns>
+        public override IEnumerable<ForgeOperation> Operations()
+        {
+            foreach (var operation in base.Operations()) yield return operation;
+            yield return new ForgeOperation("create_profile", "Create one explicit new Save Profile in an existing first-party folder.",
+                request =>
+                {
+                    var draft = request.RequirePayload<SaveProfileDraft>(); string reason = SaveLoadAuthoring.InspectDestination(draft);
+                    return new ForgeOperationResult(OwnerPackageId, request.OperationId, reason == null ? FORGE_OPERATION_STATUS.SUCCEEDED : FORGE_OPERATION_STATUS.BLOCKED,
+                        reason ?? "Destination currently available; no asset created.", new[] { ForgeTarget.File(draft.AssetPath) }, FORGE_VERIFICATION.NOT_APPLICABLE);
+                },
+                request =>
+                {
+                    var draft = request.RequirePayload<SaveProfileDraft>(); var profile = SaveLoadAuthoring.CreateProfile(draft);
+                    return new ForgeOperationResult(OwnerPackageId, request.OperationId, FORGE_OPERATION_STATUS.SUCCEEDED, "Created and verified the exact new profile.",
+                        new[] { ForgeTarget.Capture(profile) }, FORGE_VERIFICATION.VERIFIED);
+                });
         }
     }
 }
