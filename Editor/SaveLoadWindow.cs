@@ -20,7 +20,7 @@ namespace Geurts.GameForge.SaveLoad.Editor
         private Tab _profileTab;
         /// <summary>Opens the primary menu without creating assets, writing saves or changing scenes.</summary>
         [MenuItem("Tools/Geurts Game Forge/Save and Load"), BrickEditorMenu(SaveLoadBrick.PackageId)]
-        public static void Open() => ForgeEditorTheme.OpenWindow<SaveLoadWindow>(new Vector2(1000f, 760f), "Save and Load");
+        public static void Open() => ForgeEditorTheme.OpenWindow<SaveLoadWindow>(new Vector2(420f, 320f), "Save and Load");
         /// <summary>Builds native tabs, shared cached validation and explicit controls using the canonical theme.</summary>
         public void CreateGUI()
         {
