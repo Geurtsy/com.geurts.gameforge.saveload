@@ -6,7 +6,7 @@
   "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1: normalized C# content hashes with sorted repository-relative paths. Evidence and documentation-only commits do not alter this source fingerprint.",
   "testedCandidateCommit": "48febf4ebe8f09ef5f4d5906d7e5c453548865f0",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-11T08:51:00.9313227+00:00",
+  "recordedUtc": "2026-10-11T16:51:00.9313227+08:00",
   "publicationReady": true,
   "passed": 28,
   "failed": 0,
@@ -31,7 +31,8 @@
       "failed": 0,
       "skipped": 0,
       "resultFile": "Documentation~/Validation/SaveLoad400/EditorResults.json",
-      "sha256": "f3408bfdf7ea7540ccce079a0ae11de0564333fb556fc0203ccee15da1ebfe9c"
+      "sha256": "9059b1f70cab698e7804b8fee4f16d2b86ea6fbc283733aea54fa0e66fd2abcd",
+      "sha256Algorithm": "UTF-8 content normalized to LF, without a BOM."
     }
   ],
   "conditionalChecks": [],
