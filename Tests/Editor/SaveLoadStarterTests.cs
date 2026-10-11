@@ -150,6 +150,31 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 return scene.handle + "|" + scene.path + "|" + scene.isLoaded + "|" + scene.isDirty + "|" + (scene == SceneManager.GetActiveScene());
             }).ToArray();
         }
+        /// <summary>Confirms source findings carry stable owner/rule identity and creation rejects occupied/outside destinations.</summary>
+        [Test] public void SharedSourceRulesAndExplicitCreationPreserveScope()
+        {
+            var profile = ScriptableObject.CreateInstance<SaveProfile>();
+            try
+            {
+                using (var data = new SerializedObject(profile)) { data.FindProperty("_profileId").stringValue = "Invalid ID"; data.ApplyModifiedPropertiesWithoutUndo(); }
+                var result = SaveLoadAuthoringRules.Inspect(profile); Assert.That(result.OwnerPackageId, Is.EqualTo(SaveLoadBrick.PackageId));
+                Assert.That(result.Findings.Single().RuleId, Is.EqualTo("saveload_configuration")); Assert.That(result.Findings.Single().OwnerPackageId, Is.EqualTo(SaveLoadBrick.PackageId)); Assert.That(result.Findings.Single().Target.PropertyState, Is.EqualTo("unknown"));
+                Assert.That(SaveLoadAuthoring.InspectDestination(new SaveProfileDraft("Assets/SO_SaveLoad_Unsafe.asset")), Is.Not.Null);
+                Assert.That(SaveLoadAuthoring.InspectDestination(new SaveProfileDraft("Packages/Unsafe.asset")), Is.Not.Null);
+                string destination = "Assets/_Project/Tests/SO_SaveLoad_Explicit.asset";
+                var operation = new SaveLoadAutomationProvider().Operations().Single(item => item.Id == "create_profile");
+                var request = new ForgeOperationRequest(SaveLoadBrick.PackageId, "create_profile", payload: new SaveProfileDraft(destination));
+                var inspected = operation.Inspect(request); Assert.That(inspected.Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED), inspected.Detail); Assert.That(AssetDatabase.LoadAssetAtPath<SaveProfile>(destination), Is.Null);
+                try
+                {
+                    var created = operation.Execute(request); Assert.That(created.Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED), created.Detail); Assert.That(created.Verification, Is.EqualTo(FORGE_VERIFICATION.VERIFIED));
+                    var asset = AssetDatabase.LoadAssetAtPath<SaveProfile>(destination); Assert.That(asset, Is.Not.Null); string guid = AssetDatabase.AssetPathToGUID(destination);
+                    Assert.That(operation.Execute(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.BLOCKED)); Assert.That(AssetDatabase.AssetPathToGUID(destination), Is.EqualTo(guid));
+                }
+                finally { if (AssetDatabase.LoadAssetAtPath<SaveProfile>(destination)) AssetDatabase.DeleteAsset(destination); }
+            }
+            finally { UnityEngine.Object.DestroyImmediate(profile); }
+        }
 
         private static ulong[] SceneObjects()
         {

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Geurts.GameForge.God.Editor;
 using UnityEditor;
 using UnityEditor.Build;
@@ -18,7 +19,11 @@ public static class SaveLoadPlayerBuild
         var foundation = CommandmentsIntegration.InspectLocalFoundation(); if (!foundation.Ready) throw new InvalidOperationException(foundation.Reason);
         BuildForgeSetup.SetupScenesAsync().GetAwaiter().GetResult();
         var scene = EditorSceneManager.OpenScene(BuildForgeSetup.DevelopmentScenePath, OpenSceneMode.Single);
-        var go = new GameObject("GO_SaveLoad_PlayerProbe"); go.AddComponent<SaveLoadPlayerProbe>();
+        var probes = scene.GetRootGameObjects().Where(value => value.name == "GO_SaveLoad_PlayerProbe").ToArray();
+        if (probes.Any(value => !value.GetComponent<SaveLoadPlayerProbe>())) throw new InvalidOperationException("An unexpected object occupies the private probe name; inspect it before building.");
+        // This exact fixture owns these probe objects. Repeated builds retain one and remove only duplicate private probes.
+        if (probes.Length == 0) new GameObject("GO_SaveLoad_PlayerProbe").AddComponent<SaveLoadPlayerProbe>();
+        foreach (var duplicate in probes.Skip(1)) UnityEngine.Object.DestroyImmediate(duplicate);
         EditorSceneManager.MarkSceneDirty(scene); if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Probe scene was not saved.");
         PlayerSettings.companyName = "GeurtsValidation"; PlayerSettings.productName = "SaveLoad400";
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);

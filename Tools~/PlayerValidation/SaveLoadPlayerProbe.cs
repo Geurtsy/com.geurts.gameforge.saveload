@@ -29,11 +29,11 @@ public sealed class SaveLoadPlayerProbe : MonoBehaviour
             {
                 coins.SetInteger(99); gameObject.transform.localPosition = Vector3.zero;
                 binding.Load(); await Complete(binding);
-                Require(binding.LastResult.Succeeded && coins.Integer == 13 && gameObject.transform.localPosition == new Vector3(1, 2, 3), "Fresh Windows process restores previous process data", report);
+                Require(binding.LastResult.Succeeded && coins.Integer == 13 && gameObject.transform.localPosition == new Vector3(1, 2, 3), "Fresh Windows process restores previous process data: " + binding.LastStatus + " / " + binding.LastMessage, report);
                 report.success = true; return;
             }
             binding.Save(); await Complete(binding);
-            Require(binding.LastResult.Succeeded, "Standard no-code Save control commits", report);
+            Require(binding.LastResult.Succeeded, "Standard no-code Save control commits: " + binding.LastStatus + " / " + binding.LastMessage, report);
             coins.SetInteger(99); gameObject.transform.localPosition = Vector3.zero; var prior = binding.LastResult;
             binding.Load(); await Complete(binding, prior);
             Require(binding.LastResult.Succeeded && coins.Integer == 12 && gameObject.transform.localPosition == new Vector3(1, 2, 3), "Standard no-code Load restores authored providers", report);

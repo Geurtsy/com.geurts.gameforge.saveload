@@ -63,7 +63,10 @@ namespace Geurts.GameForge.SaveLoad.Editor
             string issue = target is SaveProfile profile ? profile.Validate() : target is SaveLoadBinding binding ? binding.Validate() : target is SavedTransformParticipant transform ? transform.Validate() : target is SavedValueParticipant value ? value.Validate() : null;
             if (!(target is SaveProfile || target is SaveLoadBinding || target is SavedTransformParticipant || target is SavedValueParticipant))
                 return new ForgeAuthoringObjectResult(target.name, FORGE_AUTHORING_STATE.NOT_CHECKED, detail: "This object is outside Save and Load's authoring scope.");
-            return ForgeAuthoringObjectResult.Checked(target, issue == null ? Array.Empty<ForgeAuthoringFinding>() : new[] { new ForgeAuthoringFinding("configuration", "Authored inputs", issue) });
+            var identity = ForgeTarget.Capture(target);
+            var findings = issue == null ? Array.Empty<ForgeAuthoringFinding>() : new[] { ForgeAuthoringFinding.Detailed("configuration", "Authored inputs", issue,
+                ruleId: "saveload_configuration", ownerPackageId: SaveLoadBrick.PackageId, target: identity, remedy: "Correct the reported profile or provider inputs in the themed Inspector. Aggregate property identity remains explicitly unknown.") };
+            return new ForgeAuthoringObjectResult(target.name, FORGE_AUTHORING_STATE.CHECKED, findings, "Source configuration only; gameplay and slot files remain unchecked.", identity, SaveLoadBrick.PackageId);
         }
     }
     internal abstract class SaveLoadInspector : ForgeThemedEditor

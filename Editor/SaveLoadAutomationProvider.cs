@@ -36,9 +36,19 @@ namespace Geurts.GameForge.SaveLoad.Editor
                 },
                 request =>
                 {
-                    var draft = request.RequirePayload<SaveProfileDraft>(); var profile = SaveLoadAuthoring.CreateProfile(draft);
-                    return new ForgeOperationResult(OwnerPackageId, request.OperationId, FORGE_OPERATION_STATUS.SUCCEEDED, "Created and verified the exact new profile.",
-                        new[] { ForgeTarget.Capture(profile) }, FORGE_VERIFICATION.VERIFIED);
+                    var draft = request.RequirePayload<SaveProfileDraft>(); string reason = SaveLoadAuthoring.InspectDestination(draft);
+                    if (reason != null) return new ForgeOperationResult(OwnerPackageId, request.OperationId, FORGE_OPERATION_STATUS.BLOCKED, reason, new[] { ForgeTarget.File(draft.AssetPath) });
+                    try
+                    {
+                        var profile = SaveLoadAuthoring.CreateProfile(draft);
+                        return new ForgeOperationResult(OwnerPackageId, request.OperationId, FORGE_OPERATION_STATUS.SUCCEEDED, "Created and verified the exact new profile.", new[] { ForgeTarget.Capture(profile) }, FORGE_VERIFICATION.VERIFIED);
+                    }
+                    catch (Exception error)
+                    {
+                        var actual = AssetDatabase.LoadAssetAtPath<SaveProfile>(draft.AssetPath);
+                        return new ForgeOperationResult(OwnerPackageId, request.OperationId, actual ? FORGE_OPERATION_STATUS.PARTIAL : FORGE_OPERATION_STATUS.FAILED,
+                            error.Message + " Existing/created content was retained; no rollback is claimed.", actual ? new[] { ForgeTarget.Capture(actual) } : new[] { ForgeTarget.File(draft.AssetPath) });
+                    }
                 });
         }
     }
