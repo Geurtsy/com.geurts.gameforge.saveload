@@ -3,21 +3,24 @@
   "packageId": "com.geurts.gameforge.saveload",
   "packageVersion": "0.3.2",
   "sourceFingerprint": "af65913dd55b0ab290989ebca48e6ed7a1ead025c77cf8ffc1d0b6c945343cbe",
-  "testedCandidateCommit": "1dff14eaf37dff56a7ab6d337a9387d4d17cd3d9",
+  "testedCandidateCommit": "27f5f9429f7ed621feaf7b08a296461dc8e7699b",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-10T23:14:12.382771+00:00",
-  "publicationReady": false,
+  "recordedUtc": "2026-10-11T00:24:28.605804+00:00",
+  "publicationReady": true,
   "passed": 5,
   "failed": 0,
   "skipped": 0,
-  "examplesCompiled": false,
+  "examplesCompiled": true,
   "exampleSource": "Tools~/Examples/AutomationExample.cs",
   "commandmentsBaseline": {
-    "version": "0.59.0",
-    "commit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
-    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git"
+    "version": "0.59.1",
+    "commit": "1501f4644f1d750c7dd8ce7422163de648ee4d7d",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "originalAuditVersion": "0.59.0",
+    "originalAuditCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
+    "changeReview": "Reviewed the complete upstream delta. Brick Contract 1.22.1 adds catalogue-only installation routing and release-matched practical recipes. Published upstream recipes and executable tests were preserved, declared, compiled and re-exercised in this combined delivery; the original seventeen findings and corrections remain applicable. Other selected subject rules are unchanged."
   },
-  "scope": "Pending fresh validation after preserving upstream integration recipes and selecting unoccupied releases.",
+  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
   "findings": [
     {
       "id": "GF-R3-007",
@@ -54,7 +57,7 @@
       "passed": 5,
       "failed": 0,
       "skipped": 0,
-      "wholeRunResultSha256": "1bcc013974f88ebbe44fb29ed39a1a4baa06965e0ff39a02acef115ef4ebecbd",
+      "wholeRunResultSha256": "b93de884c9d244b97b39ff0dfea134ef7cb3b1b168ca7910d8f7ff8bcebeba69",
       "resultFile": "Documentation~/Validation/Compliance17/fullResults.json"
     }
   ],
@@ -68,6 +71,10 @@
   ],
   "historicalEvidence": "Earlier evidence remains under Documentation~/History and is not used as validation for this release.",
   "bigBangDependencyExempt": false,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs"
+  ],
+  "integrationRecipes": [],
   "windowsPlayerValidation": "Documentation~/Validation/Compliance17/WindowsPlayers.json",
   "ordinalSourceTreeSha256": "af65913dd55b0ab290989ebca48e6ed7a1ead025c77cf8ffc1d0b6c945343cbe",
   "sourceFingerprintAlgorithm": "The owning Validate-Release.ps1 algorithm; independent ordinal source hashes additionally match the Git-resolved fixture byte for byte after newline normalization."
