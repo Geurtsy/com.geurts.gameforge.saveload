@@ -97,6 +97,6 @@ public static class GeurtsGameForgeSaveandLoadAutomationExample
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
-{"packageId":"com.geurts.gameforge.saveload","packageVersion":"0.4.0","dependencies":{"com.geurts.gameforge.god":"0.38.3","com.unity.modules.uielements":"1.0.0","com.unity.modules.jsonserialize":"1.0.0"}}
+{"packageId":"com.geurts.gameforge.saveload","packageVersion":"0.4.0","dependencies":{"com.geurts.gameforge.god":"0.38.4","com.unity.modules.uielements":"1.0.0","com.unity.modules.jsonserialize":"1.0.0"}}
 ```
 <!-- GEURTS-RELEASE-CONTEXT:END -->

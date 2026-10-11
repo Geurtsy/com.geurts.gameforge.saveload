@@ -24,7 +24,7 @@ namespace Geurts.GameForge.SaveLoad.Editor
         /// <summary>Builds native tabs, shared cached validation and explicit controls using the canonical theme.</summary>
         public void CreateGUI()
         {
-            ReleaseViews(); var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root);
+            ReleaseViews(); var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root); root.AddToClassList("forge-spacious");
             var header = new VisualElement(); header.AddToClassList("forge-header"); header.Add(Text("Geurts Game Forge", "forge-eyebrow")); header.Add(Text("Save and Load", "forge-title"));
             header.Add(Text("Local persistence · " + SaveLoadBrick.PackageVersion + " · explicit gameplay operations", name: "release-scope")); root.Add(header);
             var tabs = new TabView { viewDataKey = "save-load-tabs", name = "save-load-tabs" }; tabs.style.flexGrow = 1; root.Add(tabs);

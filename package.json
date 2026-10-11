@@ -16,7 +16,7 @@
   "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/main/README.md",
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/main/CHANGELOG.md",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.3",
+    "com.geurts.gameforge.god": "0.38.4",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0"
   }

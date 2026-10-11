@@ -29,7 +29,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
             Assert.That(package.version, Is.EqualTo(brick.Version));
             Assert.That(brick.Dependencies, Is.EqualTo(new[] { BrickHost.GodId }));
             Assert.That(package.dependencies.Count(dependency => dependency.name.StartsWith("com.geurts.", StringComparison.Ordinal)), Is.EqualTo(1));
-            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.38.3"));
+            Assert.That(package.dependencies.Single(dependency => dependency.name == BrickHost.GodId).version, Is.EqualTo("0.38.4"));
             Assert.That(typeof(SaveLoadBrick).GetCustomAttribute<BrickAttribute>(), Is.Not.Null);
             Assert.That(typeof(SaveLoadBrick).GetCustomAttribute<PreserveAttribute>(), Is.Not.Null);
             Assert.That(File.ReadAllText(Path.Combine(package.resolvedPath, "Runtime", "link.xml")), Does.Contain(typeof(SaveLoadBrick).FullName));
@@ -188,7 +188,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
         {
             public string Id => BrickHost.GodId;
             public string DisplayName => "Test God";
-            public string Version => "0.38.3";
+            public string Version => "0.38.4";
             public string[] Dependencies => Array.Empty<string>();
             /// <summary>Starts the isolated dependency stub without project integration.</summary>
             public void Start(BrickContext context) { }

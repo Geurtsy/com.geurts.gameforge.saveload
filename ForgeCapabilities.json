@@ -7,7 +7,7 @@
     {
       "id": "com.geurts.gameforge.god",
       "kind": "package",
-      "minimumVersion": "0.38.3",
+      "minimumVersion": "0.38.4",
       "required": true,
       "detail": "Exact minimum dependency declared by this release."
     },

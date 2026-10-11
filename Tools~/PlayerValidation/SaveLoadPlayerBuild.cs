@@ -22,7 +22,8 @@ public static class SaveLoadPlayerBuild
         var probes = scene.GetRootGameObjects().Where(value => value.name == "GO_SaveLoad_PlayerProbe").ToArray();
         if (probes.Any(value => !value.GetComponent<SaveLoadPlayerProbe>())) throw new InvalidOperationException("An unexpected object occupies the private probe name; inspect it before building.");
         // This exact fixture owns these probe objects. Repeated builds retain one and remove only duplicate private probes.
-        if (probes.Length == 0) new GameObject("GO_SaveLoad_PlayerProbe").AddComponent<SaveLoadPlayerProbe>();
+        var probe = probes.Length == 0 ? new GameObject("GO_SaveLoad_PlayerProbe").AddComponent<SaveLoadPlayerProbe>() : probes[0].GetComponent<SaveLoadPlayerProbe>();
+        probe.enabled = true;
         foreach (var duplicate in probes.Skip(1)) UnityEngine.Object.DestroyImmediate(duplicate);
         EditorSceneManager.MarkSceneDirty(scene); if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Probe scene was not saved.");
         PlayerSettings.companyName = "GeurtsValidation"; PlayerSettings.productName = "SaveLoad400";
