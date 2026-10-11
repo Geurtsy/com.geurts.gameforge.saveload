@@ -52,7 +52,7 @@ namespace Geurts.GameForge.SaveLoad.Editor
             if ((hideFlags & HideFlags.HideAndDontSave) != HideFlags.HideAndDontSave)
             {
                 var updates = Section("Install and update", "package-updates"); updates.AddToClassList("forge-package-management"); helpScroll.Add(updates);
-                updates.Add(new Button(GodWindow.Open) { text = "Open Game Forge God", name = "open-game-forge-god" });
+                updates.Add(new Button(BrickManagerWindow.Open) { text = "Open Game Forge God", name = "open-game-forge-god" });
                 updates.Add(new Button(() => Application.OpenURL("https://github.com/Geurtsy/com.geurts.gameforge.saveload")) { text = "Open package documentation", name = "open-repository" });
             }
         }
