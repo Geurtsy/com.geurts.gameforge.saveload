@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.saveload",
+  "packageVersion": "0.4.0",
+  "unityVersion": "6000.6.3f1",
+  "testedCandidateCommit": "48febf4ebe8f09ef5f4d5906d7e5c453548865f0",
+  "resolvedGitCandidates": {
+    "saveLoad": "48febf4ebe8f09ef5f4d5906d7e5c453548865f0",
+    "god": "e7c5a6199f926353c718aa83c015cf443110d6c9",
+    "bigBang": "0309de16972915ab53f03bfdbaafac10ac9de625"
+  },
+  "sourceFingerprint": "cafbefc33413eb9bec2feb03c0b3742fb3c2035ffa526332ab6e63507a6b9834",
+  "wholeRunXmlSha256": "3180b3abfcd0622808855ab0cbe80e00aef9d2e9c539a18d5cbdcd7b5926402a",
+  "wholeRun": {
+    "total": 507,
+    "passed": 500,
+    "failed": 0,
+    "skipped": 7
+  },
+  "passed": 28,
+  "failed": 0,
+  "skipped": 0,
+  "tests": [
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.CollapsedStarterSectionsRetainScopeIconsAndReadOnlyControls",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.IndependentEmbeddedRebuildSuppressesPackageActionsWithoutChangingStandalone",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PackageContractMatchesManifestAndPreservation",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.SharedSourceRulesAndExplicitCreationPreserveScope",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.AuthoredTransformAndScalarRoundTrip",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BackupIsPreviousSuccessfulPrimaryAndLoadsExplicitly",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BoundedCaptureAndMigrationFailuresAreVisible",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationBeforeCommitRetainsPrimary",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationDuringApplyRollsBack",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ChangedProviderSetRequiresNewSlot",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CheatProvenanceIsRetainedAndForbiddenLoadIsRejected",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ExplicitMigrationIsInMemoryAndOwned",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(False)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(True)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureEnvelopeIsRetained",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureProviderSchemaCannotBeOverwritten",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.IdsLimitsAndMissingFilesAreExplicit",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(True)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(False)",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OptionalSessionOwnsLifecycleAndPolicy",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ParticipantScopeIsExact",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.PrepareFailureLeavesEveryParticipantUnchanged",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.SlotsRoundTripAcrossServiceRestart",
+      "result": "Passed"
+    },
+    {
+      "name": "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary",
+      "result": "Passed"
+    }
+  ]
+}

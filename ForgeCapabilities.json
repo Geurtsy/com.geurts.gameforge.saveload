@@ -103,10 +103,11 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Candidate local-persistence foundation; source-matched evidence is required before publication.",
+    "scope": "28 final Editor tests, 10 Windows Mono write-phase checks and 3 cold-start load checks; native desktop authoring at normal scale and rendered compact layout at 150%. See source-matched AIUsabilityValidation.json.",
     "unverified": [
-      "Cloud/account/Steam storage is outside this release.",
-      "Physical input, alternate skin and high-DPI acceptance are not certified by API tests."
+      "Physical hardware keyboard/mouse and gamepad acceptance. Desktop input here was injected through the Windows automation API.",
+      "IL2CPP, non-Windows platforms, cloud/account/Steam storage and concrete multiplayer transports were not exercised by this delivery.",
+      "Docking and full interaction at 150% scale are not certified; the scale check is native rendering evidence."
     ]
   }
 }

@@ -1,0 +1,24 @@
+[
+  {
+    "vendor": "Sirenix",
+    "payloadFilesCompared": 55,
+    "payloadSha256": "8077d77f3d16d512717b47f67ec1b7d98c77c926952338704f1a9eaaaa0598e1",
+    "changedPayloads": [],
+    "omittedOptionalPayloads": [
+      "Odin Inspector\\Modules\\Unity.Mathematics\\manifest.txt",
+      "Odin Inspector\\Modules\\Unity.Mathematics\\MathematicsDrawers.cs",
+      "Odin Inspector\\Modules\\Unity.Mathematics\\Sirenix.OdinInspector.Modules.UnityMathematics.asmdef"
+    ],
+    "copiedPayloadsUnmodified": true,
+    "importMetadataScope": "Unity-generated .meta platform/texture normalization is outside the raw vendor payload comparison; no vendor code or binary was edited."
+  },
+  {
+    "vendor": "QFSW",
+    "payloadFilesCompared": 271,
+    "payloadSha256": "bcb3ad0c610a47cc442838c3940dde3aae3744d097214a35ab4b5a44ab5add8a",
+    "changedPayloads": [],
+    "omittedOptionalPayloads": [],
+    "copiedPayloadsUnmodified": true,
+    "importMetadataScope": "Unity-generated .meta platform/texture normalization is outside the raw vendor payload comparison; no vendor code or binary was edited."
+  }
+]

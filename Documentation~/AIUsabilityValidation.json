@@ -1,81 +1,103 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.3.2",
-  "sourceFingerprint": "af65913dd55b0ab290989ebca48e6ed7a1ead025c77cf8ffc1d0b6c945343cbe",
-  "testedCandidateCommit": "27f5f9429f7ed621feaf7b08a296461dc8e7699b",
+  "packageVersion": "0.4.0",
+  "sourceFingerprint": "cafbefc33413eb9bec2feb03c0b3742fb3c2035ffa526332ab6e63507a6b9834",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1: normalized C# content hashes with sorted repository-relative paths. Evidence and documentation-only commits do not alter this source fingerprint.",
+  "testedCandidateCommit": "48febf4ebe8f09ef5f4d5906d7e5c453548865f0",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-11T00:24:28.605804+00:00",
+  "recordedUtc": "2026-10-11T08:51:00.9313227+00:00",
   "publicationReady": true,
-  "passed": 5,
+  "passed": 28,
   "failed": 0,
   "skipped": 0,
   "examplesCompiled": true,
-  "exampleSource": "Tools~/Examples/AutomationExample.cs",
-  "commandmentsBaseline": {
-    "version": "0.59.1",
-    "commit": "1501f4644f1d750c7dd8ce7422163de648ee4d7d",
-    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
-    "originalAuditVersion": "0.59.0",
-    "originalAuditCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
-    "changeReview": "Reviewed the complete upstream delta. Brick Contract 1.22.1 adds catalogue-only installation routing and release-matched practical recipes. Published upstream recipes and executable tests were preserved, declared, compiled and re-exercised in this combined delivery; the original seventeen findings and corrections remain applicable. Other selected subject rules are unchanged."
-  },
-  "scope": "Demonstrated compliance corrections only; source-matched Editor/Play checks and separately scoped native evidence. Counts are actual successful executions across the named runs, including repeated independent/bootstrap checks.",
-  "findings": [
-    {
-      "id": "GF-R3-007",
-      "title": "Public methods have incomplete XML summaries and parameter/return contracts",
-      "requirementReferences": [
-        {
-          "file": "GeurtsTechniques/GeurtsCodeTechnique.md",
-          "section": "Public Methods",
-          "version": "0.1.1",
-          "baselineCommit": "1efe5e03eb6b70a1188d9d999678dc6fb38b483a",
-          "url": "https://github.com/Geurtsy/GeurtsGameForge_Commandments/blob/1efe5e03eb6b70a1188d9d999678dc6fb38b483a/GeurtsTechniques/GeurtsCodeTechnique.md"
-        }
-      ]
-    }
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameplayExample.cs"
   ],
-  "validationDependencies": {
-    "unmodifiedLicensedAssets": {
-      "Sirenix": {
-        "files": 99,
-        "treeSha256": "8e644e4845688597ad3f2eb19f6707afad960fa7196b4059d0afd64f84ec4a40",
-        "unmodifiedVendorSourceVerified": true
-      },
-      "QFSW": {
-        "files": 587,
-        "treeSha256": "80b5eb444a2ab188f25e7fa5f72ecc6a4b864f9613a284140d432795244d18b2",
-        "unmodifiedVendorSourceVerified": true
-      }
-    },
-    "allOwnerGitSourcesAndExamplesVerified": true
+  "integrationRecipes": [],
+  "commandmentsBaseline": {
+    "version": "0.59.2",
+    "commit": "26f567252d32c5d027a934a861e91b463b492411",
+    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
+    "scope": "Current selected publication, authoring, dependency and appearance requirements; this delivery does not reopen the historical seventeen-finding correction."
   },
+  "scope": "One final owner-scoped Editor run plus explicitly separate native desktop/player evidence. Passed counts are executed tests; conditional checks are not counted as passes.",
   "runs": [
     {
-      "kind": "full",
-      "passed": 5,
+      "kind": "final_editor",
+      "passed": 28,
       "failed": 0,
       "skipped": 0,
-      "wholeRunResultSha256": "b93de884c9d244b97b39ff0dfea134ef7cb3b1b168ca7910d8f7ff8bcebeba69",
-      "resultFile": "Documentation~/Validation/Compliance17/fullResults.json"
+      "resultFile": "Documentation~/Validation/SaveLoad400/EditorResults.json",
+      "sha256": "f3408bfdf7ea7540ccce079a0ae11de0564333fb556fc0203ccee15da1ebfe9c"
     }
   ],
   "conditionalChecks": [],
-  "unverified": [
-    "Physical keyboard/mouse, alternate skin, high-DPI and device acceptance were not performed. Native dark-skin Inspector captures are scoped to the recorded panels and widths.",
-    "Windows batch players validate APIs, persistence and ordinary bootstrap ownership. They do not certify visual console layout, physical input, audible output, native Steam sessions or every product capability.",
-    "FMOD has separately recorded real licensed compilation and native NOSOUND_NRT checks. Audible/device acceptance and unchanged vendor RuntimeManager behavior remain outside this correction.",
-    "Real paid model naming accuracy was not tested. Synthetic audio/filtering and controlled late/cancelled request tests do not certify semantic naming accuracy.",
-    "BigBang remains exempt from dependency compliance and dependency-driven changes. Consumer installation is manual; unfinished SaveLoad and Steam features were not implemented."
+  "visualEvidence": [
+    {
+      "file": "Documentation~/Validation/SaveLoad400/DarkNormal.png",
+      "sha256": "b76625961b9ade9e7827588bbf51b57d4b757da3df90b22937ebbd800ea1372d",
+      "review": "Earlier desktop candidate: normal-width dark rendering and Odin profile fields. Final source is separately verified by Editor tests and final light/scaled captures."
+    },
+    {
+      "file": "Documentation~/Validation/SaveLoad400/DarkInvalidInactive.png",
+      "sha256": "ff8d39d615b80ee19aaf9b1fef7ef55076514c930b515a17374ad7f441168a8d",
+      "review": "Earlier desktop candidate: injected keyboard/mouse invalid profile ID remains visible on an inactive tab; normal desktop scale."
+    },
+    {
+      "file": "Documentation~/Validation/SaveLoad400/DarkCompactHelp.png",
+      "sha256": "f236734da6cac8c38f218fff58d890161be1ad4cb6835d87e50ce71787494651",
+      "review": "Earlier desktop candidate: compact Help navigation and wrapped content; normal desktop scale."
+    },
+    {
+      "file": "Documentation~/Validation/SaveLoad400/LightCreateSucceeded.png",
+      "sha256": "5571b8fb06842a892a1f29344110503ce8860584535218650ce2303f6a4a4b8c",
+      "review": "Final e7c5a61 God / 48febf4 SaveLoad: native injected text and mouse create one saved, GUID-verified profile in the existing private fixture folder; light host, 100% scale."
+    },
+    {
+      "file": "Documentation~/Validation/SaveLoad400/Light150Narrow.png",
+      "sha256": "37628716a53c9c5a96e8a46e5e7df57c8d5a8dedcf1c938e848fd0dee0a07ea8",
+      "review": "Final e7c5a61 God / 48febf4 SaveLoad: light host rendered at pixelsPerPoint 1.5, 420 by 700 logical-point window. Rendering reviewed; interaction at this enlarged scale is not certified."
+    }
   ],
-  "historicalEvidence": "Earlier evidence remains under Documentation~/History and is not used as validation for this release.",
   "bigBangDependencyExempt": false,
-  "exampleSources": [
-    "Tools~/Examples/AutomationExample.cs"
+  "historicalEvidence": "The prior release record is preserved under Documentation~/History. Existing Compliance17 evidence remains historical and is not counted as new acceptance.",
+  "unverified": [
+    "Physical hardware keyboard/mouse and gamepad acceptance. Desktop input here was injected through the Windows automation API.",
+    "IL2CPP, non-Windows platforms, cloud/account/Steam storage and concrete multiplayer transports were not exercised by this delivery.",
+    "Docking and full interaction at 150% scale are not certified; the scale check is native rendering evidence."
   ],
-  "integrationRecipes": [],
-  "windowsPlayerValidation": "Documentation~/Validation/Compliance17/WindowsPlayers.json",
-  "ordinalSourceTreeSha256": "af65913dd55b0ab290989ebca48e6ed7a1ead025c77cf8ffc1d0b6c945343cbe",
-  "sourceFingerprintAlgorithm": "The owning Validate-Release.ps1 algorithm; independent ordinal source hashes additionally match the Git-resolved fixture byte for byte after newline normalization."
+  "validationDependencies": {
+    "licensedVendorPayloads": "Documentation~/Validation/SaveLoad400/VendorInputs.json",
+    "scope": "Genuine installed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7. Copied non-meta payloads are unmodified; optional Odin Unity.Mathematics module omitted and Unity import metadata normalization recorded separately.",
+    "allOwnerGitSourcesAndExamplesVerified": true,
+    "resolvedCandidates": {
+      "saveLoad": "48febf4ebe8f09ef5f4d5906d7e5c453548865f0",
+      "god": "e7c5a6199f926353c718aa83c015cf443110d6c9",
+      "bigBang": "0309de16972915ab53f03bfdbaafac10ac9de625"
+    }
+  },
+  "windowsPlayerValidation": {
+    "backend": "Windows x64 Mono",
+    "build": "Documentation~/Validation/SaveLoad400/WindowsBuild.json",
+    "write": "Documentation~/Validation/SaveLoad400/WindowsWritePublication.json",
+    "coldRead": "Documentation~/Validation/SaveLoad400/WindowsReadPublication.json",
+    "writeChecks": 10,
+    "coldReadChecks": 3,
+    "executableSha256": "4c93a4bb060a12b9044ab2103835dd1565aec9aa8381372fa84fbbc14a19b989",
+    "scope": "Independent native processes exercise the real bootstrap and gameplay binding: save/load/prior-success backup plus cold-start persistence. No rendered game or physical device acceptance claim."
+  },
+  "desktopValidation": {
+    "machine": "Current Windows execution machine",
+    "unityVersion": "6000.6.3f1",
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "normalInput": "Injected keyboard and mouse: profile editing, validation status, focus traversal, tab/foldout navigation and successful explicit profile creation.",
+    "scaledRendering": "Documentation~/Validation/SaveLoad400/Desktop150.json",
+    "displayPreferencesRestored": true
+  }
 }

@@ -1,0 +1,10 @@
+{
+    "step": "display",
+    "unity": "6000.6.3f1",
+    "package": "0.4.0",
+    "gitRevision": "com.geurts.gameforge.saveload@git+file:///C:/Dev/SLGit.git#48febf4ebe8f09ef5f4d5906d7e5c453548865f0",
+    "dark": false,
+    "pixelsPerPoint": 1.5,
+    "width": 420.0,
+    "height": 700.0
+}
