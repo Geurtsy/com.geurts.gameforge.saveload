@@ -17,6 +17,7 @@ namespace Geurts.GameForge.SaveLoad.Editor
         private string _assetPath = "Assets/_Project/Data/SO_SaveLoad_Main.asset";
         private ForgeAuthoringValidation _validation;
         private ForgeAuthoringSection _section;
+        private Tab _profileTab;
         /// <summary>Opens the primary menu without creating assets, writing saves or changing scenes.</summary>
         [MenuItem("Tools/Geurts Game Forge/Save and Load"), BrickEditorMenu(SaveLoadBrick.PackageId)]
         public static void Open() => ForgeEditorTheme.OpenWindow<SaveLoadWindow>(new Vector2(1000f, 760f), "Save and Load");
@@ -27,8 +28,9 @@ namespace Geurts.GameForge.SaveLoad.Editor
             var header = new VisualElement(); header.AddToClassList("forge-header"); header.Add(Text("Geurts Game Forge", "forge-eyebrow")); header.Add(Text("Save and Load", "forge-title"));
             header.Add(Text("Local persistence · " + SaveLoadBrick.PackageVersion + " · explicit gameplay operations", name: "release-scope")); root.Add(header);
             var tabs = new TabView { viewDataKey = "save-load-tabs", name = "save-load-tabs" }; tabs.style.flexGrow = 1; root.Add(tabs);
-            var authoring = new Tab("Profiles"); tabs.Add(authoring); var authorScroll = Scroll(authoring);
+            var authoring = new Tab("Profiles"); _profileTab = authoring; tabs.Add(authoring); var authorScroll = Scroll(authoring);
             _validation = new ForgeAuthoringValidation(() => new[] { SaveLoadAuthoringRules.Inspect(_profile) });
+            _validation.Invalidated += RefreshTab; RefreshTab();
             _section = new ForgeAuthoringSection("Selected profile", null, _validation, true, "save-load-profile"); authorScroll.Add(_section.Root);
             var selection = new ObjectField("Save Profile") { objectType = typeof(SaveProfile), allowSceneObjects = false, value = _profile, name = "selected-profile" };
             selection.RegisterValueChangedCallback(evt => { _profile = evt.newValue as SaveProfile; _validation.Invalidate(); _section.Refresh(); }); _section.Controls.Add(selection);
@@ -57,7 +59,8 @@ namespace Geurts.GameForge.SaveLoad.Editor
             }
         }
         private void OnDisable() => ReleaseViews();
-        private void ReleaseViews() { _section?.Dispose(); _section = null; _validation?.Dispose(); _validation = null; }
+        private void RefreshTab() { if (_profileTab != null && _validation != null) _profileTab.label = "Profiles · " + _validation.Summary().Text; }
+        private void ReleaseViews() { _section?.Dispose(); _section = null; if (_validation != null) _validation.Invalidated -= RefreshTab; _validation?.Dispose(); _validation = null; _profileTab = null; }
         private static ScrollView Scroll(VisualElement parent) { var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.style.flexGrow = 1; parent.Add(scroll); return scroll; }
         private static Foldout Section(string title, string name)
         {

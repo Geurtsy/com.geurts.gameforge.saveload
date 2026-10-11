@@ -205,6 +205,34 @@ namespace Geurts.GameForge.SaveLoad.Tests
             byte[] payload = Encoding.UTF8.GetBytes(JsonUtility.ToJson(value)); using (var stream = File.Create(Primary)) using (var writer = new BinaryWriter(stream)) using (var hash = SHA256.Create())
             { writer.Write(Encoding.ASCII.GetBytes("GFGSAVE1")); writer.Write(payload.Length); writer.Write(hash.ComputeHash(payload)); writer.Write(payload); }
         }
+        /// <summary>A deliberately changed provider set must use a new slot rather than replacing incompatible old data.</summary>
+        [Test] public async Task ChangedProviderSetRequiresNewSlot()
+        {
+            await _service.SaveAsync(_profile, "slot_1", Providers); byte[] original = File.ReadAllBytes(Primary);
+            _profile.Configure("main", new[] { "state", "other" }); var providers = new ISaveParticipant[] { _state, new State("other", 2) };
+            Assert.That((await _service.SaveAsync(_profile, "slot_1", providers)).Status, Is.EqualTo(SAVE_STATUS.UNSUPPORTED_VERSION)); Assert.That(File.ReadAllBytes(Primary), Is.EqualTo(original));
+            Assert.That((await _service.SaveAsync(_profile, "slot_2", providers)).Succeeded, Is.True);
+        }
+        /// <summary>Invalid capture and migration data fail before gameplay restore or implicit resets.</summary>
+        [Test] public async Task BoundedCaptureAndMigrationFailuresAreVisible()
+        {
+            _profile.Configure("main", new[] { "state" }, maximumBytes: 1024); _state.CaptureText = new string('x', 2048);
+            Assert.That((await _service.SaveAsync(_profile, "slot_1", Providers)).Status, Is.EqualTo(SAVE_STATUS.PROVIDER_FAILED)); Assert.That(Directory.Exists(_root), Is.False);
+            _state.CaptureText = null; await _service.SaveAsync(_profile, "slot_1", Providers); _state.Version = 2; _state.Value = 99;
+            using (_service.RegisterMigration(new Migration("state", 1, 2, data => throw new InvalidOperationException("Bad source data"))))
+                Assert.That((await _service.LoadAsync(_profile, "slot_1", Providers)).Status, Is.EqualTo(SAVE_STATUS.PROVIDER_FAILED));
+            Assert.That(_state.Value, Is.EqualTo(99)); Assert.Throws<ArgumentException>(() => _service.RegisterMigration(new Migration("state", 2, 1, data => data)));
+        }
+        /// <summary>Optional session capture and load retain sticky flags without implicitly calling its session lifecycle.</summary>
+        [Test] public async Task OptionalSessionOwnsLifecycleAndPolicy()
+        {
+            var session = new Session { Active = true, CheatsEnabled = true }; _service.Dispose(); _service = new SaveLoadService(_root, () => session);
+            Assert.That((await _service.SaveAsync(_profile, "slot_1", Providers)).Metadata.CheatsEnabled, Is.True);
+            session.CheatsEnabled = false; var loaded = await _service.LoadAsync(_profile, "slot_1", Providers); Assert.That(loaded.Succeeded, Is.True, loaded.Message); Assert.That(session.CheatsEnabled, Is.True); Assert.That(session.LifecycleCalls, Is.Zero);
+            Assert.Throws<InvalidOperationException>(_service.EndPersistenceSession); session.Active = false;
+            Assert.That((await _service.LoadAsync(_profile, "slot_1", Providers)).Status, Is.EqualTo(SAVE_STATUS.POLICY_DENIED)); Assert.That(session.LifecycleCalls, Is.Zero);
+            _service.EndPersistenceSession();
+        }
         private sealed class State : ISaveParticipant
         {
             public string Id { get; }
@@ -212,8 +240,9 @@ namespace Geurts.GameForge.SaveLoad.Tests
             internal int Value, Version = 1, Prepared, Applied;
             internal bool FailPrepare, FailApply, FailRollback;
             internal Action OnApply;
+            internal string CaptureText;
             internal State(string id, int value) { Id = id; Value = value; }
-            public string Capture() => Value.ToString(CultureInfo.InvariantCulture);
+            public string Capture() => CaptureText ?? Value.ToString(CultureInfo.InvariantCulture);
             public ISaveRestoreStep PrepareRestore(string data)
             {
                 Prepared++; if (FailPrepare) throw new InvalidOperationException("Rejected state"); int value = int.Parse(data, CultureInfo.InvariantCulture), before = Value;
@@ -230,6 +259,21 @@ namespace Geurts.GameForge.SaveLoad.Tests
             private readonly Func<string, string> _migrate;
             internal Migration(string id, int from, int to, Func<string, string> migrate) { ParticipantId = id; FromVersion = from; ToVersion = to; _migrate = migrate; }
             public string Migrate(string data) => _migrate(data);
+        }
+        private sealed class Session : IForgeGameplaySession
+        {
+            public bool Active { get; set; }
+            public bool CheatsEnabled { get; set; }
+            public bool TestingOverride => false;
+            internal int LifecycleCalls;
+            public void Begin(string id, FORGE_CHEAT_POLICY policy, bool multiplayer = false, bool enableCheats = false) { LifecycleCalls++; }
+            public void End() { LifecycleCalls++; }
+            public void EnableCheats() { if (!Active) throw new InvalidOperationException(); CheatsEnabled = true; }
+            public void RequireCheat() { if (!CheatsEnabled) throw new InvalidOperationException(); }
+            public bool TryEnter(string destination, bool noCheats, out string reason) { reason = ""; return true; }
+            public void CommitEntry(string destination, bool noCheats) { }
+            public ForgeGameplaySaveFlags CaptureSave() => new ForgeGameplaySaveFlags { SessionId = "game_session", CheatsEnabled = CheatsEnabled };
+            public void Restore(ForgeGameplaySaveFlags flags, FORGE_CHEAT_POLICY policy, bool multiplayer = false) { LifecycleCalls++; }
         }
     }
 }

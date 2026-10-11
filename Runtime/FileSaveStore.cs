@@ -52,7 +52,7 @@ namespace Geurts.GameForge.SaveLoad
                 if (File.Exists(path))
                 {
                     SaveEnvelope old = Decode(path, policy, envelope.slotId, token);
-                    if (old.parts.Any(part => !envelope.parts.Any(next => next.id == part.id && next.version >= part.version)))
+                    if (old.parts.Length != envelope.parts.Length || old.parts.Any(part => !envelope.parts.Any(next => next.id == part.id && next.version >= part.version)))
                         throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Existing participant data is newer or belongs to a different provider set. Choose a new slot; existing bytes were retained.");
                 }
                 else if (Directory.EnumerateFiles(directory, "*.save", SearchOption.TopDirectoryOnly).Take(129).Count() >= policy.MaximumSlots)

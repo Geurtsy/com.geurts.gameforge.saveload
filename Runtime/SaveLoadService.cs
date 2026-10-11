@@ -35,6 +35,7 @@ namespace Geurts.GameForge.SaveLoad
                 if (!SaveProfile.ValidId(slotId)) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Choose a valid slot ID.");
                 metadata = metadata ?? new SaveMetadata();
                 var session = _session?.Invoke(); var flags = session != null && session.Active ? session.CaptureSave() : null;
+                if (session != null && session.Active && (flags == null || string.IsNullOrWhiteSpace(flags.SessionId))) throw new SaveFailure(SAVE_STATUS.PROVIDER_FAILED, "The active game-owned session did not supply valid save provenance.");
                 string sessionId = flags?.SessionId ?? (metadata.SessionId.Length > 0 ? metadata.SessionId : _loadedSessionId);
                 bool cheats = metadata.CheatsEnabled || _loadedCheats || (flags?.CheatsEnabled ?? false) || (session?.CheatsEnabled ?? false) || policy.CheatPolicy == FORGE_CHEAT_POLICY.REQUIRED;
                 if (metadata.Progress.Length > 2000 || sessionId.Length > 128) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Progress is limited to 2000 characters and session identity to 128.");
