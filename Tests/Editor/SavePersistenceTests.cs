@@ -21,12 +21,14 @@ namespace Geurts.GameForge.SaveLoad.Tests
         private SaveProfile _profile;
         private SaveLoadService _service;
         private State _state;
+        /// <summary>Creates one in-memory profile and an isolated, initially absent local storage root.</summary>
         [SetUp] public void SetUp()
         {
             _root = Path.Combine(Path.GetTempPath(), "GGFSL", Guid.NewGuid().ToString("N"));
             _profile = ScriptableObject.CreateInstance<SaveProfile>(); _profile.Configure("main", new[] { "state" });
             _state = new State("state", 7); _service = new SaveLoadService(_root);
         }
+        /// <summary>Drains owned work and removes only this test's verified unique storage root.</summary>
         [TearDown] public void TearDown()
         {
             _service?.Dispose(); UnityEngine.Object.DestroyImmediate(_profile);
@@ -168,7 +170,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
         /// <summary>Invalid storage IDs, missing files and authored bounds are actionable and non-destructive.</summary>
         [Test] public async Task IdsLimitsAndMissingFilesAreExplicit()
         {
-            foreach (string id in new[] { "../escape", "Slot1", "con", "com1", "a/b", "a__b" }) Assert.That((await _service.SaveAsync(_profile, id, Providers)).Status, Is.EqualTo(SAVE_STATUS.INVALID_REQUEST));
+            foreach (string id in new[] { "../escape", "Slot1", "con", "com1", "a/b", "a__b", "slot\n" }) Assert.That((await _service.SaveAsync(_profile, id, Providers)).Status, Is.EqualTo(SAVE_STATUS.INVALID_REQUEST));
             Assert.That((await _service.LoadAsync(_profile, "missing", Providers)).Status, Is.EqualTo(SAVE_STATUS.NOT_FOUND)); Assert.That(Directory.Exists(_root), Is.False);
             _profile.Configure("main", new[] { "state" }, maximumSlots: 1); await _service.SaveAsync(_profile, "slot_1", Providers);
             Assert.That((await _service.SaveAsync(_profile, "slot_2", Providers)).Status, Is.EqualTo(SAVE_STATUS.INVALID_REQUEST)); Assert.That((await _service.SaveAsync(_profile, "slot_1", Providers)).Succeeded, Is.True);

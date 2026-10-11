@@ -25,9 +25,8 @@ namespace Geurts.GameForge.SaveLoad.Editor
         }
         /// <summary>Declares exact read-only inspection and guarded profile creation without starting either.</summary>
         /// <returns>Supported operations sharing their implementation with the no-code window.</returns>
-        public override IEnumerable<ForgeOperation> Operations()
+        protected override IEnumerable<ForgeOperation> Actions()
         {
-            foreach (var operation in base.Operations()) yield return operation;
             yield return new ForgeOperation("create_profile", "Create one explicit new Save Profile in an existing first-party folder.",
                 request =>
                 {

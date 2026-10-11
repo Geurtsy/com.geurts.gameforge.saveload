@@ -64,7 +64,7 @@ namespace Geurts.GameForge.SaveLoad
         /// <summary>Checks fixed storage/provider/slot IDs, including reserved Windows device filenames.</summary>
         /// <param name="id">Identity to check without normalizing or renaming it.</param>
         /// <returns>True for a safe lowercase snake_case identity.</returns>
-        public static bool ValidId(string id) => id != null && id.Length <= 48 && Regex.IsMatch(id, "^[a-z0-9]+(?:_[a-z0-9]+)*$", RegexOptions.CultureInvariant) &&
+        public static bool ValidId(string id) => id != null && id.Length <= 48 && Regex.IsMatch(id, "^[a-z0-9]+(?:_[a-z0-9]+)*\\z", RegexOptions.CultureInvariant) &&
             !Regex.IsMatch(id, "^(con|prn|aux|nul|com[1-9]|lpt[1-9])$", RegexOptions.CultureInvariant);
 
         internal SavePolicy Freeze()

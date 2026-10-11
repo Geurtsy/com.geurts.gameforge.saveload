@@ -59,7 +59,14 @@ namespace Geurts.GameForge.SaveLoad.Editor
         private void OnDisable() => ReleaseViews();
         private void ReleaseViews() { _section?.Dispose(); _section = null; _validation?.Dispose(); _validation = null; }
         private static ScrollView Scroll(VisualElement parent) { var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.style.flexGrow = 1; parent.Add(scroll); return scroll; }
-        private static Foldout Section(string title, string name) { var value = new Foldout { text = title, value = true, name = name, viewDataKey = name }; value.AddToClassList("forge-card"); return value; }
+        private static Foldout Section(string title, string name)
+        {
+            var value = new Foldout { text = title + " — Information", value = true, name = name, viewDataKey = name }; value.AddToClassList("forge-card");
+            var toggle = value.Q<Toggle>(); var icon = new Image { image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION) };
+            icon.style.width = 20; icon.style.height = 20; icon.style.marginRight = 6; toggle.Add(icon);
+            var label = toggle.Q<Label>(); if (label != null) { label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; }
+            return value;
+        }
         private static Label Text(string value, string className = null, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; if (className != null) label.AddToClassList(className); return label; }
     }
 }
