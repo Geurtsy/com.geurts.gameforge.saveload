@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 if (-not $ConfirmDisposableProject) { throw 'Explicit disposable-project consent is required. Never target a live project.' }
 $root = [IO.Path]::GetFullPath($ProjectRoot).TrimEnd('\','/')
 function Check-Path([string]$Path) {
+    if ((Test-Path -LiteralPath $Path) -and ((Get-Item -LiteralPath $Path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw "Linked target: $Path" }
     if ($Path.Length + 40 -ge 260) { throw "Overlong path: $Path ($($Path.Length) characters; 40 reserved). Choose a shorter fixture root." }
     $item = [IO.DirectoryInfo]::new([IO.Path]::GetDirectoryName($Path))
     while ($null -ne $item) {

@@ -11,6 +11,7 @@ After the current Commandments entry and manifest, select the row matching the t
 | Configure no-code saving | [Read this section](../README.md#no-code-workflow) |
 | Extend game state in code | [Read this section](#concrete-gameplay-recipe) |
 | Handle storage and restore failures | [Read this section](../README.md#protected-writes-and-recovery) |
+| Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
 ## Exact API and no-code scope
 
