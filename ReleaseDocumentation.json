@@ -27,7 +27,8 @@
       "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
       "tests": [
         "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup"
-      ]
+      ],
+      "fixtureSetupScript": "Tools~/Examples/Prepare-RecipeFixture.ps1"
     }
   ]
 }

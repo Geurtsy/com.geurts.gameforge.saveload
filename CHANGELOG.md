@@ -2,6 +2,8 @@
 
 ## 0.4.1 - 2026-10-23
 
+- Exercise the literal score recipe through real save/load, missing-slot, withdrawal and cleanup; enforce its release evidence.
+
 - Publish reproducible disposable recipe setup and workflow test instructions.
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 

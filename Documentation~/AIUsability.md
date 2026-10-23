@@ -23,7 +23,7 @@ Runtime operations require Unity's creating main thread and its synchronization 
 
 ## Concrete gameplay recipe
 
-Create a profile requiring `score`, supply one instance of the example's `ScoreParticipant` and call its explicit save recipe. To restore, await `Service().LoadAsync(profile, slot, new ISaveParticipant[] { state })`. The source never runs merely because it is imported. The paired test exercises its explicit-service overloads with real isolated storage, including failure preservation and cleanup; the normal overload resolves the running bootstrap service.
+Create a profile requiring `score`, supply one instance of the example's `ScoreParticipant` and call its explicit save recipe. To restore, await `Service().LoadAsync(profile, slot, new ISaveParticipant[] { state })`. The [paired test](../Tools~/Examples/GameIntegrationRecipeTests.cs) uses the [reproducible setup](#reproduce-the-recipe-test). The source never runs merely because it is imported. The paired test exercises its explicit-service overloads with real isolated storage, including failure preservation and cleanup; the normal overload resolves the running bootstrap service.
 <!-- GEURTS-EXAMPLE: Tools~/Examples/GameplayExample.cs -->
 ```csharp
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.

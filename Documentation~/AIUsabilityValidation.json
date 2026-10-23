@@ -1,104 +1,130 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.0",
-  "sourceFingerprint": "cafbefc33413eb9bec2feb03c0b3742fb3c2035ffa526332ab6e63507a6b9834",
-  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1: normalized C# content hashes with sorted repository-relative paths. Evidence and documentation-only commits do not alter this source fingerprint.",
-  "testedCandidateCommit": "48febf4ebe8f09ef5f4d5906d7e5c453548865f0",
+  "packageVersion": "0.4.1",
+  "sourceFingerprint": "23ec4c9147d8296db0d676b2b2f6aede530a0c9b59c959e4bd6fa95b2a2bde1f",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# hashes",
   "unityVersion": "6000.6.3f1",
-  "recordedUtc": "2026-10-11T16:51:00.9313227+08:00",
-  "publicationReady": true,
-  "passed": 28,
+  "candidateCommit": "89259ddcaf89acda424a4b888af01ec80e3ed5c7",
+  "testedCandidateCommit": "89259ddcaf89acda424a4b888af01ec80e3ed5c7",
+  "sourceKind": "git",
+  "resolvedPackageHash": "89259ddcaf89acda424a4b888af01ec80e3ed5c7",
+  "testedPackagePins": {
+    "com.geurts.gameforge.god": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#2338772f7cf6232a3d40d30a8b37d23c88b6c3aa",
+    "com.geurts.gameforge.angels": "https://github.com/Geurtsy/com.geurts.gameforge.angels.git#83a0c2f0df50b6889a8777343bac2f26e9aeba21",
+    "com.geurts.gameforge.bigbang": "https://github.com/Geurtsy/GeurtsGameForgeBigBang.git#788536a921fd65af691c5ddc028a55650f8ecf28",
+    "com.geurts.gameforge.documentation": "https://github.com/Geurtsy/com.geurts.gameforge.commandments.git#05e5ec0ef91e7e41ee0fd7ec262a27f6231510f4",
+    "com.geurts.gameforge.steam": "https://github.com/Geurtsy/com.geurts.gameforge.steam.git#5775e713c9b71877f89caf8035d437a49fb3285f",
+    "com.geurts.gameforge.diagnostics": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#300f8a17cf0ed28a4c5c0018933048231bdbdf85",
+    "com.geurts.gameforge.settings": "https://github.com/Geurtsy/com.geurts.gameforge.settings.git#d0d6d44b64e117b45e55193740402461ab482844",
+    "com.geurts.gameforge.sceneloading": "https://github.com/Geurtsy/com.geurts.gameforge.sceneloading.git#fc5827bbe3f6a652029541319da12d037e5db947",
+    "com.geurts.gameforge.saveload": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#89259ddcaf89acda424a4b888af01ec80e3ed5c7",
+    "com.geurts.gameforge.audio": "https://github.com/Geurtsy/com.geurts.gameforge.audio.git#2f3d6af7c694df1eaed01fc500ad077472182625",
+    "com.geurts.gameforge.userinterface": "https://github.com/Geurtsy/com.geurts.gameforge.userinterface.git#c86f1ddbcd372b28090da23086f9980e4416b647",
+    "com.geurts.gameforge.objectpooling": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#3dcefd5c1adffc73ed8a3e7e31c141a8f6f76148",
+    "com.geurts.gameforge.gitflow": "https://github.com/Geurtsy/com.geurts.gameforge.gitflow.git#88abe279dd95b45f4294e7b348a342fdbee74ea3"
+  },
+  "passed": 29,
   "failed": 0,
   "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup",
+    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.CollapsedStarterSectionsRetainScopeIconsAndReadOnlyControls",
+    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.IndependentEmbeddedRebuildSuppressesPackageActionsWithoutChangingStandalone",
+    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
+    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PackageContractMatchesManifestAndPreservation",
+    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
+    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.SharedSourceRulesAndExplicitCreationPreserveScope",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.AuthoredTransformAndScalarRoundTrip",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BackupIsPreviousSuccessfulPrimaryAndLoadsExplicitly",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BoundedCaptureAndMigrationFailuresAreVisible",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationBeforeCommitRetainsPrimary",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationDuringApplyRollsBack",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ChangedProviderSetRequiresNewSlot",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CheatProvenanceIsRetainedAndForbiddenLoadIsRejected",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ExplicitMigrationIsInMemoryAndOwned",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureEnvelopeIsRetained",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureProviderSchemaCannotBeOverwritten",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.IdsLimitsAndMissingFilesAreExplicit",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OptionalSessionOwnsLifecycleAndPolicy",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ParticipantScopeIsExact",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.PrepareFailureLeavesEveryParticipantUnchanged",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.SlotsRoundTripAcrossServiceRestart",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary"
+  ],
   "examplesCompiled": true,
   "exampleSources": [
     "Tools~/Examples/AutomationExample.cs",
     "Tools~/Examples/GameplayExample.cs"
   ],
-  "integrationRecipes": [],
-  "commandmentsBaseline": {
-    "version": "0.59.2",
-    "commit": "26f567252d32c5d027a934a861e91b463b492411",
-    "repository": "https://github.com/Geurtsy/GeurtsGameForge_Commandments.git",
-    "scope": "Current selected publication, authoring, dependency and appearance requirements; this delivery does not reopen the historical seventeen-finding correction."
-  },
-  "scope": "One final owner-scoped Editor run plus explicitly separate native desktop/player evidence. Passed counts are executed tests; conditional checks are not counted as passes.",
-  "runs": [
+  "integrationRecipes": [
     {
-      "kind": "final_editor",
-      "passed": 28,
+      "source": "Tools~/Examples/GameplayExample.cs",
+      "testSource": "Tools~/Examples/GameIntegrationRecipeTests.cs",
+      "compiled": true,
+      "compiledSourceSha256": "45cd482f1aad5aeb1a7e41c33219aff704b1cac068b802d0d160f90c2bc3e37c",
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup"
+      ],
       "failed": 0,
       "skipped": 0,
-      "resultFile": "Documentation~/Validation/SaveLoad400/EditorResults.json",
-      "sha256": "9059b1f70cab698e7804b8fee4f16d2b86ea6fbc283733aea54fa0e66fd2abcd",
-      "sha256Algorithm": "UTF-8 content normalized to LF, without a BOM."
+      "fixtureSetupScriptSha256": "1c084259cd5564b2fc0ed969e5ade856ed2c2cefba357fd6f5bfbe3e0f229944"
     }
   ],
-  "conditionalChecks": [],
-  "visualEvidence": [
+  "publicationReady": true,
+  "historicalEvidence": "Documentation~/History/AIUsabilityValidation-0.4.0.json",
+  "scope": "AI reading-efficiency maintenance: all supported examples compiled; ten practical recipes, selected owner lifecycle/preservation checks and all-owner operation parity executed. Package runtime behavior is unchanged apart from version metadata.",
+  "runs": [
     {
-      "file": "Documentation~/Validation/SaveLoad400/DarkNormal.png",
-      "sha256": "b76625961b9ade9e7827588bbf51b57d4b757da3df90b22937ebbd800ea1372d",
-      "review": "Earlier desktop candidate: normal-width dark rendering and Odin profile fields. Final source is separately verified by Editor tests and final light/scaled captures."
+      "file": "recipes-results.xml",
+      "sha256": "eefe7e885911adfa93abe0051f3238ded7370f52066d6b5405abfabf699e230b",
+      "passed": 51,
+      "failed": 2,
+      "skipped": 0
     },
     {
-      "file": "Documentation~/Validation/SaveLoad400/DarkInvalidInactive.png",
-      "sha256": "ff8d39d615b80ee19aaf9b1fef7ef55076514c930b515a17374ad7f441168a8d",
-      "review": "Earlier desktop candidate: injected keyboard/mouse invalid profile ID remains visible on an inactive tab; normal desktop scale."
-    },
-    {
-      "file": "Documentation~/Validation/SaveLoad400/DarkCompactHelp.png",
-      "sha256": "f236734da6cac8c38f218fff58d890161be1ad4cb6835d87e50ce71787494651",
-      "review": "Earlier desktop candidate: compact Help navigation and wrapped content; normal desktop scale."
-    },
-    {
-      "file": "Documentation~/Validation/SaveLoad400/LightCreateSucceeded.png",
-      "sha256": "5571b8fb06842a892a1f29344110503ce8860584535218650ce2303f6a4a4b8c",
-      "review": "Final e7c5a61 God / 48febf4 SaveLoad: native injected text and mouse create one saved, GUID-verified profile in the existing private fixture folder; light host, 100% scale."
-    },
-    {
-      "file": "Documentation~/Validation/SaveLoad400/Light150Narrow.png",
-      "sha256": "37628716a53c9c5a96e8a46e5e7df57c8d5a8dedcf1c938e848fd0dee0a07ea8",
-      "review": "Final e7c5a61 God / 48febf4 SaveLoad: light host rendered at pixelsPerPoint 1.5, 420 by 700 logical-point window. Rendering reviewed; interaction at this enlarged scale is not certified."
+      "file": "graphics-results.xml",
+      "sha256": "46167c5cda34a00ea40f689f6ac09fed5d94b9bdb90ab180fd32e8e30d17aacb",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
     }
   ],
-  "bigBangDependencyExempt": false,
-  "historicalEvidence": "The prior release record is preserved under Documentation~/History. Existing Compliance17 evidence remains historical and is not counted as new acceptance.",
-  "unverified": [
-    "Physical hardware keyboard/mouse and gamepad acceptance. Desktop input here was injected through the Windows automation API.",
-    "IL2CPP, non-Windows platforms, cloud/account/Steam storage and concrete multiplayer transports were not exercised by this delivery.",
-    "Docking and full interaction at 150% scale are not certified; the scale check is native rendering evidence."
-  ],
-  "validationDependencies": {
-    "licensedVendorPayloads": "Documentation~/Validation/SaveLoad400/VendorInputs.json",
-    "scope": "Genuine installed Odin Inspector 4.0.2.4 and Quantum Console 2.6.7. Copied non-meta payloads are unmodified; optional Odin Unity.Mathematics module omitted and Unity import metadata normalization recorded separately.",
-    "allOwnerGitSourcesAndExamplesVerified": true,
-    "resolvedCandidates": {
-      "saveLoad": "48febf4ebe8f09ef5f4d5906d7e5c453548865f0",
-      "god": "e7c5a6199f926353c718aa83c015cf443110d6c9",
-      "bigBang": "0309de16972915ab53f03bfdbaafac10ac9de625"
-    }
-  },
-  "windowsPlayerValidation": {
-    "backend": "Windows x64 Mono",
-    "build": "Documentation~/Validation/SaveLoad400/WindowsBuild.json",
-    "write": "Documentation~/Validation/SaveLoad400/WindowsWritePublication.json",
-    "coldRead": "Documentation~/Validation/SaveLoad400/WindowsReadPublication.json",
-    "writeChecks": 10,
-    "coldReadChecks": 3,
-    "executableSha256": "4c93a4bb060a12b9044ab2103835dd1565aec9aa8381372fa84fbbc14a19b989",
-    "scope": "Independent native processes exercise the real bootstrap and gameplay binding: save/load/prior-success backup plus cold-start persistence. No rendered game or physical device acceptance claim."
-  },
-  "desktopValidation": {
-    "machine": "Current Windows execution machine",
-    "unityVersion": "6000.6.3f1",
-    "themes": [
-      "dark",
-      "light"
+  "resolvedFixtureFailures": {
+    "originalFailed": [
+      "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
+      "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.SharedSourceRulesAndExplicitCreationPreserveScope"
     ],
-    "normalInput": "Injected keyboard and mouse: profile editing, validation status, focus traversal, tab/foldout navigation and successful explicit profile creation.",
-    "scaledRendering": "Documentation~/Validation/SaveLoad400/Desktop150.json",
-    "displayPreferencesRestored": true
-  }
+    "reason": "Initial headless fixture could not create a real Editor view and omitted the legacy test folder. The same unchanged cases passed with graphics and the missing disposable folder; no product assertion was changed."
+  },
+  "unverified": [
+    "No new player/backend, native Steam, audio listening, physical input, visual-layout or newer-Editor acceptance is claimed. Prior release evidence retains its original source/environment scope.",
+    "No consumer project or Docs/GameDesign content was modified. Consumer adoption remains manual."
+  ],
+  "fixtureGuardResults": [
+    {
+      "owner": "l",
+      "missingConsentRefused": true,
+      "freshImportPassed": true,
+      "conflictingContentPreserved": true
+    },
+    {
+      "owner": "st",
+      "missingConsentRefused": true,
+      "freshImportPassed": true,
+      "conflictingContentPreserved": true
+    },
+    {
+      "owner": "v",
+      "missingConsentRefused": true,
+      "freshImportPassed": true,
+      "conflictingContentPreserved": true
+    }
+  ]
 }
