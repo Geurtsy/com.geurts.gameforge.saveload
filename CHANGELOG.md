@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 - 2026-10-23
+
+- Publish reproducible disposable recipe setup and workflow test instructions.
+- Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
+
 ## 0.4.0 — local gameplay persistence foundation
 
 - Named bounded local slots, checksum verification, flushed atomic replacement and explicit prior-success backup loading.

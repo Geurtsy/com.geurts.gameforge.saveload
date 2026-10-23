@@ -115,6 +115,11 @@ try { $fingerprint = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::
 if ($RequireUnityEvidence) {
     $evidence = Read-Json 'Documentation~/AIUsabilityValidation.json'
     Require ($evidence.packageVersion -eq $package.version -and $evidence.sourceFingerprint -eq $fingerprint -and $evidence.unityVersion -eq '6000.6.3f1') 'Unity evidence does not match the current source/version.'
+    foreach ($recipe in @($documents.integrationRecipes)) {
+        $record = @($evidence.integrationRecipes | Where-Object { $_.source -eq $recipe.source })
+        Require ($record.Count -eq 1 -and $record[0].compiled -and $record[0].failed -eq 0 -and $record[0].skipped -eq 0) "Integration recipe was not exercised: $($recipe.source)"
+        foreach ($testName in $recipe.tests) { Require ($testName -in @($record[0].passedTests)) "Recipe case was not executed: $testName" }
+    }
     Require ($evidence.failed -eq 0 -and $evidence.passed -gt 0 -and $evidence.examplesCompiled) 'Unity validation/examples did not pass.'
 }
 [pscustomobject]@{ Package=$package.name; Version=$package.version; SourceFingerprint=$fingerprint; CurrentGuides=$current.Count; Operations=@($capability.operations).Count; UnityEvidenceRequired=[bool]$RequireUnityEvidence } | ConvertTo-Json -Compress
