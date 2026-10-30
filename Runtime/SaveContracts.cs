@@ -84,9 +84,10 @@ namespace Geurts.GameForge.SaveLoad
         public string Message { get; }
         public SaveMetadata Metadata { get; }
         public ReadOnlyCollection<SaveSlotInfo> Slots { get; }
+        public SaveSlotSnapshot Snapshot { get; }
         public bool Succeeded => Status == SAVE_STATUS.SUCCEEDED;
-        internal SaveResult(SAVE_STATUS status, string message, SaveMetadata metadata = null, IEnumerable<SaveSlotInfo> slots = null)
-        { Status = status; Message = message; Metadata = metadata; Slots = new List<SaveSlotInfo>(slots ?? Array.Empty<SaveSlotInfo>()).AsReadOnly(); }
+        internal SaveResult(SAVE_STATUS status, string message, SaveMetadata metadata = null, IEnumerable<SaveSlotInfo> slots = null, SaveSlotSnapshot snapshot = null)
+        { Status = status; Message = message; Metadata = metadata; Snapshot = snapshot; Slots = new List<SaveSlotInfo>(slots ?? Array.Empty<SaveSlotInfo>()).AsReadOnly(); }
     }
 
     /// <summary>God-owned local persistence capability. Explicit calls only; shutdown cancels and drains owned file work.</summary>

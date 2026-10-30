@@ -25,7 +25,7 @@ namespace Geurts.GameForge.SaveLoad
     internal sealed class SavePart { public string id, data; public int version; }
 
     /// <summary>Bounded worker-thread file operations; no gameplay provider or Unity object is accessed here.</summary>
-    internal sealed class FileSaveStore
+    internal sealed partial class FileSaveStore
     {
         private static readonly byte[] _magic = Encoding.ASCII.GetBytes("GFGSAVE1");
         private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
@@ -40,7 +40,7 @@ namespace Geurts.GameForge.SaveLoad
             return Decode(PathFor(policy, slot, source == SAVE_SOURCE.BACKUP ? ".backup" : ".save"), policy, slot, token);
         }
 
-        internal SaveMetadata Write(SavePolicy policy, SaveEnvelope envelope, CancellationToken token, Action<Action> commit)
+        internal SaveMetadata Write(SavePolicy policy, SaveEnvelope envelope, CancellationToken token, Action<Action> commit, bool requireReview = false, string expectedChecksum = null, byte[] reviewedBytes = null)
         {
             string path = PathFor(policy, envelope.slotId, ".save"), backup = PathFor(policy, envelope.slotId, ".backup");
             string directory = Path.GetDirectoryName(path);
@@ -49,6 +49,7 @@ namespace Geurts.GameForge.SaveLoad
             using (var ownership = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
             {
                 token.ThrowIfCancellationRequested(); Guard(path); Guard(backup);
+                if (requireReview) CheckReviewedFile(path, policy, envelope.slotId, expectedChecksum, token);
                 if (File.Exists(path))
                 {
                     SaveEnvelope old = Decode(path, policy, envelope.slotId, token);
@@ -58,7 +59,7 @@ namespace Geurts.GameForge.SaveLoad
                 else if (Directory.EnumerateFiles(directory, "*.save", SearchOption.TopDirectoryOnly).Take(129).Count() >= policy.MaximumSlots)
                     throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "The profile's named-slot limit is reached. Select an existing slot or deliberately author a higher bound.");
 
-                byte[] bytes = Encode(envelope, policy.MaximumBytes);
+                byte[] bytes = reviewedBytes ?? Encode(envelope, policy.MaximumBytes);
                 string temporary = Path.Combine(directory, envelope.slotId + "." + Guid.NewGuid().ToString("N") + ".tmp"); Guard(temporary);
                 bool created = false;
                 try
@@ -70,6 +71,7 @@ namespace Geurts.GameForge.SaveLoad
                     commit(() =>
                     {
                         token.ThrowIfCancellationRequested(); Guard(path); Guard(backup); Guard(temporary);
+                        if (requireReview) CheckReviewedFile(path, policy, envelope.slotId, expectedChecksum, token);
                         // File.Replace is the supported Windows atomic replacement boundary. No delete/move fallback is safe.
                         if (File.Exists(path)) File.Replace(temporary, path, backup, true);
                         else File.Move(temporary, path);
@@ -127,8 +129,14 @@ namespace Geurts.GameForge.SaveLoad
         private static SaveEnvelope Decode(string path, SavePolicy policy, string slot, CancellationToken token)
         {
             Guard(path); if (!File.Exists(path)) throw new SaveFailure(SAVE_STATUS.NOT_FOUND, "The selected save file does not exist.");
-            byte[] payload;
             using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                return DecodeStream(stream, policy, slot, token);
+        }
+
+        /// <summary>Validates a complete bounded envelope from either the owned file or an explicitly supplied cloud payload.</summary>
+        private static SaveEnvelope DecodeStream(Stream stream, SavePolicy policy, string slot, CancellationToken token)
+        {
+            byte[] payload;
             using (var reader = new BinaryReader(stream, _utf8, true))
             {
                 if (stream.Length < 44 || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");

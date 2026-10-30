@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.1",
+  "packageVersion": "0.5.0",
   "maturity": "implemented",
   "prerequisites": [
     {
       "id": "com.geurts.gameforge.god",
       "kind": "package",
-      "minimumVersion": "0.38.4",
+      "minimumVersion": "0.40.0",
       "required": true,
       "detail": "Exact minimum dependency declared by this release."
     },
@@ -83,6 +83,18 @@
         "inspect_sources",
         "create_profile"
       ]
+    },
+    {
+      "id": "optional_cloud_slots",
+      "description": "Explicit account-bound slot consent, read-only copy review and guarded upload/import; local saving is independent and import does not restore gameplay.",
+      "implemented": true,
+      "maturity": "experimental_unverified_native",
+      "provider": "runtime",
+      "operations": [],
+      "validation": [
+        "real_file_controlled_provider_tests_required",
+        "real_account_device_sync_unverified"
+      ]
     }
   ],
   "operations": [
@@ -103,7 +115,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "28 final Editor tests, 10 Windows Mono write-phase checks and 3 cold-start load checks; native desktop authoring at normal scale and rendered compact layout at 150%. See source-matched AIUsabilityValidation.json.",
+    "scope": "Candidate only: see source-bound acceptance record. Compilation observations are retained, but tests did not complete; publication is blocked.",
     "unverified": [
       "Physical hardware keyboard/mouse and gamepad acceptance. Desktop input here was injected through the Windows automation API.",
       "IL2CPP, non-Windows platforms, cloud/account/Steam storage and concrete multiplayer transports were not exercised by this delivery.",

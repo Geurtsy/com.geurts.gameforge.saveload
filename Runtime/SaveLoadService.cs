@@ -10,7 +10,7 @@ using Geurts.GameForge.God;
 namespace Geurts.GameForge.SaveLoad
 {
     /// <summary>Local persistence coordinator. Provider callbacks and migration registration belong to the creating Unity thread.</summary>
-    public sealed class SaveLoadService : ISaveLoadService, IDisposable
+    public sealed partial class SaveLoadService : ISaveLoadService, IDisposable
     {
         private readonly FileSaveStore _store;
         private readonly Func<IForgeGameplaySession> _session;

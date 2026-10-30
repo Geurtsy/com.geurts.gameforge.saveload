@@ -18,6 +18,8 @@ namespace Geurts.GameForge.SaveLoad.Editor
         private ForgeAuthoringValidation _validation;
         private ForgeAuthoringSection _section;
         private Tab _profileTab;
+        private SaveCloudBinding _cloudBinding;
+        private IVisualElementScheduledItem _cloudRefresh;
         /// <summary>Opens the primary menu without creating assets, writing saves or changing scenes.</summary>
         [MenuItem("Tools/Geurts Game Forge/Save and Load"), BrickEditorMenu(SaveLoadBrick.PackageId)]
         public static void Open() => ForgeEditorTheme.OpenWindow<SaveLoadWindow>(new Vector2(420f, 320f), "Save and Load");
@@ -49,6 +51,27 @@ namespace Geurts.GameForge.SaveLoad.Editor
             setup.Add(Text("1. Configure a Save Profile with stable participant IDs.\n2. Add Saved Transform and/or Saved Value to existing game objects. Assign exact IDs and references.\n3. Add Save Load Binding with the profile, slot and exact provider components.\n4. Wire Save, Load, LoadBackup and Cancel to gameplay UnityEvents. Check Last Status/Message and result events.\n5. Choose interval autosave deliberately; zero disables it. Failures pause it until ResumeAutosave or explicit enablement."));
             var recovery = Section("Versioning and recovery", "recovery"); flow.Add(recovery);
             recovery.Add(Text("All participants validate before restore. Failed applications attempt rollback; rollback failure returns Partial and needs game-owned recovery. The checksum detects accidental corruption; it is not authentication or encryption. Corrupt/newer files are retained. Backup load is explicit and preserves the primary. Registered game-owned migrations run in memory without resetting files. Configure the game's loaded target scenes before restoring."));
+            var cloudTab = new Tab("Optional Steam cloud"); tabs.Add(cloudTab); var cloudScroll = Scroll(cloudTab);
+            var cloud = Section("Cloud controls for one local slot", "steam_cloud_controls"); cloudScroll.Add(cloud);
+            cloud.Add(Text("Add Optional Steam Cloud to an existing game object and assign its Save Load Binding in the Inspector. Select that component here. Controls run during Play only. Enabling uploads nothing; ordinary local saves remain independent. Avoid overlapping Steam Auto-Cloud for this scope."));
+            var cloudSelection = new ObjectField("Optional Steam Cloud") { objectType = typeof(SaveCloudBinding), allowSceneObjects = true, value = _cloudBinding, name = "steam_cloud_binding" };
+            cloudSelection.RegisterValueChangedCallback(change => _cloudBinding = change.newValue as SaveCloudBinding); cloud.Add(cloudSelection);
+            var cloudStatus = Text("Select a cloud control to inspect its current status.", name: "steam_cloud_status"); cloud.Add(cloudStatus);
+            var cloudReview = Text("No reviewed copies.", name: "steam_cloud_review"); cloud.Add(cloudReview);
+            var cloudActions = new VisualElement(); cloud.Add(cloudActions);
+            cloudActions.Add(new Button(() => { if (_cloudBinding) _cloudBinding.EnableSteamCloud(); }) { text = "Enable Steam cloud for this slot", name = "enable_steam_cloud" });
+            cloudActions.SetEnabled(false);
+            cloudActions.Add(new Button(() => { if (_cloudBinding) _cloudBinding.DisableCloud(); }) { text = "Disable Steam cloud", name = "disable_steam_cloud" });
+            cloudActions.Add(new Button(() => { if (_cloudBinding) _cloudBinding.ReviewCopies(); }) { text = "Review local and cloud copies", name = "review_steam_cloud" });
+            cloudActions.Add(new Button(() => { if (!_cloudBinding) return; if (EditorUtility.DisplayDialog("Keep local copy in Steam cloud?", _cloudBinding.ReviewSummary + "\n\nThis explicitly replaces the reviewed cloud copy. Server synchronization remains unverified.", "Keep local copy", "Cancel")) _cloudBinding.UploadReviewedLocal(); }) { text = "Keep reviewed LOCAL copy in cloud…", name = "upload_reviewed_local" });
+            cloudActions.Add(new Button(() => { if (!_cloudBinding) return; if (EditorUtility.DisplayDialog("Keep cloud copy locally?", _cloudBinding.ReviewSummary + "\n\nThis explicitly replaces the reviewed local primary and retains it as backup. Gameplay is not restored.", "Import cloud copy", "Cancel")) _cloudBinding.ImportReviewedCloud(); }) { text = "Keep reviewed CLOUD copy locally…", name = "import_reviewed_cloud" });
+            _cloudRefresh = cloud.schedule.Execute(() =>
+            {
+                bool usable = EditorApplication.isPlaying && _cloudBinding && _cloudBinding.isActiveAndEnabled;
+                cloudActions.SetEnabled(usable);
+                cloudStatus.text = !usable ? "Unavailable: select an active Optional Steam Cloud component during Play. Local saving is independent." : _cloudBinding.LastMessage;
+                cloudReview.text = _cloudBinding ? _cloudBinding.ReviewSummary : "No reviewed copies.";
+            }).Every(250);
             var help = new Tab("Help and APIs"); tabs.Add(help); var helpScroll = Scroll(help); var localHelp = Section("Help", "local-help"); helpScroll.Add(localHelp);
             localHelp.Add(Text("Storage: Application.persistentDataPath/GeurtsGameForge/SaveLoad/<profile>/<slot>.save; previous successful primary: <slot>.backup. Separate from God module configuration and Settings preferences.\n\nAPIs: resolve ISaveLoadService from BrickHost.Current. SaveAsync, LoadAsync and ListAsync require explicit profiles/providers. Implement ISaveParticipant and reversible ISaveRestoreStep for custom state. Register forward ISaveMigration instances until their owner stops. No arbitrary graph serialization or inferred scene/session transitions.\n\nDiagnostics: optional capture retains cheat provenance. Loads never begin/end sessions. A cheated load into an active session enables sticky cheats under that session's actual policy; Forbidden profiles reject it. Loaded provenance stays conservative until the game explicitly ends the session and calls EndPersistenceSession. Multiplayer profiles require game-owned host/server authority; no networking adapter is installed."));
             if ((hideFlags & HideFlags.HideAndDontSave) != HideFlags.HideAndDontSave)
@@ -60,7 +83,7 @@ namespace Geurts.GameForge.SaveLoad.Editor
         }
         private void OnDisable() => ReleaseViews();
         private void RefreshTab() { if (_profileTab != null && _validation != null) _profileTab.label = "Profiles · " + _validation.Summary().Text; }
-        private void ReleaseViews() { _section?.Dispose(); _section = null; if (_validation != null) _validation.Invalidated -= RefreshTab; _validation?.Dispose(); _validation = null; _profileTab = null; }
+        private void ReleaseViews() { _cloudRefresh?.Pause(); _cloudRefresh = null; _section?.Dispose(); _section = null; if (_validation != null) _validation.Invalidated -= RefreshTab; _validation?.Dispose(); _validation = null; _profileTab = null; }
         private static ScrollView Scroll(VisualElement parent) { var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.style.flexGrow = 1; parent.Add(scroll); return scroll; }
         private static Foldout Section(string title, string name)
         {

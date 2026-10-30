@@ -1,6 +1,29 @@
 # Geurts Game Forge Save and Load
 
-Release 0.4.1 provides a reusable local gameplay persistence foundation for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
+> Candidate 0.5.0: publication and installation are blocked pending current source acceptance. See [the current validation record](Documentation~/AIUsabilityValidation.json). Earlier release results retained in this guide do not certify the candidate.
+
+## Optional Steam cloud — explicit slot controls
+
+This 0.5.0 candidate adds an optional cloud service through God's neutral `IForgeAccountCloudStorage`. Steam is not a mandatory dependency. Local Save, Load, backup and autosave remain independent of cloud enablement or failures. A candidate is not an installable release; use the authoritative catalogue after publication.
+
+1. Configure ordinary local saving first: a Save Profile, explicit participant IDs, a slot and a Save Load Binding. Verify its normal Save and Load controls.
+2. With the optional Steam provider installed, deliberately configure its native session and Remote Storage switch. Configure the real game's Steamworks cloud quotas separately. Never overlap Auto-Cloud with these Remote Storage files.
+3. Add **Geurts Game Forge → Save and Load → Optional Steam Cloud** to an existing object. Assign the typed Save Load Binding reference. The companion starts disabled; no transfer occurs on construction, scene load or enablement.
+4. In Play, use the component's controls or **Tools → Geurts Game Forge → Save and Load → Optional Steam cloud**. **Enable** binds the current provider/account and the exact profile/slot. **Review copies** reads the selected local envelope and cloud cache file, displaying times, byte counts and checksums.
+5. Choose **Keep reviewed LOCAL copy in cloud** or **Keep reviewed CLOUD copy locally** explicitly. Neither decision follows automatically from timestamp or apparent progress. A stale review, changed account/provider, corrupt/unsupported envelope, quota failure or conflicting content preserves the available copies and reports the actual outcome.
+6. A successful import retains the previous local primary as backup and leaves live gameplay alone. Configure game-owned targets and use ordinary **Load** when appropriate. Disabling the companion cancels work before dispatch/commit where possible; it cannot undo a native write already dispatched.
+
+Custom code borrows `ISaveCloudService` from the current God host, calls `CreateSession(profile, slot)`, then explicitly calls `Enable`, `ReviewAsync` and either `UploadReviewedAsync(review)` or `ImportReviewedAsync(review)`. Dispose the caller-owned session with its control. All control calls require their creating Unity main thread. The same validation and storage path serve the Inspector, window, UnityEvents and API.
+
+Every comparison freezes validated bytes, account, remote revision and the profile configuration. Upload rechecks local bytes and passes the original remote revision; null revision remains create-only. Import re-reads cloud and checks the current local checksum immediately before the normal atomic writer commits. A cooperative profile lock and content checks reduce local races; Steam does not provide a distributed atomic compare-and-swap across devices. The game must still test real concurrent-device conflicts.
+
+Reviews also show participant schema versions. Keeping local data cannot overwrite a newer cloud participant schema or a different participant set, matching the ordinary local writer's no-downgrade rule. A future game-data schema is never silently converted or restored; use a compatible game version or a separately chosen slot.
+
+Cloud names are `slot_` plus the first 40 hexadecimal characters of SHA-256 over the exact profile ID, newline and slot ID; the provider also applies its configured namespace. This does not move local files into account folders, select a different local slot on account switch, discover settings files or upload anything on opt-in. A different account requires new explicit consent and another comparison. File checksums detect corruption; they do not authenticate untrusted data.
+
+Outcomes retain local persistence errors and provider `MayHaveCommitted` evidence. `LOCAL_CHANGE` means Steam's local cache accepted a write, not server delivery. Unknown writes consume the review and are not retried automatically. No account, quota, offline, another-device or server acceptance is claimed by controlled-provider tests. No game-specific merge, scene restore or automatic newest-copy policy is supplied.
+
+Release 0.5.0 provides a reusable local gameplay persistence foundation for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
 
 Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/<profile>/`. Gameplay data is separate from God's module configuration and Settings preferences. Opening the Editor window or starting the brick creates no save, folder or scene object.
 
@@ -49,9 +72,9 @@ See [supported API recipes and examples](Documentation~/AIUsability.md). See [so
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.1",
+  "packageVersion": "0.5.0",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.4",
+    "com.geurts.gameforge.god": "0.40.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0"
   }

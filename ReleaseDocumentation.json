@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.1",
-  "previousVersion": "0.4.0",
+  "packageVersion": "0.5.0",
+  "previousVersion": "0.4.1",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "README.md"
