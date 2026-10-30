@@ -14,8 +14,9 @@ namespace Geurts.GameForge.SaveLoad
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.saveload";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.4.1";
+        public const string PackageVersion = "0.5.0";
         private SaveLoadService _service;
+        private SaveCloudService _cloud;
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Save and Load";
 
@@ -39,9 +40,13 @@ namespace Geurts.GameForge.SaveLoad
             _service = service;
             context.Own(service);
             context.Provide<ISaveLoadService>(service);
+            var cloud = new SaveCloudService(service, () => context.TryGet<IForgeAccountCloudStorage>(out var provider) ? provider : null);
+            _cloud = cloud;
+            context.Own(cloud);
+            context.Provide<ISaveCloudService>(cloud);
         }
 
         /// <summary>Cancels and drains owned file work. Repeated calls and partial startup are safe.</summary>
-        public void Stop() { _service?.Dispose(); _service = null; }
+        public void Stop() { _cloud?.Dispose(); _cloud = null; _service?.Dispose(); _service = null; }
     }
 }

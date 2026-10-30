@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-10-30
+
+- Add optional Steam cloud slot controls with explicit account consent, immutable comparisons, separate upload/import decisions, conflict checks and backup-preserving local import.
+- God 0.40.0 neutral capability minimum; no mandatory peer dependency.
+- Candidate acceptance is recorded separately; native Steam and server synchronization remain unverified.
+
 ## 0.4.1 - 2026-10-23
 
 - Exercise the literal score recipe through real save/load, missing-slot, withdrawal and cleanup; enforce its release evidence.
@@ -7,7 +13,7 @@
 - Publish reproducible disposable recipe setup and workflow test instructions.
 - Add concise task-based reading routes and preserve current installation, consent and compatibility boundaries.
 
-## 0.4.0 — local gameplay persistence foundation
+## 0.4.0 â€” local gameplay persistence foundation
 
 - Named bounded local slots, checksum verification, flushed atomic replacement and explicit prior-success backup loading.
 - Exact game-owned versioned provider sets, explicit in-memory migrations, prepared reversible restore and typed failure/partial outcomes.
@@ -15,7 +21,7 @@
 - Optional God gameplay-session provenance retained without implicit scene/session transitions; capability, migration and worker cleanup on shutdown.
 - Source-matched Editor/API and Windows-player validation is recorded in the owning release evidence. Physical/alternate-skin/high-DPI acceptance remains separately scoped.
 
-## 0.3.2 — 2026-10-11
+## 0.3.2 â€” 2026-10-11
 
 - Retain current supported behavior and dependency boundaries while completing public API documentation.
 - Complete missing public API contracts, serialized field guidance and safe internal naming conventions.
@@ -47,7 +53,7 @@
 - Target Unity 6000.6.3f1 and use EntityId for isolated Editor test object inventories.
 - Require God 0.22.0 as the Unity 6000.6.3f1-compatible shared brick.
 
-## 0.1.0 — 2026-09-29
+## 0.1.0 â€” 2026-09-29
 
 - Establish the standalone Save and Load starter package.
 - Add a read-only primary Editor menu explaining the planned work and current release scope.

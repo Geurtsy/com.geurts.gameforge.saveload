@@ -1,6 +1,6 @@
 # Save and Load supported AI usage
 
-Release 0.4.1 implements explicit local gameplay persistence. Read the active Commandments entry/manifest and selected task owners first. Use the current Catalogue for published installation pins and this release's owning source/API declarations for implementation. The supported Unity baseline is 6000.6.3f1 with separately imported licensed Odin Inspector and Quantum Console. No optional Geurts peer is mandatory.
+Release 0.5.0 implements explicit local gameplay persistence. Read the active Commandments entry/manifest and selected task owners first. Use the current Catalogue for published installation pins and this release's owning source/API declarations for implementation. The supported Unity baseline is 6000.6.3f1 with separately imported licensed Odin Inspector and Quantum Console. No optional Geurts peer is mandatory.
 
 ## Read only for the task
 
@@ -159,9 +159,9 @@ The Save and Load test creates a unique temporary storage directory, uses an in-
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.1",
+  "packageVersion": "0.5.0",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.4",
+    "com.geurts.gameforge.god": "0.40.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0"
   }
