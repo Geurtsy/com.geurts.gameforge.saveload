@@ -17,5 +17,15 @@
     "Completed exact-source Unity Editor, recipe, lifecycle and Windows backend acceptance",
     "Required changed-UI rendered acceptance"
   ],
-  "nativeAcceptance": "Unverified; real account/AppID, localization, graphics and other-device context required."
+  "nativeAcceptance": "Unverified; real account/AppID, localization, graphics and other-device context required.",
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameplayExample.cs",
+      "compiled": false,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [],
+      "status": "NOT_COMPLETED"
+    }
+  ]
 }

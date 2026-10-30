@@ -1,5 +1,7 @@
 # Geurts Game Forge Save and Load
 
+> Candidate 0.5.0: publication and installation are blocked pending current source acceptance. See [the current validation record](Documentation~/AIUsabilityValidation.json). Earlier release results retained in this guide do not certify the candidate.
+
 ## Optional Steam cloud — explicit slot controls
 
 This 0.5.0 candidate adds an optional cloud service through God's neutral `IForgeAccountCloudStorage`. Steam is not a mandatory dependency. Local Save, Load, backup and autosave remain independent of cloud enablement or failures. A candidate is not an installable release; use the authoritative catalogue after publication.

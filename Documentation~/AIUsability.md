@@ -1,5 +1,7 @@
 # Save and Load supported AI usage
 
+> Candidate 0.5.0: publication and installation are blocked pending current source acceptance. See [the current validation record](AIUsabilityValidation.json). Earlier release results retained in this guide do not certify the candidate.
+
 Release 0.5.0 implements explicit local gameplay persistence. Read the active Commandments entry/manifest and selected task owners first. Use the current Catalogue for published installation pins and this release's owning source/API declarations for implementation. The supported Unity baseline is 6000.6.3f1 with separately imported licensed Odin Inspector and Quantum Console. No optional Geurts peer is mandatory.
 
 ## Read only for the task
