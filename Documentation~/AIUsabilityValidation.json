@@ -2,12 +2,20 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
   "packageVersion": "0.5.0",
-  "sourceFingerprint": "pending",
+  "sourceFingerprint": "d6498bbe803a797649900b094def27ac28214cdbe8c165c82450b7765cbcaec4",
   "unityVersion": "6000.6.3f1",
   "passed": 0,
   "failed": 0,
   "skipped": 0,
+  "testRunCompleted": false,
   "examplesCompiled": false,
   "publicationReady": false,
-  "scope": "Pending current source validation; historical evidence is not reused."
+  "scope": "Blocked candidate. Earlier observed candidates compiled; no complete test result and no release-authorized dependency baseline. Exact final source acceptance is pending.",
+  "acceptanceOwner": "https://github.com/Geurtsy/com.geurts.gameforge.steam/tree/codex/steam-services-cloud/Documentation~/Validation/Steam0400",
+  "remaining": [
+    "Supported vendor baseline",
+    "Completed exact-source Unity Editor, recipe, lifecycle and Windows backend acceptance",
+    "Required changed-UI rendered acceptance"
+  ],
+  "nativeAcceptance": "Unverified; real account/AppID, localization, graphics and other-device context required."
 }

@@ -28,7 +28,7 @@ namespace Geurts.GameForge.SaveLoad.Editor
         {
             ReleaseViews(); var root = rootVisualElement; root.Clear(); ForgeEditorTheme.ApplyToolkit(root); root.AddToClassList("forge-spacious");
             var header = new VisualElement(); header.AddToClassList("forge-header"); header.Add(Text("Geurts Game Forge", "forge-eyebrow")); header.Add(Text("Save and Load", "forge-title"));
-            header.Add(Text("Local persistence Â· " + SaveLoadBrick.PackageVersion + " Â· explicit gameplay operations", name: "release-scope")); root.Add(header);
+            header.Add(Text("Local persistence · " + SaveLoadBrick.PackageVersion + " · explicit gameplay operations", name: "release-scope")); root.Add(header);
             var tabs = new TabView { viewDataKey = "save-load-tabs", name = "save-load-tabs" }; tabs.style.flexGrow = 1; root.Add(tabs);
             var authoring = new Tab("Profiles"); _profileTab = authoring; tabs.Add(authoring); var authorScroll = Scroll(authoring);
             _validation = new ForgeAuthoringValidation(() => new[] { SaveLoadAuthoringRules.Inspect(_profile) });
@@ -37,7 +37,7 @@ namespace Geurts.GameForge.SaveLoad.Editor
             var selection = new ObjectField("Save Profile") { objectType = typeof(SaveProfile), allowSceneObjects = false, value = _profile, name = "selected-profile" };
             selection.RegisterValueChangedCallback(evt => { _profile = evt.newValue as SaveProfile; _validation.Invalidate(); _section.Refresh(); }); _section.Controls.Add(selection);
             _section.Controls.Add(Text("Source inspection checks authored inputs. Inspectors provide Odin configuration and Help. Slots and gameplay are checked only by explicit runtime operations.", "forge-secondary"));
-            var create = Section("Create profile â€” explicit new asset", "create-profile"); authorScroll.Add(create);
+            var create = Section("Create profile — explicit new asset", "create-profile"); authorScroll.Add(create);
             var path = new TextField("New asset path") { value = _assetPath, name = "profile-path" }; path.RegisterValueChangedCallback(evt => _assetPath = evt.newValue); create.Add(path);
             create.Add(Text("Select an existing first-party folder below Assets/_Project. Use SO_Category_Description.asset. Existing assets are preserved; this action creates no folders."));
             var result = Text("No profile creation requested.", name: "authoring-result");
@@ -63,8 +63,8 @@ namespace Geurts.GameForge.SaveLoad.Editor
             cloudActions.SetEnabled(false);
             cloudActions.Add(new Button(() => { if (_cloudBinding) _cloudBinding.DisableCloud(); }) { text = "Disable Steam cloud", name = "disable_steam_cloud" });
             cloudActions.Add(new Button(() => { if (_cloudBinding) _cloudBinding.ReviewCopies(); }) { text = "Review local and cloud copies", name = "review_steam_cloud" });
-            cloudActions.Add(new Button(() => { if (!_cloudBinding) return; if (EditorUtility.DisplayDialog("Keep local copy in Steam cloud?", _cloudBinding.ReviewSummary + "\n\nThis explicitly replaces the reviewed cloud copy. Server synchronization remains unverified.", "Keep local copy", "Cancel")) _cloudBinding.UploadReviewedLocal(); }) { text = "Keep reviewed LOCAL copy in cloudâ€¦", name = "upload_reviewed_local" });
-            cloudActions.Add(new Button(() => { if (!_cloudBinding) return; if (EditorUtility.DisplayDialog("Keep cloud copy locally?", _cloudBinding.ReviewSummary + "\n\nThis explicitly replaces the reviewed local primary and retains it as backup. Gameplay is not restored.", "Import cloud copy", "Cancel")) _cloudBinding.ImportReviewedCloud(); }) { text = "Keep reviewed CLOUD copy locallyâ€¦", name = "import_reviewed_cloud" });
+            cloudActions.Add(new Button(() => { if (!_cloudBinding) return; if (EditorUtility.DisplayDialog("Keep local copy in Steam cloud?", _cloudBinding.ReviewSummary + "\n\nThis explicitly replaces the reviewed cloud copy. Server synchronization remains unverified.", "Keep local copy", "Cancel")) _cloudBinding.UploadReviewedLocal(); }) { text = "Keep reviewed LOCAL copy in cloud…", name = "upload_reviewed_local" });
+            cloudActions.Add(new Button(() => { if (!_cloudBinding) return; if (EditorUtility.DisplayDialog("Keep cloud copy locally?", _cloudBinding.ReviewSummary + "\n\nThis explicitly replaces the reviewed local primary and retains it as backup. Gameplay is not restored.", "Import cloud copy", "Cancel")) _cloudBinding.ImportReviewedCloud(); }) { text = "Keep reviewed CLOUD copy locally…", name = "import_reviewed_cloud" });
             _cloudRefresh = cloud.schedule.Execute(() =>
             {
                 bool usable = EditorApplication.isPlaying && _cloudBinding && _cloudBinding.isActiveAndEnabled;
@@ -82,12 +82,12 @@ namespace Geurts.GameForge.SaveLoad.Editor
             }
         }
         private void OnDisable() => ReleaseViews();
-        private void RefreshTab() { if (_profileTab != null && _validation != null) _profileTab.label = "Profiles Â· " + _validation.Summary().Text; }
+        private void RefreshTab() { if (_profileTab != null && _validation != null) _profileTab.label = "Profiles · " + _validation.Summary().Text; }
         private void ReleaseViews() { _cloudRefresh?.Pause(); _cloudRefresh = null; _section?.Dispose(); _section = null; if (_validation != null) _validation.Invalidated -= RefreshTab; _validation?.Dispose(); _validation = null; _profileTab = null; }
         private static ScrollView Scroll(VisualElement parent) { var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.style.flexGrow = 1; parent.Add(scroll); return scroll; }
         private static Foldout Section(string title, string name)
         {
-            var value = new Foldout { text = title + " â€” Information", value = true, name = name, viewDataKey = name }; value.AddToClassList("forge-card");
+            var value = new Foldout { text = title + " — Information", value = true, name = name, viewDataKey = name }; value.AddToClassList("forge-card");
             var toggle = value.Q<Toggle>(); var icon = new Image { image = ForgeAuthoringPresentation.Icon(FORGE_AUTHORING_SEVERITY.INFORMATION) };
             icon.style.width = 20; icon.style.height = 20; icon.style.marginRight = 6; toggle.Add(icon);
             var label = toggle.Q<Label>(); if (label != null) { label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; }

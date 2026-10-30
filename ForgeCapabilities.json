@@ -115,7 +115,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "Candidate validation pending for this release. Earlier release evidence is historical, not evidence for the changed source.",
+    "scope": "Candidate only: see source-bound acceptance record. Compilation observations are retained, but tests did not complete; publication is blocked.",
     "unverified": [
       "Physical hardware keyboard/mouse and gamepad acceptance. Desktop input here was injected through the Windows automation API.",
       "IL2CPP, non-Windows platforms, cloud/account/Steam storage and concrete multiplayer transports were not exercised by this delivery.",
