@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -12,15 +13,19 @@ namespace Geurts.GameForge.SaveLoad
     public sealed class SaveSlotSnapshot
     {
         private readonly byte[] _bytes;
+        private readonly Dictionary<string, int> _schemas;
         public string ProfileId { get; }
         public string SlotId { get; }
         public string Checksum { get; }
         public SaveMetadata Metadata { get; }
+        public string SchemaSummary => string.Join(", ", _schemas.OrderBy(part => part.Key, StringComparer.Ordinal).Select(part => part.Key + " v" + part.Value));
         public int Length => _bytes.Length;
         public byte[] Bytes => (byte[])_bytes.Clone();
         /// <summary>Retains validated complete bytes with corruption and identity evidence.</summary>
         internal SaveSlotSnapshot(byte[] bytes, SaveEnvelope envelope)
-        { _bytes = (byte[])bytes.Clone(); ProfileId = envelope.profileId; SlotId = envelope.slotId; Metadata = envelope.Metadata; Checksum = Hash(bytes); }
+        { _bytes = (byte[])bytes.Clone(); _schemas = envelope.parts.ToDictionary(part => part.id, part => part.version, StringComparer.Ordinal); ProfileId = envelope.profileId; SlotId = envelope.slotId; Metadata = envelope.Metadata; Checksum = Hash(bytes); }
+        /// <summary>Applies the ordinary persistence writer's same-participant, no-schema-downgrade rule to cloud replacement.</summary>
+        internal bool CanReplace(SaveSlotSnapshot existing) => existing == null || _schemas.Count == existing._schemas.Count && existing._schemas.All(part => _schemas.TryGetValue(part.Key, out int version) && version >= part.Value);
         /// <summary>Hashes actual envelope bytes, including the header and original JSON representation.</summary>
         internal static string Hash(byte[] bytes)
         { using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }

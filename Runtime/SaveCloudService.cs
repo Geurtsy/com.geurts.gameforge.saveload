@@ -31,7 +31,7 @@ namespace Geurts.GameForge.SaveLoad
         internal SaveCloudReview(SaveCloudSession owner, string configuration, ForgePlatformIdentity account, SaveSlotSnapshot local, SaveSlotSnapshot remote, ForgeCloudRevision revision)
         { Owner = owner; Configuration = configuration; Account = account; Local = local; Remote = remote; Revision = revision; }
         /// <summary>Describes actual saved timestamp, length and checksum without claiming server synchronization.</summary>
-        private static string Describe(SaveSlotSnapshot snapshot) => snapshot == null ? "No save" : snapshot.Metadata.SavedUtc.ToString("O") + " · " + snapshot.Length + " bytes · SHA-256 " + snapshot.Checksum;
+        private static string Describe(SaveSlotSnapshot snapshot) => snapshot == null ? "No save" : snapshot.Metadata.SavedUtc.ToString("O") + " · " + snapshot.Length + " bytes · schemas " + snapshot.SchemaSummary + " · SHA-256 " + snapshot.Checksum;
     }
 
     /// <summary>Actual transfer outcome; local import and provider cache acknowledgement have distinct result contracts.</summary>
@@ -125,6 +125,7 @@ namespace Geurts.GameForge.SaveLoad
         public Task<SaveCloudResult> UploadReviewedAsync(SaveCloudReview review, CancellationToken cancellation = default) => Run(cancellation, async token =>
         {
             CheckReview(review); if (review.Local == null) return Failure(FORGE_PLATFORM_OPERATION.NOT_FOUND, "Save locally before uploading this slot.");
+            if (!review.Local.CanReplace(review.Remote)) return Failure(FORGE_PLATFORM_OPERATION.INVALID_REQUEST, "Cloud participant data uses a newer schema or a different participant set. Its bytes were preserved; use a compatible game version or another explicitly chosen slot.");
             var local = await _local.ReadSnapshot(_profile, _slot, token);
             if (!local.Succeeded) return LocalFailure(local);
             EnsureConsent(); CheckReview(review); token.ThrowIfCancellationRequested();

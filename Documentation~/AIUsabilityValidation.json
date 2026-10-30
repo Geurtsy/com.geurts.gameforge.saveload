@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
   "packageVersion": "0.5.0",
-  "sourceFingerprint": "d6498bbe803a797649900b094def27ac28214cdbe8c165c82450b7765cbcaec4",
+  "sourceFingerprint": "377418e8f15b587a67ae66229fa3b3e65e1358c072be3089837dd1431a4cdbf2",
   "unityVersion": "6000.6.3f1",
   "passed": 0,
   "failed": 0,
@@ -27,5 +27,6 @@
       "passedTests": [],
       "status": "NOT_COMPLETED"
     }
-  ]
+  ],
+  "uncompiledFinalChange": "Cloud schema downgrade protection and its regression, plus restored original punctuation; final exact-source validation remains pending."
 }

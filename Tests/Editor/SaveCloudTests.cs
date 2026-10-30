@@ -98,12 +98,29 @@ namespace Geurts.GameForge.SaveLoad.Tests
             var result = await _session.UploadReviewedAsync(review); Assert.That(result.Result.MayHaveCommitted, Is.True); Assert.That(result.Result.Status, Is.EqualTo(FORGE_PLATFORM_OPERATION.UNKNOWN));
             Assert.That(File.ReadAllBytes(Primary), Is.EqualTo(local)); Assert.That((await _session.UploadReviewedAsync(review)).Result.Succeeded, Is.False); Assert.That(_provider.Writes, Is.EqualTo(1));
         }
+        /// <summary>Even explicit keep-local cannot downgrade a newer cloud participant schema.</summary>
+        [Test] public async Task NewerRemoteParticipantSchemaCannotBeOverwritten()
+        {
+            _session.Enable(); await _local.SaveAsync(_profile, "slot_1", Participants); byte[] original = File.ReadAllBytes(Primary);
+            string remoteRoot = Path.Combine(_root, "remote_fixture");
+            using (var remoteLocal = new SaveLoadService(remoteRoot))
+            {
+                _state.Version = 2; Assert.That((await remoteLocal.SaveAsync(_profile, "slot_1", Participants)).Succeeded, Is.True);
+                _provider.Bytes = File.ReadAllBytes(Path.Combine(remoteRoot, "main", "slot_1.save"));
+            }
+            _state.Version = 1; byte[] remote = (byte[])_provider.Bytes.Clone();
+            var review = (await _session.ReviewAsync()).Review;
+            Assert.That(review.Summary, Does.Contain("state v2"));
+            Assert.That((await _session.UploadReviewedAsync(review)).Result.Status, Is.EqualTo(FORGE_PLATFORM_OPERATION.INVALID_REQUEST));
+            Assert.That(_provider.Writes, Is.Zero); Assert.That(_provider.Bytes, Is.EqualTo(remote)); Assert.That(File.ReadAllBytes(Primary), Is.EqualTo(original));
+        }
         /// <summary>Simple game-owned state demonstrates that importing files never calls participant restoration.</summary>
         private sealed class State : ISaveParticipant
         {
             internal string Value = "initial";
+            internal int Version = 1;
             public string Id => "state";
-            public int SchemaVersion => 1;
+            public int SchemaVersion => Version;
             /// <summary>Captures only this test's scalar.</summary>
             public string Capture() => Value;
             /// <summary>Prepares reversible state without mutation.</summary>
