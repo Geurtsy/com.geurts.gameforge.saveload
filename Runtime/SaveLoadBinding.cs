@@ -24,7 +24,7 @@ namespace Geurts.GameForge.SaveLoad
         [SerializeField, Tooltip("Game-owned progress text captured on the next save."), BoxGroup("Save controls"), MultiLineProperty]
         private string _progress = "";
         [SerializeField, Tooltip("Zero disables autosave. A positive interval deliberately saves this binding's slot while active in gameplay. No quit, scene-load or startup save is inferred."), BoxGroup("Autosave"), MinValue(0)]
-        private float _autosaveSeconds;
+        private float _autosaveSeconds = default;
         [SerializeField, Tooltip("Invoked only after a successful committed save."), FoldoutGroup("Results")]
         private UnityEvent _onSaved = new UnityEvent();
         [SerializeField, Tooltip("Invoked only after a completed gameplay restore."), FoldoutGroup("Results")]
