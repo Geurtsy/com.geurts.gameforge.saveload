@@ -1,6 +1,6 @@
 {
   "name": "com.geurts.gameforge.saveload",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "displayName": "Geurts Game Forge Save and Load",
   "description": "Reusable local gameplay persistence: named slots, protected writes, explicit version migrations, reversible game-state providers and authored save/load controls. Requires separately licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",

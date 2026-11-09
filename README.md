@@ -1,6 +1,6 @@
 # Geurts Game Forge Save and Load
 
-Release 0.4.1 provides a reusable local gameplay persistence foundation for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
+Release 0.4.2 provides a reusable local gameplay persistence foundation for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
 
 Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/<profile>/`. Gameplay data is separate from God's module configuration and Settings preferences. Opening the Editor window or starting the brick creates no save, folder or scene object.
 
@@ -49,7 +49,7 @@ See [supported API recipes and examples](Documentation~/AIUsability.md). See [so
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.1",
+  "packageVersion": "0.4.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.38.4",
     "com.unity.modules.uielements": "1.0.0",

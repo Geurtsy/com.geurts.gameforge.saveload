@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 - 2026-11-09
+
+- Fix Unity6.6 compiler compatibility in the owning source while preserving serialized defaults, explicit import consent and public behavior.
+
 ## 0.4.1 - 2026-10-23
 
 - Exercise the literal score recipe through real save/load, missing-slot, withdrawal and cleanup; enforce its release evidence.
