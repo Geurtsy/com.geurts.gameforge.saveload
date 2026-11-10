@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.3] - 2026-11-11
+
+- Ship Unity-generated `AGENTS.md.meta` so installed Git packages import their AI instructions without immutable-folder errors.
+- Reject missing or invalid instruction metadata during release validation. Runtime behavior and existing asset GUIDs are retained.
+
 ## 0.4.2 - 2026-11-09
 
 - Fix Unity6.6 compiler compatibility in the owning source while preserving serialized defaults, explicit import consent and public behavior.
