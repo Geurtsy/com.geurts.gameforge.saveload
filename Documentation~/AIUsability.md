@@ -1,6 +1,6 @@
 # Save and Load supported AI usage
 
-Release 0.4.3 implements explicit local gameplay persistence. Read the active Commandments entry/manifest and selected task owners first. Use the current Catalogue for published installation pins and this release's owning source/API declarations for implementation. The supported Unity baseline is 6000.6.3f1 with separately imported licensed Odin Inspector and Quantum Console. No optional Geurts peer is mandatory.
+Release 0.5.0 implements local gameplay persistence and optional reviewed Steam Cloud slots. Read the active Commandments entry/manifest and selected task owners first. Use the current Catalogue for published installation pins and this release's owning source/API declarations for implementation. The supported Unity baseline is 6000.6.3f1 with separately imported licensed Odin Inspector and Quantum Console. No optional Geurts peer is mandatory.
 
 ## Read only for the task
 
@@ -9,13 +9,14 @@ After the current Commandments entry and manifest, select the row matching the t
 | Task | Minimum package reading |
 |---|---|
 | Configure no-code saving | [Read this section](../README.md#no-code-workflow) |
+| Add optional cloud saving | [Cloud Saving](CloudSaving.md) |
 | Extend game state in code | [Read this section](#concrete-gameplay-recipe) |
 | Handle storage and restore failures | [Read this section](../README.md#protected-writes-and-recovery) |
 | Validate this owner (maintainers) | [Release gate](../Tools~/Validate-Release.ps1) and [recorded evidence](AIUsabilityValidation.json) |
 
 ## Exact API and no-code scope
 
-The [package guide](../README.md) defines storage, no-code setup, transactional restore, migration admission, cancellation and provenance contracts. Author normal use through Save Profile, Saved Transform/Saved Value and Save Load Binding. Use provider code only for game-specific data not covered by those authored providers. Never infer arbitrary object graph serialization, cloud storage, scene transitions, a gameplay session or networking readiness.
+The [package guide](../README.md) defines storage, no-code setup, transactional restore, migration admission, cancellation and provenance contracts. Author normal use through Save Profile, Saved Transform/Saved Value and Save Load Binding. Use provider code only for game-specific data not covered by those authored providers. Cloud transfer is available only through the separately opted-in Cloud Save Binding / ISaveCloudService; ordinary local calls never contact cloud. Never infer arbitrary object graph serialization, automatic sync, scene transitions, a gameplay session or networking readiness.
 
 `SaveProfile.Configure` configures explicit in-memory inputs. Editor persistence requires normal Undo/dirty recording and the guarded owner workflow. `SaveLoadAuthoring.CreateProfile(new SaveProfileDraft(assetPath))` creates exactly one new asset in an existing first-party folder; it does not create folders, overwrite content or bypass local foundation/owner checks. `ForgeOperations` provides the same `create_profile` operation with that exact typed payload. `inspect_sources` inspects only an explicitly supplied selection, or the owning source scan when deliberately omitted.
 
@@ -159,9 +160,9 @@ The Save and Load test creates a unique temporary storage directory, uses an in-
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.3",
+  "packageVersion": "0.5.0",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.4",
+    "com.geurts.gameforge.god": "0.43.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0"
   }

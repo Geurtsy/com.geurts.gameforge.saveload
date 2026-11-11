@@ -14,7 +14,7 @@ namespace Geurts.GameForge.SaveLoad
         /// <summary>The stable Unity Package Manager identity.</summary>
         public const string PackageId = "com.geurts.gameforge.saveload";
         /// <summary>The version shared by the package manifest and God registration.</summary>
-        public const string PackageVersion = "0.4.3";
+        public const string PackageVersion = "0.5.0";
         private SaveLoadService _service;
         /// <summary>The full name displayed in Game Forge God.</summary>
         public const string PackageName = "Geurts Game Forge Save and Load";
@@ -35,10 +35,15 @@ namespace Geurts.GameForge.SaveLoad
             if (context == null) throw new ArgumentNullException(nameof(context));
             if (_service != null) throw new InvalidOperationException("Save and Load is already started.");
             var service = new SaveLoadService(Path.Combine(Application.persistentDataPath, "GeurtsGameForge", "SaveLoad"),
-                () => context.TryGet<IForgeGameplaySession>(out var session) ? session : null);
+                () => context.TryGet<IForgeGameplaySession>(out var session) ? session : null,
+                cloud: () => context.TryGet<IForgeCloudStorage>(out var cloud) ? cloud : null,
+                identity: () => context.TryGet<IForgePlatformIdentity>(out var identity) && identity.TryGetIdentity(out var user) ? user : null);
             _service = service;
             context.Own(service);
+            context.Subscribe<ForgePlatformStatusChanged>(_ => service.InvalidateCloudReviews());
+            context.Subscribe<CapabilityChanged>(change => { if (change.Contract == typeof(IForgeCloudStorage) || change.Contract == typeof(IForgePlatformIdentity)) service.InvalidateCloudReviews(); });
             context.Provide<ISaveLoadService>(service);
+            context.Provide<ISaveCloudService>(service);
         }
 
         /// <summary>Cancels and drains owned file work. Repeated calls and partial startup are safe.</summary>
