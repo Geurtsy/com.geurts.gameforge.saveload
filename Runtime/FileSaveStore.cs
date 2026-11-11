@@ -11,6 +11,7 @@ using UnityEngine;
 
 namespace Geurts.GameForge.SaveLoad
 {
+    /// <summary>Versioned complete gameplay slot, shared by local files and optional cloud transfer.</summary>
     [Serializable]
     internal sealed class SaveEnvelope
     {
@@ -21,6 +22,7 @@ namespace Geurts.GameForge.SaveLoad
         internal SaveMetadata Metadata => new SaveMetadata(progress, sessionId, cheatsEnabled, DateTime.Parse(savedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
     }
 
+    /// <summary>One versioned participant payload inside a complete slot.</summary>
     [Serializable]
     internal sealed class SavePart { public string id, data; public int version; }
 
@@ -40,7 +42,7 @@ namespace Geurts.GameForge.SaveLoad
             return Decode(PathFor(policy, slot, source == SAVE_SOURCE.BACKUP ? ".backup" : ".save"), policy, slot, token);
         }
 
-        internal SaveMetadata Write(SavePolicy policy, SaveEnvelope envelope, CancellationToken token, Action<Action> commit)
+        internal SaveMetadata Write(SavePolicy policy, SaveEnvelope envelope, CancellationToken token, Action<Action> commit, string expectedRevision = null)
         {
             string path = PathFor(policy, envelope.slotId, ".save"), backup = PathFor(policy, envelope.slotId, ".backup");
             string directory = Path.GetDirectoryName(path);
@@ -49,6 +51,7 @@ namespace Geurts.GameForge.SaveLoad
             using (var ownership = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
             {
                 token.ThrowIfCancellationRequested(); Guard(path); Guard(backup);
+                CheckRevision(policy, envelope.slotId, expectedRevision, token);
                 if (File.Exists(path))
                 {
                     SaveEnvelope old = Decode(path, policy, envelope.slotId, token);
@@ -70,6 +73,7 @@ namespace Geurts.GameForge.SaveLoad
                     commit(() =>
                     {
                         token.ThrowIfCancellationRequested(); Guard(path); Guard(backup); Guard(temporary);
+                        CheckRevision(policy, envelope.slotId, expectedRevision, token);
                         // File.Replace is the supported Windows atomic replacement boundary. No delete/move fallback is safe.
                         if (File.Exists(path)) File.Replace(temporary, path, backup, true);
                         else File.Move(temporary, path);
@@ -114,7 +118,7 @@ namespace Geurts.GameForge.SaveLoad
             string path = Path.Combine(_root, policy.Id, slot + suffix); Guard(path); return path;
         }
 
-        private static byte[] Encode(SaveEnvelope envelope, int maximumBytes)
+        internal static byte[] Encode(SaveEnvelope envelope, int maximumBytes)
         {
             byte[] payload = _utf8.GetBytes(JsonUtility.ToJson(envelope));
             if (payload.Length > maximumBytes - 44) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Captured data exceeds Maximum Bytes; the previous save was retained.");
@@ -127,8 +131,41 @@ namespace Geurts.GameForge.SaveLoad
         private static SaveEnvelope Decode(string path, SavePolicy policy, string slot, CancellationToken token)
         {
             Guard(path); if (!File.Exists(path)) throw new SaveFailure(SAVE_STATUS.NOT_FOUND, "The selected save file does not exist.");
-            byte[] payload;
             using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                if (stream.Length < 44 || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
+                byte[] bytes = new byte[(int)stream.Length]; int offset = 0;
+                while (offset < bytes.Length) { token.ThrowIfCancellationRequested(); int read = stream.Read(bytes, offset, bytes.Length - offset); if (read == 0) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save was truncated during reading."); offset += read; }
+                return DecodeBytes(bytes, policy, slot, token);
+            }
+        }
+
+        /// <summary>Checks an expected local revision under the cooperative profile lock, including reviewed absence.</summary>
+        internal void CheckRevision(SavePolicy policy, string slot, string expected, CancellationToken token)
+        {
+            if (expected == null) return;
+            string current = Revision(policy, slot, token);
+            if (current != expected) throw new SaveFailure(SAVE_STATUS.CONFLICT, "Local slot changed since review. Review both copies again; no overwrite occurred.");
+        }
+
+        /// <summary>Returns a content identity or a missing sentinel without resetting corrupt or newer files.</summary>
+        internal string Revision(SavePolicy policy, string slot, CancellationToken token)
+        {
+            string path = PathFor(policy, slot, ".save");
+            if (!File.Exists(path)) return "missing";
+            return Hash(Encode(Decode(path, policy, slot, token), policy.MaximumBytes));
+        }
+
+        /// <summary>Hashes complete bytes for review comparisons, never as authentication.</summary>
+        internal static string Hash(byte[] bytes)
+        { using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
+
+        /// <summary>Validates complete bounded slot bytes without writing files or touching gameplay.</summary>
+        internal static SaveEnvelope DecodeBytes(byte[] bytes, SavePolicy policy, string slot, CancellationToken token)
+        {
+            if (bytes == null || bytes.Length < 44 || bytes.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
+            byte[] payload;
+            using (var stream = new MemoryStream(bytes, false))
             using (var reader = new BinaryReader(stream, _utf8, true))
             {
                 if (stream.Length < 44 || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");

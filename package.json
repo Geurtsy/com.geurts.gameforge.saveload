@@ -1,8 +1,8 @@
 {
   "name": "com.geurts.gameforge.saveload",
-  "version": "0.4.3",
+  "version": "0.6.0",
   "displayName": "Geurts Game Forge Save and Load",
-  "description": "Reusable local gameplay persistence: named slots, protected writes, explicit version migrations, reversible game-state providers and authored save/load controls. Requires separately licensed Odin Inspector and Quantum Console.",
+  "description": "Local gameplay saves with optional reviewed Steam Cloud slot transfer through God cloud services. Local saving works without Steam. Requires separately licensed Odin Inspector and Quantum Console.",
   "unity": "6000.6",
   "unityRelease": "3f1",
   "author": {
@@ -16,7 +16,7 @@
   "documentationUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/main/README.md",
   "changelogUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload/blob/main/CHANGELOG.md",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.4",
+    "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0"
   }

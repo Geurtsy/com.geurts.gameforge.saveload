@@ -1,6 +1,6 @@
 # Geurts Game Forge Save and Load
 
-Release 0.4.3 provides a reusable local gameplay persistence foundation for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
+Release 0.6.0 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
 
 Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/<profile>/`. Gameplay data is separate from God's module configuration and Settings preferences. Opening the Editor window or starting the brick creates no save, folder or scene object.
 
@@ -43,15 +43,15 @@ Resolve the current `ISaveLoadService` from `BrickHost.Current.TryGet`. `SaveAsy
 
 Profile creation, the no-code window and owner automation share `SaveLoadAuthoring.CreateProfile`. Automation supports exactly `inspect_sources` and `create_profile` with an explicit `SaveProfileDraft`. Project mutation rechecks the running owner, compatible local Commandments and exact existing destination, preserves user content and uses Unity Undo/asset identity verification. Inspectors reuse shared themed Odin, cached source rules and local Help.
 
-See [supported API recipes and examples](Documentation~/AIUsability.md). See [source-matched validation evidence](Documentation~/AIUsabilityValidation.json) for exact candidate, Unity/vendor inputs, test results and remaining acceptance limits. Cloud/account sync, Steam Cloud, checkpoint UI, arbitrary scene/object reconstruction and game-specific gameplay policy are outside this foundation.
+See [supported API recipes and examples](Documentation~/AIUsability.md). See [source-matched validation evidence](Documentation~/AIUsabilityValidation.json) for exact candidate, Unity/vendor inputs, test results and remaining acceptance limits. Optional Steam Cloud saving is owned here through ISaveCloudService and Cloud Save Binding; see [cloud setup, account/conflict policy and API](Documentation~/CloudSaving.md). It uses the optional Steam provider through God and stays off by default. Checkpoint UI, automatic conflict resolution, arbitrary scene/object reconstruction and game-specific gameplay policy remain game-owned.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.3",
+  "packageVersion": "0.6.0",
   "dependencies": {
-    "com.geurts.gameforge.god": "0.38.4",
+    "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0"
   }

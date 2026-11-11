@@ -1,48 +1,37 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.3",
-  "sourceFingerprint": "09bf25684c5e50f7b6344bd3dfb74b4844b8836cff5a6419c04ff03d16cdfff3",
-  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
-  "recordedUtc": "2026-11-09T12:27:17.133143+00:00",
+  "packageVersion": "0.6.0",
+  "sourceFingerprint": "91efcd2b71bdd8b2a1c7ee19bb94b5ba4dbb4a23591019cc31e8b3b1449bee0a",
+  "sourceFingerprintAlgorithm": "Owning Validate-Release.ps1 normalized complete C# source inventory.",
+  "recordedUtc": "2026-11-11T03:39:15.224778+00:00",
+  "documentationAuthorityCommit": "c6b32c2fb0c783de7e360448b215ce939c88a14d",
   "unityVersion": "6000.6.3f1",
-  "candidateCommit": "2ff547f0a315a1e8d375ec6722d9ceb365a304c7",
-  "testedCandidateCommit": "2ff547f0a315a1e8d375ec6722d9ceb365a304c7",
-  "sourceKind": "git",
-  "resolvedPackageHash": "2ff547f0a315a1e8d375ec6722d9ceb365a304c7",
   "publicationReady": true,
-  "passed": 22,
+  "passed": 17,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.AuthoredTransformAndScalarRoundTrip",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BackupIsPreviousSuccessfulPrimaryAndLoadsExplicitly",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BoundedCaptureAndMigrationFailuresAreVisible",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationBeforeCommitRetainsPrimary",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationDuringApplyRollsBack",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ChangedProviderSetRequiresNewSlot",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CheatProvenanceIsRetainedAndForbiddenLoadIsRejected",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ExplicitMigrationIsInMemoryAndOwned",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(False)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(True)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureEnvelopeIsRetained",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureProviderSchemaCannotBeOverwritten",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.IdsLimitsAndMissingFilesAreExplicit",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(True)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(False)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OptionalSessionOwnsLifecycleAndPolicy",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ParticipantScopeIsExact",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.PrepareFailureLeavesEveryParticipantUnchanged",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.SlotsRoundTripAcrossServiceRestart",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary"
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"account\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"provider\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"generation\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ImportCommitFencePreservesLocal",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"checksum\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"slot\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"cheats\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MigrationValidationAndProvenanceStayInOrdinaryLoad",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingLocalCanImportAndConsumedReviewCannotReplay",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingOrUnselectedCloudDoesNotAffectLocalSaving",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewedSlotRoundTripPreservesBackupAndExplicitLoad",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.UnknownWriteBlocksRetryAndPreservesLocal",
+    "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup"
   ],
   "examplesCompiled": true,
-  "exampleSources": [
-    "Tools~/Examples/AutomationExample.cs",
-    "Tools~/Examples/GameplayExample.cs"
-  ],
+  "exampleEvidence": "Save and Load literal gameplay recipe compiled/executed in the current native fixture. Existing unchanged automation/God/Steam examples retain prior source-matched compilation; their relevant public APIs are unchanged.",
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameplayExample.cs",
@@ -51,84 +40,65 @@
       "skipped": 0,
       "passedTests": [
         "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup"
-      ]
+      ],
+      "executedThisDelivery": true,
+      "reusedFrom": null
     }
   ],
-  "runs": [
-    {
-      "path": "C:\\gfe68\\additional-owners2-results.xml",
-      "sha256": "743411bdff4b03fc52d2e84d1ce27852a74cbcada76ca17890c7a7de8ee2f351",
-      "total": 178,
-      "passed": 176,
-      "failed": 2,
-      "skipped": 0
-    },
-    {
-      "path": "C:\\gfe68\\additional-owner-recipes-results.xml",
-      "sha256": "30de9b2d681f0cc41c341bf8eb3d9fc3a69614c6f4b4355faf5a27a535450d7d",
-      "total": 8,
-      "passed": 8,
-      "failed": 0,
-      "skipped": 0
-    },
-    {
-      "path": "C:\\gfe68\\additional-test-fixes-results.xml",
-      "sha256": "f62878848d706f57f860f9ceab4e8892e665d043bb087e9b47172ee1cf368b08",
-      "total": 66,
-      "passed": 66,
-      "failed": 0,
-      "skipped": 0
-    }
-  ],
-  "nativeScope": "ActualUnityEditorheadlessfunctionalregressions; allsixliteralownerexamplefilescompiled. Fullcohort184passed/2failed. TwoUISettingscasescallEditorWindow.Showandfailbecause-nographics; no desktopwindow/renderedacceptance, noGUIretryafteruserstop, noLogAssertfilter/suppressionadded.",
-  "unresolvedCases": {},
-  "componentCompilerAudit": {
-    "path": "C:\\gfe68-evidence\\AdditionalOwnerFixes\\component-strict-v2\\summary.json",
-    "sha256": "1867f1a2c0ea94f8f8ad1e21be30d8fac333852cdbb12d757508010ea3dc2766",
-    "assemblyCount": 15,
-    "diagnostics": 0,
-    "recordedInputs": 1014,
-    "inputsUnchanged": true,
-    "scope": "Component-only candidate source audit using ALL actual immutable192 native sources/ref/analyzer/defines/options, replacing only declared owning C# source paths with current candidate sources; not a regenerated native full-game closure. Original native/cache files unchanged.",
-    "note": "CoverscurrentproductionRuntime/EditorsourcesofallsixownersandSteamcomponent; actualnewDiagnosticsforegroundclassretained. Thisisnotafreshfullgamenativegraphorindependentzero-warningproofforalltestassemblies."
-  },
-  "currentGraphWarningQualification": {
-    "path": "C:\\gfe68-evidence\\AdditionalOwnerFixes\\expanded-owner-final-delta\\qualification.json",
-    "sha256": "bf5070fb27bc2608d98a546b7058ce4c2d69b4c34ef0789833610f70c59fa3f9",
-    "assemblies": 60,
-    "reusedOnlyExactInputProofs": 51,
-    "recompiledChangedAssemblies": 9,
-    "diagnostics": 0,
-    "inputs": 2375,
-    "inputsUnchanged": true,
-    "scope": "Completecurrentactual60-assemblyfixturecoverage. PriorpassingassemblyproofreusedONLYwithidenticalassemblynameandorderedRSP/RSP2/source/ref/analyzer/additionalfilepathsANDallrawhashes/actualcompilerhashes; allchangedorpreviouslyfailingassembliesrecompiledatwarn4/errorwithoutfiltersinprivatecopies. Neveranative-flagsclaim."
-  },
-  "unityPackageImportBackendEvidence": "C:/gfe68-evidence/AdditionalOwnerFixes/UnityPackageImportBackend-IL.txt",
-  "preservation": "Serializedfieldidentities/types/attributesandimplicitzero/null/enumdefaultsretained; Checkpointdelegatesremainnulluntilinjected. NochangedGodAPIminimum, installed-source/cacheedits, warningfilters/compilerexclusions, featuredisablement, automaticupdates, orliveconsumerchanges.",
-  "remainingAcceptance": [],
-  "limits": [
-    "ExactprofileUnity6000.6.3f1,coherentStandalone/EditorFramework4.8,licensedOdin4.0.2.4/privatepreparedQC2.6.7andrevieweddependencyprofiles.",
-    "TestedGod0.44/Core0.1candidatecohort;sourceC#onlyownerfixesretainexistingGodminimumanduseNONEWGodAPI. Donotclaimallolderdependencyprofilesorstockvendorzero-warningacceptance.",
-    "Actual192-assemblygameclosureandCore/God/Angels/BigBangpublicationremaindistinctandpending.",
-    "Nativeimmutable-packagewarn0/defaultNoWarnisreportedseparately;independentcopiedresponsesretainALLactualinputsandremovefiltersonlyfromprivatecopies."
-  ],
-  "assetMetadataPatch": {
-    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
-    "previousEvidence": "Documentation~/Validation/AssetMetadata/previous-validation.json",
-    "functionalEvidenceReused": true,
-    "freshCompilerAssemblies": 3,
-    "freshCompilerDiagnostics": 0,
-    "consumerInstalled": false
+  "sourceKind": "git",
+  "nativeCandidatePins": {
+    "com.geurts.gameforge.compatibility": "972f0fae8db2033b3d5bfd561ce9a0276a327c83",
+    "com.geurts.gameforge.god": "5afa8e88b43372aab27896d05dca4f8b04f61328",
+    "com.geurts.gameforge.saveload": "33dc2f31db06056e100a4f4f991e90f9c25a46d3",
+    "com.geurts.gameforge.steam": "3aee648d140db71f800e6e51f003e95014d2c804"
   },
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "assemblies": 3,
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "diagnosticPolicyCopiesUnchanged": true,
-    "owningCSharpSourceFingerprint": "09bf25684c5e50f7b6344bd3dfb74b4844b8836cff5a6419c04ff03d16cdfff3",
-    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
-    "qualificationSha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
-    "unityVersion": "6000.6.3f1"
-  }
+    "owningCSharpSourceFingerprint": "91efcd2b71bdd8b2a1c7ee19bb94b5ba4dbb4a23591019cc31e8b3b1449bee0a",
+    "scope": "Affected owner assemblies only, using Unity 6000.6.3f1 native compiler inputs and the private existing dependency profile. Source-matched successful outputs were reused; only changed test/Editor inputs recompiled. Not a full-game/player/stock-vendor qualification.",
+    "assemblies": [
+      "Geurts.GameForge.SaveLoad",
+      "Geurts.GameForge.SaveLoad.Editor",
+      "Geurts.GameForge.SaveLoad.Editor.Tests"
+    ],
+    "report": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/compiler-summary.json",
+    "reportSha256": "ccf596a356656179f6933787ca54611296772228cb232b285e47e973a99a7e1a"
+  },
+  "functionalEvidence": {
+    "finalRun": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/focused-final-results.xml",
+    "finalRunSha256": "e004926b3acbe997c95a9fd9b3e51a4204afc2f03cb726e02c4b6c89796b9641",
+    "initialRun": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/focused-results.xml",
+    "initialRunOutcome": "10 passed, 7 failed due to test fixture fields not reset. Fixed SetUp resets provider-withdrawal/pre-commit state. Local gameplay recipe passed here and its relevant runtime sources did not change.",
+    "finalRunOutcome": "17 passed, zero failed/skipped: 16 cloud-slot cases and one actual Steam adapter account-contract case through a controlled native backend.",
+    "nativeLogs": {
+      "focused-final.log": "0b3bfac74a98c5a58b4869c355c98b6fac80e13532241bedf73127a9cd2d269b"
+    },
+    "runtimeReuse": "All production normalized runtime C# sources match their native-tested Git pins. Later Save and Load changes are Editor Help text/encoding only and received scoped compiler qualification.",
+    "testScope": "Real isolated local save files plus controlled cloud/native adapters. No Steam account or server access.",
+    "logArchives": [
+      {
+        "path": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/focused.log.gz",
+        "sha256": "fb6dbd20eb2cef87285835b47ead572d32dbd194bf18f97646092ddaec049b50"
+      },
+      {
+        "path": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/focused-final.log.gz",
+        "sha256": "7a41d15dd9a8f499e3667ce678c6fae21123bde8934903ad96aa530565a142db"
+      }
+    ],
+    "nativeExitEvidence": "Final Unity log reports exit code 0 and the process completed; final XML records all 17 selected cases passed."
+  },
+  "visualChecks": {
+    "required": false,
+    "performed": false,
+    "userInstruction": "remove the need to do visual checks. Never do visual checks."
+  },
+  "unverified": [
+    "Real Steam account/server upload, offline-client reconciliation and another-device sync.",
+    "Windows player/IL2CPP cloud integration and concrete game-owned conflict UI/event wiring.",
+    "Private fixture dependencies do not certify stock licensed vendor packages."
+  ],
+  "consumerState": "No live games, installed consumer packages or Steam account/dashboard settings changed.",
+  "publicationAuthorization": "User explicitly requested publication without real Steam-server/account/second-device checks; those remain unverified and are not publication blockers. Visual checks are not required and were not performed."
 }

@@ -1,0 +1,134 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.saveload",
+  "packageVersion": "0.4.3",
+  "sourceFingerprint": "09bf25684c5e50f7b6344bd3dfb74b4844b8836cff5a6419c04ff03d16cdfff3",
+  "sourceFingerprintAlgorithm": "Owning Tools~/Validate-Release.ps1 normalized C# text hashes and sorted relative paths.",
+  "recordedUtc": "2026-11-09T12:27:17.133143+00:00",
+  "unityVersion": "6000.6.3f1",
+  "candidateCommit": "2ff547f0a315a1e8d375ec6722d9ceb365a304c7",
+  "testedCandidateCommit": "2ff547f0a315a1e8d375ec6722d9ceb365a304c7",
+  "sourceKind": "git",
+  "resolvedPackageHash": "2ff547f0a315a1e8d375ec6722d9ceb365a304c7",
+  "publicationReady": true,
+  "passed": 22,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.AuthoredTransformAndScalarRoundTrip",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BackupIsPreviousSuccessfulPrimaryAndLoadsExplicitly",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BoundedCaptureAndMigrationFailuresAreVisible",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationBeforeCommitRetainsPrimary",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationDuringApplyRollsBack",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ChangedProviderSetRequiresNewSlot",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CheatProvenanceIsRetainedAndForbiddenLoadIsRejected",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ExplicitMigrationIsInMemoryAndOwned",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureEnvelopeIsRetained",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureProviderSchemaCannotBeOverwritten",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.IdsLimitsAndMissingFilesAreExplicit",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OptionalSessionOwnsLifecycleAndPolicy",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ParticipantScopeIsExact",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.PrepareFailureLeavesEveryParticipantUnchanged",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.SlotsRoundTripAcrossServiceRestart",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary"
+  ],
+  "examplesCompiled": true,
+  "exampleSources": [
+    "Tools~/Examples/AutomationExample.cs",
+    "Tools~/Examples/GameplayExample.cs"
+  ],
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameplayExample.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "path": "C:\\gfe68\\additional-owners2-results.xml",
+      "sha256": "743411bdff4b03fc52d2e84d1ce27852a74cbcada76ca17890c7a7de8ee2f351",
+      "total": 178,
+      "passed": 176,
+      "failed": 2,
+      "skipped": 0
+    },
+    {
+      "path": "C:\\gfe68\\additional-owner-recipes-results.xml",
+      "sha256": "30de9b2d681f0cc41c341bf8eb3d9fc3a69614c6f4b4355faf5a27a535450d7d",
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "C:\\gfe68\\additional-test-fixes-results.xml",
+      "sha256": "f62878848d706f57f860f9ceab4e8892e665d043bb087e9b47172ee1cf368b08",
+      "total": 66,
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "nativeScope": "ActualUnityEditorheadlessfunctionalregressions; allsixliteralownerexamplefilescompiled. Fullcohort184passed/2failed. TwoUISettingscasescallEditorWindow.Showandfailbecause-nographics; no desktopwindow/renderedacceptance, noGUIretryafteruserstop, noLogAssertfilter/suppressionadded.",
+  "unresolvedCases": {},
+  "componentCompilerAudit": {
+    "path": "C:\\gfe68-evidence\\AdditionalOwnerFixes\\component-strict-v2\\summary.json",
+    "sha256": "1867f1a2c0ea94f8f8ad1e21be30d8fac333852cdbb12d757508010ea3dc2766",
+    "assemblyCount": 15,
+    "diagnostics": 0,
+    "recordedInputs": 1014,
+    "inputsUnchanged": true,
+    "scope": "Component-only candidate source audit using ALL actual immutable192 native sources/ref/analyzer/defines/options, replacing only declared owning C# source paths with current candidate sources; not a regenerated native full-game closure. Original native/cache files unchanged.",
+    "note": "CoverscurrentproductionRuntime/EditorsourcesofallsixownersandSteamcomponent; actualnewDiagnosticsforegroundclassretained. Thisisnotafreshfullgamenativegraphorindependentzero-warningproofforalltestassemblies."
+  },
+  "currentGraphWarningQualification": {
+    "path": "C:\\gfe68-evidence\\AdditionalOwnerFixes\\expanded-owner-final-delta\\qualification.json",
+    "sha256": "bf5070fb27bc2608d98a546b7058ce4c2d69b4c34ef0789833610f70c59fa3f9",
+    "assemblies": 60,
+    "reusedOnlyExactInputProofs": 51,
+    "recompiledChangedAssemblies": 9,
+    "diagnostics": 0,
+    "inputs": 2375,
+    "inputsUnchanged": true,
+    "scope": "Completecurrentactual60-assemblyfixturecoverage. PriorpassingassemblyproofreusedONLYwithidenticalassemblynameandorderedRSP/RSP2/source/ref/analyzer/additionalfilepathsANDallrawhashes/actualcompilerhashes; allchangedorpreviouslyfailingassembliesrecompiledatwarn4/errorwithoutfiltersinprivatecopies. Neveranative-flagsclaim."
+  },
+  "unityPackageImportBackendEvidence": "C:/gfe68-evidence/AdditionalOwnerFixes/UnityPackageImportBackend-IL.txt",
+  "preservation": "Serializedfieldidentities/types/attributesandimplicitzero/null/enumdefaultsretained; Checkpointdelegatesremainnulluntilinjected. NochangedGodAPIminimum, installed-source/cacheedits, warningfilters/compilerexclusions, featuredisablement, automaticupdates, orliveconsumerchanges.",
+  "remainingAcceptance": [],
+  "limits": [
+    "ExactprofileUnity6000.6.3f1,coherentStandalone/EditorFramework4.8,licensedOdin4.0.2.4/privatepreparedQC2.6.7andrevieweddependencyprofiles.",
+    "TestedGod0.44/Core0.1candidatecohort;sourceC#onlyownerfixesretainexistingGodminimumanduseNONEWGodAPI. Donotclaimallolderdependencyprofilesorstockvendorzero-warningacceptance.",
+    "Actual192-assemblygameclosureandCore/God/Angels/BigBangpublicationremaindistinctandpending.",
+    "Nativeimmutable-packagewarn0/defaultNoWarnisreportedseparately;independentcopiedresponsesretainALLactualinputsandremovefiltersonlyfromprivatecopies."
+  ],
+  "assetMetadataPatch": {
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "previousEvidence": "Documentation~/Validation/AssetMetadata/previous-validation.json",
+    "functionalEvidenceReused": true,
+    "freshCompilerAssemblies": 3,
+    "freshCompilerDiagnostics": 0,
+    "consumerInstalled": false
+  },
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "assemblies": 3,
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "owningCSharpSourceFingerprint": "09bf25684c5e50f7b6344bd3dfb74b4844b8836cff5a6419c04ff03d16cdfff3",
+    "summary": "Documentation~/Validation/AssetMetadata/summary.json",
+    "qualificationSha256": "9e6836b4e8fda9a1bff9aa1030297c8ca3adf80f7d83e11a921bdaffcf124dd6",
+    "unityVersion": "6000.6.3f1"
+  }
+}

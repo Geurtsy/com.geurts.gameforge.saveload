@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.4.3",
+  "packageVersion": "0.6.0",
   "maturity": "implemented",
   "prerequisites": [
     {
       "id": "com.geurts.gameforge.god",
       "kind": "package",
-      "minimumVersion": "0.38.4",
+      "minimumVersion": "0.45.0",
       "required": true,
       "detail": "Exact minimum dependency declared by this release."
     },
@@ -83,6 +83,19 @@
         "inspect_sources",
         "create_profile"
       ]
+    },
+    {
+      "provider": "runtime",
+      "implemented": true,
+      "id": "optional_cloud_slots",
+      "validation": [
+        "controlled_cloud_slot_transfer",
+        "local_file_preservation",
+        "account_and_revision_guards"
+      ],
+      "maturity": "implemented; real Steam server and second-device acceptance unverified",
+      "description": "Default-off complete-slot cloud saving via optional God IForgeAccountCloudStorage. Read-only account-qualified review, explicit upload/import and normal local transactional Load. No Steamworks or Steam brick dependency.",
+      "operations": []
     }
   ],
   "operations": [
@@ -103,11 +116,11 @@
   ],
   "validation": {
     "unityVersion": "6000.6.3f1",
-    "scope": "28 final Editor tests, 10 Windows Mono write-phase checks and 3 cold-start load checks; native desktop authoring at normal scale and rendered compact layout at 150%. See source-matched AIUsabilityValidation.json.",
+    "scope": "Focused nonvisual cloud-slot and local-persistence checks; see source-bound AIUsabilityValidation.json. Historical tests retain their original scope.",
     "unverified": [
-      "Physical hardware keyboard/mouse and gamepad acceptance. Desktop input here was injected through the Windows automation API.",
-      "IL2CPP, non-Windows platforms, cloud/account/Steam storage and concrete multiplayer transports were not exercised by this delivery.",
-      "Docking and full interaction at 150% scale are not certified; the scale check is native rendering evidence."
+      "Real Steam account/server sync, offline reconciliation and second-device acceptance.",
+      "Windows player/IL2CPP cloud integration was not exercised by this delivery.",
+      "Visual checks are not required and were not performed, per explicit user instruction."
     ]
   }
 }

@@ -9,7 +9,7 @@ using Geurts.GameForge.God;
 namespace Geurts.GameForge.SaveLoad
 {
     /// <summary>Actual operation outcomes; a partial restore requires game-owned recovery.</summary>
-    public enum SAVE_STATUS { SUCCEEDED, CANCELLED, BUSY, UNAVAILABLE, INVALID_REQUEST, NOT_FOUND, CORRUPT, UNSUPPORTED_VERSION, PROVIDER_FAILED, RESTORE_FAILED, PARTIAL, IO_FAILED, POLICY_DENIED }
+    public enum SAVE_STATUS { SUCCEEDED, CANCELLED, BUSY, UNAVAILABLE, INVALID_REQUEST, NOT_FOUND, CORRUPT, UNSUPPORTED_VERSION, PROVIDER_FAILED, RESTORE_FAILED, PARTIAL, IO_FAILED, POLICY_DENIED, CONFLICT }
 
     /// <summary>Selects the primary save or an explicitly requested previous successful save.</summary>
     public enum SAVE_SOURCE { PRIMARY, BACKUP }
