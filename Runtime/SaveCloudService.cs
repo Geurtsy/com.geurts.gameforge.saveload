@@ -11,7 +11,7 @@ namespace Geurts.GameForge.SaveLoad
 {
     public sealed partial class SaveLoadService : ISaveCloudService
     {
-        private readonly HashSet<IForgeCloudStorage> _uncertainCloud = new HashSet<IForgeCloudStorage>();
+        private readonly HashSet<IForgeAccountCloudStorage> _uncertainCloud = new HashSet<IForgeAccountCloudStorage>();
         private int _cloudGeneration;
 
         /// <summary>Fences reviews and pending local imports when the provider reports changed identity or lifetime.</summary>
@@ -34,7 +34,7 @@ namespace Geurts.GameForge.SaveLoad
                 CheckCloud(cloud, expectedSteamAccount, token);
                 if (generation != Volatile.Read(ref _cloudGeneration)) throw new SaveFailure(SAVE_STATUS.CONFLICT, "Platform observation changed during review. Review again.");
                 string file = CloudFileId(policy.Id, slotId);
-                var read = await cloud.ReadAsync(file, token);
+                var read = await cloud.ReadForAccountAsync(expectedSteamAccount, file, token);
                 CheckCloud(cloud, expectedSteamAccount, token);
                 if (generation != Volatile.Read(ref _cloudGeneration)) throw new SaveFailure(SAVE_STATUS.CONFLICT, "Platform observation changed during review. Review again.");
                 byte[] remote = null; SaveMetadata remoteMetadata = null;
@@ -63,9 +63,16 @@ namespace Geurts.GameForge.SaveLoad
                 CheckCloud(review.Provider, review.AccountId, token);
                 CheckCloudGeneration(review);
                 ValidateCloudEnvelope(FileSaveStore.DecodeBytes(review.LocalBytes, policy, review.SlotId, token), policy, Providers(policy, participants), token);
+                if (review.HasRemote)
+                {
+                    var localEnvelope = FileSaveStore.DecodeBytes(review.LocalBytes, policy, review.SlotId, token);
+                    var remoteEnvelope = FileSaveStore.DecodeBytes(review.RemoteBytes, policy, review.SlotId, token);
+                    if (remoteEnvelope.parts.Any(part => localEnvelope.parts.Single(localPart => localPart.id == part.id).version < part.version))
+                        throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Reviewed cloud participant schemas are newer than the local copy. Choose a compatible new slot; cloud data was retained.");
+                }
                 // Native dispatch cannot be undone. Preserve uncertainty even when an adapter throws rather than returning a result.
                 ForgePlatformResult result;
-                try { result = await review.Provider.WriteAsync(review.FileId, (byte[])review.LocalBytes.Clone(), review.Revision, token); }
+                try { result = await review.Provider.WriteForAccountAsync(review.AccountId, review.FileId, (byte[])review.LocalBytes.Clone(), review.Revision, token); }
                 catch (Exception error) { result = new ForgePlatformResult(FORGE_PLATFORM_OPERATION.UNKNOWN, "Cloud write outcome is uncertain: " + error.Message, true); }
                 if (result == null) result = new ForgePlatformResult(FORGE_PLATFORM_OPERATION.UNKNOWN, "Cloud provider returned no write outcome.", true);
                 if (review.Generation != Volatile.Read(ref _cloudGeneration) && result.Status == FORGE_PLATFORM_OPERATION.LOCAL_CHANGE)
@@ -80,7 +87,7 @@ namespace Geurts.GameForge.SaveLoad
             {
                 SavePolicy policy = CheckReview(profile, participants, review, token);
                 if (!review.HasRemote) throw new SaveFailure(SAVE_STATUS.NOT_FOUND, "No reviewed cloud slot exists. Both copies were retained.");
-                var read = await review.Provider.ReadAsync(review.FileId, token);
+                var read = await review.Provider.ReadForAccountAsync(review.AccountId, review.FileId, token);
                 CheckCloud(review.Provider, review.AccountId, token);
                 CheckCloudGeneration(review);
                 if (!read.Result.Succeeded) return PlatformCloud(read.Result);
@@ -120,7 +127,7 @@ namespace Geurts.GameForge.SaveLoad
         }
 
         /// <summary>Requires a deliberate account selection; a Steam login is never inferred as ownership of a local slot.</summary>
-        private IForgeCloudStorage Cloud(string account)
+        private IForgeAccountCloudStorage Cloud(string account)
         {
             EnsureThread(); EnsureAvailable();
             var identity = _identity?.Invoke(); var provider = _cloud?.Invoke();
@@ -131,7 +138,7 @@ namespace Geurts.GameForge.SaveLoad
         }
 
         /// <summary>Checks live capability identity after each asynchronous boundary before dispatch or local mutation.</summary>
-        private void CheckCloud(IForgeCloudStorage provider, string account, CancellationToken token)
+        private void CheckCloud(IForgeAccountCloudStorage provider, string account, CancellationToken token)
         { EnsureThread(); token.ThrowIfCancellationRequested(); if (!ReferenceEquals(Cloud(account), provider)) throw new SaveFailure(SAVE_STATUS.UNAVAILABLE, "Cloud provider changed or stopped. Review again using the current service."); }
 
         /// <summary>Uses a thread-safe observation fence at the local atomic commit, without accessing Unity on the file worker.</summary>

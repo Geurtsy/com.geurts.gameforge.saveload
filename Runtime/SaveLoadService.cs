@@ -14,7 +14,7 @@ namespace Geurts.GameForge.SaveLoad
     {
         private readonly FileSaveStore _store;
         private readonly Func<IForgeGameplaySession> _session;
-        private readonly Func<IForgeCloudStorage> _cloud;
+        private readonly Func<IForgeAccountCloudStorage> _cloud;
         private readonly Func<ForgePlatformIdentity> _identity;
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
         private readonly object _lifetimeGate = new object();
@@ -27,7 +27,7 @@ namespace Geurts.GameForge.SaveLoad
         private string _loadedSessionId = "";
         public bool Available { get { lock (_lifetimeGate) return !_stopped; } }
         internal SaveLoadService(string root, Func<IForgeGameplaySession> session = null, Action beforeCommit = null,
-            Func<IForgeCloudStorage> cloud = null, Func<ForgePlatformIdentity> identity = null)
+            Func<IForgeAccountCloudStorage> cloud = null, Func<ForgePlatformIdentity> identity = null)
         { _store = new FileSaveStore(root, beforeCommit); _session = session; _cloud = cloud; _identity = identity; }
 
         /// <inheritdoc/>

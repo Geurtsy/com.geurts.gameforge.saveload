@@ -1,6 +1,6 @@
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.5.0",
+  "packageVersion": "0.6.0",
   "publicationReady": false,
   "scope": "Cloud feature candidate; focused nonvisual Unity validation pending. Prior released evidence retained under History/AIUsabilityValidation-0.4.3.json.",
   "documentationAuthorityCommit": "c6b32c2fb0c783de7e360448b215ce939c88a14d",

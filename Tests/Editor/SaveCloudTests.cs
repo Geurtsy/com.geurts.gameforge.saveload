@@ -148,6 +148,11 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 var review = (await _service.ReviewCloudAsync(_profile, "slot_1", Participants, _account)).Review;
                 Assert.That(review, Is.Not.Null); Assert.That((await _service.ImportReviewedAsync(_profile, Participants, review)).Status, Is.EqualTo(SAVE_CLOUD_STATUS.IMPORTED));
                 Assert.That(_state.Value, Is.EqualTo(7)); Assert.That((await _service.LoadAsync(_profile, "slot_1", Participants)).Succeeded, Is.True); Assert.That(_state.Value, Is.EqualTo(8));
+                var remote = FileSaveStore.DecodeBytes(_cloud.Bytes, _profile.Freeze(), "slot_1", CancellationToken.None); remote.parts[0].version = 2;
+                _cloud.Bytes = FileSaveStore.Encode(remote, _profile.MaximumBytes); byte[] protectedCloud = _cloud.Bytes;
+                review = (await _service.ReviewCloudAsync(_profile, "slot_1", Participants, _account)).Review;
+                var upload = await _service.UploadReviewedAsync(_profile, Participants, review);
+                Assert.That(upload.LocalResult.Status, Is.EqualTo(SAVE_STATUS.UNSUPPORTED_VERSION)); Assert.That(_cloud.Bytes, Is.EqualTo(protectedCloud));
             }
         }
 
@@ -176,7 +181,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
         }
 
         /// <summary>Controlled account-qualified cache implements the same explicit byte contract without Steam SDK calls.</summary>
-        private sealed class Cloud : IForgeCloudStorage
+        private sealed class Cloud : IForgeAccountCloudStorage
         {
             private readonly Func<string> _account;
             internal byte[] Bytes;
@@ -192,6 +197,12 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 return Task.FromResult(Bytes == null ? new ForgeCloudRead(new ForgePlatformResult(FORGE_PLATFORM_OPERATION.NOT_FOUND, "Missing.")) :
                     new ForgeCloudRead(new ForgePlatformResult(FORGE_PLATFORM_OPERATION.SUCCEEDED, "Cache read."), Bytes, new ForgeCloudRevision("steam", _account(), fileId, Timestamp, Bytes.Length, FileSaveStore.Hash(Bytes))));
             }
+            /// <summary>Pins a controlled read to the explicitly selected account.</summary>
+            public Task<ForgeCloudRead> ReadForAccountAsync(string expectedUserId, string fileId, CancellationToken cancellation = default)
+                => expectedUserId == _account() ? ReadAsync(fileId, cancellation) : Task.FromResult(new ForgeCloudRead(new ForgePlatformResult(FORGE_PLATFORM_OPERATION.ACCOUNT_CHANGED, "Changed account.")));
+            /// <summary>Pins a controlled new or replacement write to the selected account.</summary>
+            public Task<ForgePlatformResult> WriteForAccountAsync(string expectedUserId, string fileId, byte[] bytes, ForgeCloudRevision expected = null, CancellationToken cancellation = default)
+                => expectedUserId == _account() ? WriteAsync(fileId, bytes, expected, cancellation) : Task.FromResult(new ForgePlatformResult(FORGE_PLATFORM_OPERATION.ACCOUNT_CHANGED, "Changed account."));
             /// <summary>Enforces create-only and reviewed replacement before acknowledging a controlled cache write.</summary>
             public Task<ForgePlatformResult> WriteAsync(string fileId, byte[] bytes, ForgeCloudRevision expected = null, CancellationToken cancellation = default)
             {

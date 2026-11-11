@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.5.0
+## 0.6.0
 
-- Add optional complete-slot Steam Cloud saving through God IForgeCloudStorage; Steam and Steamworks remain absent from Save and Load dependencies. God minimum is 0.43.0.
+- Add optional complete-slot Steam Cloud saving through God IForgeCloudStorage; Steam and Steamworks remain absent from Save and Load dependencies. God minimum is 0.45.0.
 - Add default-off Cloud Save Binding and ISaveCloudService with explicit account selection, both-copy review, guarded upload and atomic local import. Local Save/Load never starts cloud work.
 - Preserve corruption/schema/migration/provenance validation, local backups, cancellation and account/provider withdrawal fences. Conflicts require a player/game choice; unknown dispatched writes block blind retries.
 - Add focused file/provider checks and cloud usage guidance. Real Steam server/second-device acceptance remains unverified. No live game or Steam account settings changed.

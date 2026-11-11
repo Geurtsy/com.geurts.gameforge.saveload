@@ -13,7 +13,7 @@ namespace Geurts.GameForge.SaveLoad
     public sealed class SaveCloudReview
     {
         internal readonly SaveLoadService Owner;
-        internal readonly IForgeCloudStorage Provider;
+        internal readonly IForgeAccountCloudStorage Provider;
         internal readonly string Policy, LocalRevision;
         internal readonly byte[] LocalBytes, RemoteBytes;
         internal readonly ForgeCloudRevision Revision;
@@ -30,7 +30,7 @@ namespace Geurts.GameForge.SaveLoad
         public bool Different => HasLocal && HasRemote && FileSaveStore.Hash(LocalBytes) != FileSaveStore.Hash(RemoteBytes);
 
         /// <summary>Freezes validated copies and their originating service; callers cannot manufacture replacement approval.</summary>
-        internal SaveCloudReview(SaveLoadService owner, IForgeCloudStorage provider, string account, string profile, string slot, string file,
+        internal SaveCloudReview(SaveLoadService owner, IForgeAccountCloudStorage provider, string account, string profile, string slot, string file,
             string policy, byte[] local, SaveMetadata localMetadata, byte[] remote, SaveMetadata remoteMetadata, ForgeCloudRevision revision, int generation)
         {
             Owner = owner; Provider = provider; AccountId = account; ProfileId = profile; SlotId = slot; FileId = file; Policy = policy;

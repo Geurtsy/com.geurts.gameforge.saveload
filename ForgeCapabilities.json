@@ -1,13 +1,13 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.5.0",
+  "packageVersion": "0.6.0",
   "maturity": "implemented",
   "prerequisites": [
     {
       "id": "com.geurts.gameforge.god",
       "kind": "package",
-      "minimumVersion": "0.43.0",
+      "minimumVersion": "0.45.0",
       "required": true,
       "detail": "Exact minimum dependency declared by this release."
     },
@@ -94,7 +94,7 @@
         "account_and_revision_guards"
       ],
       "maturity": "implemented; real Steam server and second-device acceptance unverified",
-      "description": "Default-off complete-slot cloud saving via optional God IForgeCloudStorage. Read-only account-qualified review, explicit upload/import and normal local transactional Load. No Steamworks or Steam brick dependency.",
+      "description": "Default-off complete-slot cloud saving via optional God IForgeAccountCloudStorage. Read-only account-qualified review, explicit upload/import and normal local transactional Load. No Steamworks or Steam brick dependency.",
       "operations": []
     }
   ],
