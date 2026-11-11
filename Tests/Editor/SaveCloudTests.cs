@@ -29,6 +29,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
         /// <summary>Creates a bounded profile and a fake provider, with no Steam SDK, login or game data.</summary>
         [SetUp] public void SetUp()
         {
+            _withdrawn = false; _beforeCommit = null;
             _root = Path.Combine(Path.GetTempPath(), "GGFCloud", Guid.NewGuid().ToString("N"));
             _profile = ScriptableObject.CreateInstance<SaveProfile>(); _profile.Configure("main", new[] { "state" });
             _account = "account_a"; _cloud = new Cloud(() => _account); _state = new Scalar();
