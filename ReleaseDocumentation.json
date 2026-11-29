@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.0",
-  "previousVersion": "0.4.3",
+  "packageVersion": "0.6.1",
+  "previousVersion": "0.6.0",
   "currentDocuments": [
     "Documentation~/AIUsability.md",
     "README.md",
@@ -12,7 +12,8 @@
     "Documentation~/AuthoringValidation.md",
     "Documentation~/Validation.md",
     "Documentation~/History/AIUsabilityValidation-0.4.1.json",
-    "Documentation~/History/AIUsabilityValidation-0.4.3.json"
+    "Documentation~/History/AIUsabilityValidation-0.4.3.json",
+    "Documentation~/History/AIUsabilityValidation-0.6.0.json"
   ],
   "examples": [
     {

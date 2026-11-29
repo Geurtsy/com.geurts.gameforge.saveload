@@ -73,6 +73,12 @@ namespace Geurts.GameForge.SaveLoad
         public string Message { get; }
         public SaveMetadata Metadata { get; }
         public bool HasBackup { get; }
+        /// <summary>Creates one read-only slot inspection result.</summary>
+        /// <param name="id">The slot ID from the filename.</param>
+        /// <param name="status">The recorded inspection outcome.</param>
+        /// <param name="message">An explanation for the outcome.</param>
+        /// <param name="metadata">Metadata when the primary could be decoded.</param>
+        /// <param name="hasBackup">Whether a separate backup file is present.</param>
         internal SaveSlotInfo(string id, SAVE_STATUS status, string message, SaveMetadata metadata, bool hasBackup)
         { Id = id; Status = status; Message = message; Metadata = metadata; HasBackup = hasBackup; }
     }
@@ -85,6 +91,11 @@ namespace Geurts.GameForge.SaveLoad
         public SaveMetadata Metadata { get; }
         public ReadOnlyCollection<SaveSlotInfo> Slots { get; }
         public bool Succeeded => Status == SAVE_STATUS.SUCCEEDED;
+        /// <summary>Creates the result of a local persistence operation.</summary>
+        /// <param name="status">The typed result of the operation.</param>
+        /// <param name="message">The explanation returned to callers.</param>
+        /// <param name="metadata">Optional metadata for the affected slot.</param>
+        /// <param name="slots">Optional inspected slot results.</param>
         internal SaveResult(SAVE_STATUS status, string message, SaveMetadata metadata = null, IEnumerable<SaveSlotInfo> slots = null)
         { Status = status; Message = message; Metadata = metadata; Slots = new List<SaveSlotInfo>(slots ?? Array.Empty<SaveSlotInfo>()).AsReadOnly(); }
     }

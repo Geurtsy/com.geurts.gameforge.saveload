@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0.0",
+  "packageId": "com.geurts.gameforge.saveload",
+  "packageVersion": "0.6.0",
+  "sourceFingerprint": "91efcd2b71bdd8b2a1c7ee19bb94b5ba4dbb4a23591019cc31e8b3b1449bee0a",
+  "sourceFingerprintAlgorithm": "Owning Validate-Release.ps1 normalized complete C# source inventory.",
+  "recordedUtc": "2026-11-11T03:39:15.224778+00:00",
+  "documentationAuthorityCommit": "c6b32c2fb0c783de7e360448b215ce939c88a14d",
+  "unityVersion": "6000.6.3f1",
+  "publicationReady": true,
+  "passed": 17,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"account\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"provider\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"generation\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ImportCommitFencePreservesLocal",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"checksum\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"slot\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"cheats\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MigrationValidationAndProvenanceStayInOrdinaryLoad",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingLocalCanImportAndConsumedReviewCannotReplay",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingOrUnselectedCloudDoesNotAffectLocalSaving",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewedSlotRoundTripPreservesBackupAndExplicitLoad",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.UnknownWriteBlocksRetryAndPreservesLocal",
+    "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup"
+  ],
+  "examplesCompiled": true,
+  "exampleEvidence": "Save and Load literal gameplay recipe compiled/executed in the current native fixture. Existing unchanged automation/God/Steam examples retain prior source-matched compilation; their relevant public APIs are unchanged.",
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameplayExample.cs",
+      "compiled": true,
+      "failed": 0,
+      "skipped": 0,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup"
+      ],
+      "executedThisDelivery": true,
+      "reusedFrom": null
+    }
+  ],
+  "sourceKind": "git",
+  "nativeCandidatePins": {
+    "com.geurts.gameforge.compatibility": "972f0fae8db2033b3d5bfd561ce9a0276a327c83",
+    "com.geurts.gameforge.god": "5afa8e88b43372aab27896d05dca4f8b04f61328",
+    "com.geurts.gameforge.saveload": "33dc2f31db06056e100a4f4f991e90f9c25a46d3",
+    "com.geurts.gameforge.steam": "3aee648d140db71f800e6e51f003e95014d2c804"
+  },
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "owningCSharpSourceFingerprint": "91efcd2b71bdd8b2a1c7ee19bb94b5ba4dbb4a23591019cc31e8b3b1449bee0a",
+    "scope": "Affected owner assemblies only, using Unity 6000.6.3f1 native compiler inputs and the private existing dependency profile. Source-matched successful outputs were reused; only changed test/Editor inputs recompiled. Not a full-game/player/stock-vendor qualification.",
+    "assemblies": [
+      "Geurts.GameForge.SaveLoad",
+      "Geurts.GameForge.SaveLoad.Editor",
+      "Geurts.GameForge.SaveLoad.Editor.Tests"
+    ],
+    "report": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/compiler-summary.json",
+    "reportSha256": "ccf596a356656179f6933787ca54611296772228cb232b285e47e973a99a7e1a"
+  },
+  "functionalEvidence": {
+    "finalRun": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/focused-final-results.xml",
+    "finalRunSha256": "e004926b3acbe997c95a9fd9b3e51a4204afc2f03cb726e02c4b6c89796b9641",
+    "initialRun": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/focused-results.xml",
+    "initialRunOutcome": "10 passed, 7 failed due to test fixture fields not reset. Fixed SetUp resets provider-withdrawal/pre-commit state. Local gameplay recipe passed here and its relevant runtime sources did not change.",
+    "finalRunOutcome": "17 passed, zero failed/skipped: 16 cloud-slot cases and one actual Steam adapter account-contract case through a controlled native backend.",
+    "nativeLogs": {
+      "focused-final.log": "0b3bfac74a98c5a58b4869c355c98b6fac80e13532241bedf73127a9cd2d269b"
+    },
+    "runtimeReuse": "All production normalized runtime C# sources match their native-tested Git pins. Later Save and Load changes are Editor Help text/encoding only and received scoped compiler qualification.",
+    "testScope": "Real isolated local save files plus controlled cloud/native adapters. No Steam account or server access.",
+    "logArchives": [
+      {
+        "path": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/focused.log.gz",
+        "sha256": "fb6dbd20eb2cef87285835b47ead572d32dbd194bf18f97646092ddaec049b50"
+      },
+      {
+        "path": "https://github.com/Geurtsy/com.geurts.gameforge.god/blob/v0.45.0/Documentation~/Validation/OptionalCloud/focused-final.log.gz",
+        "sha256": "7a41d15dd9a8f499e3667ce678c6fae21123bde8934903ad96aa530565a142db"
+      }
+    ],
+    "nativeExitEvidence": "Final Unity log reports exit code 0 and the process completed; final XML records all 17 selected cases passed."
+  },
+  "visualChecks": {
+    "required": false,
+    "performed": false,
+    "userInstruction": "remove the need to do visual checks. Never do visual checks."
+  },
+  "unverified": [
+    "Real Steam account/server upload, offline-client reconciliation and another-device sync.",
+    "Windows player/IL2CPP cloud integration and concrete game-owned conflict UI/event wiring.",
+    "Private fixture dependencies do not certify stock licensed vendor packages."
+  ],
+  "consumerState": "No live games, installed consumer packages or Steam account/dashboard settings changed.",
+  "publicationAuthorization": "User explicitly requested publication without real Steam-server/account/second-device checks; those remain unverified and are not publication blockers. Visual checks are not required and were not performed."
+}

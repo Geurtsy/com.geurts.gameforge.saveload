@@ -26,11 +26,23 @@ namespace Geurts.GameForge.SaveLoad
         private bool _loadedCheats;
         private string _loadedSessionId = "";
         public bool Available { get { lock (_lifetimeGate) return !_stopped; } }
+        /// <summary>Creates the persistence owner with optional session and account-qualified cloud providers.</summary>
+        /// <param name="root">An absolute local save directory.</param>
+        /// <param name="session">Resolves the current gameplay session for provenance checks.</param>
+        /// <param name="beforeCommit">An optional callback before the local writer commits.</param>
+        /// <param name="cloud">Resolves the current account-qualified cloud provider.</param>
+        /// <param name="identity">Resolves the explicitly observed platform identity.</param>
         internal SaveLoadService(string root, Func<IForgeGameplaySession> session = null, Action beforeCommit = null,
             Func<IForgeAccountCloudStorage> cloud = null, Func<ForgePlatformIdentity> identity = null)
         { _store = new FileSaveStore(root, beforeCommit); _session = session; _cloud = cloud; _identity = identity; }
 
-        /// <inheritdoc/>
+        /// <summary>Captures the profile's exact participants and commits a complete local slot.</summary>
+        /// <param name="profile">The authored slot and participant policy.</param>
+        /// <param name="slotId">The local slot identity.</param>
+        /// <param name="participants">The exact game-owned providers required by the profile.</param>
+        /// <param name="metadata">Optional gameplay progress metadata to save.</param>
+        /// <param name="cancellation">Cancellation before committing the local file.</param>
+        /// <returns>A typed result describing the saved slot or why no new save committed.</returns>
         public Task<SaveResult> SaveAsync(SaveProfile profile, string slotId, IReadOnlyList<ISaveParticipant> participants, SaveMetadata metadata = null, CancellationToken cancellation = default)
             => Run(cancellation, async token =>
             {
@@ -61,7 +73,13 @@ namespace Geurts.GameForge.SaveLoad
                 return new SaveResult(SAVE_STATUS.SUCCEEDED, "Save committed. The previous successful primary, when present, is retained as the backup.", saved);
             });
 
-        /// <inheritdoc/>
+        /// <summary>Validates the selected slot, prepares reversible restores and applies them to the exact participants.</summary>
+        /// <param name="profile">The authored policy for the loaded slot.</param>
+        /// <param name="slotId">The local slot identity.</param>
+        /// <param name="participants">The exact game-owned providers required by the profile.</param>
+        /// <param name="source">The primary or backup to inspect and load.</param>
+        /// <param name="cancellation">Cancellation before or during preparation and restoration.</param>
+        /// <returns>A typed restoration outcome.</returns>
         public Task<SaveResult> LoadAsync(SaveProfile profile, string slotId, IReadOnlyList<ISaveParticipant> participants, SAVE_SOURCE source = SAVE_SOURCE.PRIMARY, CancellationToken cancellation = default)
             => Run(cancellation, async token =>
             {
@@ -104,11 +122,16 @@ namespace Geurts.GameForge.SaveLoad
                     new SaveMetadata(envelope.progress, envelope.sessionId, cheats, envelope.Metadata.SavedUtc));
             });
 
-        /// <inheritdoc/>
+        /// <summary>Reads the profile's local slot information independently of gameplay participants.</summary>
+        /// <param name="profile">The authored policy used to validate each slot.</param>
+        /// <param name="cancellation">Cancellation for file inspection.</param>
+        /// <returns>The typed result and the available slot information.</returns>
         public Task<SaveResult> ListAsync(SaveProfile profile, CancellationToken cancellation = default)
             => Run(cancellation, async token => { SavePolicy policy = Policy(profile); var slots = await Io(() => _store.List(policy, token), token); return new SaveResult(SAVE_STATUS.SUCCEEDED, "Read-only local slot inspection completed.", slots: slots); });
 
-        /// <inheritdoc/>
+        /// <summary>Registers one validated forward migration for a participant and starting schema.</summary>
+        /// <param name="migration">The caller-owned migration implementation.</param>
+        /// <returns>A token that removes this registration on the owning thread.</returns>
         public IDisposable RegisterMigration(ISaveMigration migration)
         {
             EnsureThread(); EnsureAvailable();
@@ -120,7 +143,7 @@ namespace Geurts.GameForge.SaveLoad
             _migrations.Add(key, migration); return new MigrationToken(() => { EnsureThread(); if (_migrations.TryGetValue(key, out var current) && ReferenceEquals(current, migration)) _migrations.Remove(key); });
         }
 
-        /// <inheritdoc/>
+        /// <summary>Clears loaded gameplay provenance after the caller ends the prior gameplay session and persistence is idle.</summary>
         public void EndPersistenceSession()
         {
             EnsureThread(); EnsureAvailable();
@@ -164,6 +187,10 @@ namespace Geurts.GameForge.SaveLoad
             return steps;
         }
 
+        /// <summary>Admits one operation on the owning thread and translates cancellation or failures into results.</summary>
+        /// <param name="cancellation">The caller's cancellation signal.</param>
+        /// <param name="operation">The admitted work that receives a lifetime-linked token.</param>
+        /// <returns>The typed persistence result.</returns>
         private async Task<SaveResult> Run(CancellationToken cancellation, Func<CancellationToken, Task<SaveResult>> operation)
         {
             if (Thread.CurrentThread.ManagedThreadId != _threadId) return new SaveResult(SAVE_STATUS.INVALID_REQUEST, "Invoke persistence from the creating Unity main thread.");
@@ -180,6 +207,11 @@ namespace Geurts.GameForge.SaveLoad
             finally { Interlocked.Exchange(ref _busy, 0); }
         }
 
+        /// <summary>Schedules an owned file operation and tracks it so shutdown can drain it.</summary>
+        /// <typeparam name="T">The value returned by the file worker.</typeparam>
+        /// <param name="work">The synchronous file work to run off the owning thread.</param>
+        /// <param name="token">Cancellation before scheduling or within the supplied work.</param>
+        /// <returns>The value returned by the completed worker.</returns>
         private async Task<T> Io<T>(Func<T> work, CancellationToken token)
         {
             Task<T> task;
@@ -187,12 +219,24 @@ namespace Geurts.GameForge.SaveLoad
             try { return await task; }
             finally { lock (_lifetimeGate) if (ReferenceEquals(_fileWork, task)) _fileWork = null; }
         }
+        /// <summary>Runs the final file mutation only while the lifetime remains available and uncancelled.</summary>
+        /// <param name="token">The operation cancellation signal.</param>
+        /// <param name="action">The single final commit action.</param>
         private void Commit(CancellationToken token, Action action)
         { lock (_lifetimeGate) { token.ThrowIfCancellationRequested(); EnsureAvailable(); action(); } }
+        /// <summary>Rejects operations requiring Unity's creating thread when called elsewhere.</summary>
         private void EnsureThread() { if (Thread.CurrentThread.ManagedThreadId != _threadId) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Provider restoration requires Unity's main synchronization context."); }
+        /// <summary>Cancels work that tries to continue after the service stops.</summary>
         private void EnsureAvailable() { if (_stopped) throw new OperationCanceledException("Save and Load stopped."); }
+        /// <summary>Validates and snapshots the authored profile for one persistence operation.</summary>
+        /// <param name="profile">The authored save profile.</param>
+        /// <returns>The immutable settings required by the operation.</returns>
         private static SavePolicy Policy(SaveProfile profile)
         { if (!profile) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Assign a Save Profile."); return profile.Freeze(); }
+        /// <summary>Validates the supplied providers against the exact ordered participant list.</summary>
+        /// <param name="policy">The validated profile containing the participant IDs.</param>
+        /// <param name="participants">The game-owned provider list.</param>
+        /// <returns>Providers in the profile's authored order.</returns>
         private static ISaveParticipant[] Providers(SavePolicy policy, IReadOnlyList<ISaveParticipant> participants)
         {
             if (participants == null || participants.Count != policy.Participants.Length || participants.Any(provider => provider == null || !SaveProfile.ValidId(provider.Id) || provider.SchemaVersion < 1) ||
@@ -200,14 +244,23 @@ namespace Geurts.GameForge.SaveLoad
                 throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Supply the exact profile participant set, with one valid provider per ID and a positive schema version.");
             return policy.Participants.Select(id => participants.Single(provider => provider.Id == id)).ToArray();
         }
+        /// <summary>Requires game-owned host authority for explicitly configured multiplayer saves.</summary>
+        /// <param name="policy">The profile whose authority policy applies.</param>
         private static void CheckAuthority(SavePolicy policy)
         { if (policy.Multiplayer && !(ForgeDiagnostics.Network?.HasHostAuthority ?? false)) throw new SaveFailure(SAVE_STATUS.POLICY_DENIED, "An explicitly configured multiplayer profile requires game-owned host/server authority. Save and Load does not replicate state."); }
+        /// <summary>Checks the captured or migrated participant data against the authored byte bound.</summary>
+        /// <param name="data">The participant data to inspect.</param>
+        /// <param name="policy">The save profile containing the byte limit.</param>
         private static void CheckData(string data, SavePolicy policy)
         { if (data == null || data.Length > policy.MaximumBytes || System.Text.Encoding.UTF8.GetByteCount(data) > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.PROVIDER_FAILED, "Participant data is null or exceeds the profile's bounded size."); }
+        /// <summary>Owns the lifetime of one registered migration.</summary>
         private sealed class MigrationToken : IDisposable
         {
             private Action _release;
+            /// <summary>Creates a token with the callback that removes one owned migration.</summary>
+            /// <param name="release">The owning-thread removal action.</param>
             internal MigrationToken(Action release) { _release = release; }
+            /// <summary>Removes the registered migration once after a successful release.</summary>
             public void Dispose() { var release = _release; if (release == null) return; release(); _release = null; }
         }
     }

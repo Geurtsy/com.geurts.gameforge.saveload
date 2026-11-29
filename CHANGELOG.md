@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- Decode local saves directly from their owned read buffer. Preserve gameplay checksums, file format, local backups and provider-owned cloud snapshots.
+- Document the runtime contracts and bind the release gate to Git resolution, default compiler diagnostics and executable recipe evidence on Unity 6000.6.10f1.
+
 ## 0.6.0
 
 - Add optional complete-slot Steam Cloud saving through God IForgeCloudStorage; Steam and Steamworks remain absent from Save and Load dependencies. God minimum is 0.45.0.

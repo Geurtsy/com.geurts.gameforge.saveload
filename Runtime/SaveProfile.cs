@@ -67,10 +67,13 @@ namespace Geurts.GameForge.SaveLoad
         public static bool ValidId(string id) => id != null && id.Length <= 48 && Regex.IsMatch(id, "^[a-z0-9]+(?:_[a-z0-9]+)*\\z", RegexOptions.CultureInvariant) &&
             !Regex.IsMatch(id, "^(con|prn|aux|nul|com[1-9]|lpt[1-9])$", RegexOptions.CultureInvariant);
 
+        /// <summary>Validates the authored inputs and creates an independent policy snapshot.</summary>
+        /// <returns>The settings used for the admitted persistence operation.</returns>
         internal SavePolicy Freeze()
         { string reason = Validate(); if (reason != null) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, reason); return new SavePolicy(_profileId, _participantIds.ToArray(), _maximumBytes, _maximumSlots, _cheatPolicy, _multiplayer); }
     }
 
+    /// <summary>Stores the validated settings required by a persistence operation.</summary>
     internal sealed class SavePolicy
     {
         internal readonly string Id;
@@ -78,13 +81,24 @@ namespace Geurts.GameForge.SaveLoad
         internal readonly int MaximumBytes, MaximumSlots;
         internal readonly FORGE_CHEAT_POLICY CheatPolicy;
         internal readonly bool Multiplayer;
+        /// <summary>Records the profile settings and the owned participant identifiers.</summary>
+        /// <param name="id">The profile storage identity.</param>
+        /// <param name="participants">The exact participant identities in authored order.</param>
+        /// <param name="maximumBytes">The maximum encoded slot size.</param>
+        /// <param name="maximumSlots">The maximum number of primary slots.</param>
+        /// <param name="cheatPolicy">The authored policy for gameplay-session provenance.</param>
+        /// <param name="multiplayer">Whether game-owned host authority is required.</param>
         internal SavePolicy(string id, string[] participants, int maximumBytes, int maximumSlots, FORGE_CHEAT_POLICY cheatPolicy, bool multiplayer)
         { Id = id; Participants = participants; MaximumBytes = maximumBytes; MaximumSlots = maximumSlots; CheatPolicy = cheatPolicy; Multiplayer = multiplayer; }
     }
 
+    /// <summary>Carries a typed failure through the protected persistence pipeline.</summary>
     internal sealed class SaveFailure : Exception
     {
         internal readonly SAVE_STATUS Status;
+        /// <summary>Creates a typed persistence failure with a caller-facing explanation.</summary>
+        /// <param name="status">The result status to preserve.</param>
+        /// <param name="message">The failure description.</param>
         internal SaveFailure(SAVE_STATUS status, string message) : base(message) { Status = status; }
     }
 }

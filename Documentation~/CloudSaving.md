@@ -1,6 +1,6 @@
 # Optional Steam Cloud slots
 
-Release 0.6.0 adds complete-slot cloud saving to Save and Load. God minimum 0.45.0 supplies the vendor-neutral contracts. The optional Steam brick owns Steamworks, native sessions, account/app opt-in, namespace, byte quota and Remote Storage. Save and Load has no Steam or Steamworks assembly/package dependency. Use the active Commandments Catalogue for immutable installation pins; no consumer updates happen automatically.
+Release 0.6.1 retains optional complete-slot cloud saving. God minimum 0.45.0 supplies the vendor-neutral contracts. The optional Steam brick owns Steamworks, native sessions, account/app opt-in, namespace, byte quota and Remote Storage. Save and Load has no Steam or Steamworks assembly/package dependency. Use the active Commandments Catalogue for immutable installation pins; no consumer updates happen automatically.
 
 ## Help: normal no-code use
 
@@ -40,13 +40,13 @@ Cloud IDs are the first 48 hexadecimal SHA-256 characters of UTF-8 `profileId + 
 
 `Tests/Editor/SaveCloudTests.cs` exercises public cloud APIs against real isolated local files and a controlled `IForgeAccountCloudStorage` provider. It covers complete-slot import/load and backup preservation, missing copies, stale local/remote reviews, account/provider lifetime, invalid data, migration admission and uncertain-write fencing. One existing local roundtrip test guards ordinary persistence. See [source-bound evidence](AIUsabilityValidation.json) for the exact run and dependency profile.
 
-No real Steam login, server upload, offline-client reconciliation, second-device sync, player/IL2CPP cloud build or commercial release acceptance is claimed. These remain external game-specific acceptance. Per the user's explicit instruction, visual checks are not required and were not performed. Normal runtime cloud operation itself requires no Editor or Codex.
+No real Steam login, server upload, offline-client reconciliation, second-device sync, player/IL2CPP cloud build or commercial release acceptance is claimed. These remain external game-specific acceptance. Normal runtime cloud operation itself requires no Editor or Codex.
 
 <!-- GEURTS-RELEASE-CONTEXT:BEGIN -->
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.0",
+  "packageVersion": "0.6.1",
   "dependencies": {
     "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",

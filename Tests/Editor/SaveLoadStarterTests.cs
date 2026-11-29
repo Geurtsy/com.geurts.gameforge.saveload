@@ -86,7 +86,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 Assert.That(root.styleSheets.count, Is.GreaterThan(0));
                 Assert.That(root.Q<TabView>("save-load-tabs"), Is.Not.Null);
                 Assert.That(root.Query<Tab>().ToList().Count, Is.EqualTo(3));
-                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("Local persistence"));
+                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("Local saving").And.Contain("optional cloud").And.Contain(SaveLoadBrick.PackageVersion));
                 Assert.That(root.Q<Button>("create-profile-button"), Is.Not.Null);
                 Assert.That(root.Q<Label>("authoring-result").text, Is.EqualTo("No profile creation requested."));
                 Assert.That(SceneState(), Is.EqualTo(beforeScenes));
@@ -115,7 +115,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
                     section.value = false; Assert.That(section.text, Is.Not.Empty);
                     section.value = true;
                 }
-                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("Local persistence"));
+                Assert.That(root.Q<Label>("release-scope").text, Does.Contain("Local saving").And.Contain("optional cloud").And.Contain(SaveLoadBrick.PackageVersion));
                 Assert.That(root.Q<Button>("open-game-forge-god"), Is.Not.Null);
                 Assert.That(root.Q<Button>("open-repository"), Is.Not.Null);
                 Assert.That(SceneState(), Is.EqualTo(scenes)); Assert.That(SceneObjects(), Is.EqualTo(objects));
@@ -135,7 +135,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 embedded.CreateGUI(); embedded.CreateGUI();
                 Assert.That(embedded.rootVisualElement.Q<Button>("open-game-forge-god"), Is.Null);
                 Assert.That(embedded.rootVisualElement.Q<VisualElement>(className: "forge-package-management"), Is.Null);
-                Assert.That(embedded.rootVisualElement.Q<Label>("release-scope").text, Does.Contain("Local persistence"));
+                Assert.That(embedded.rootVisualElement.Q<Label>("release-scope").text, Does.Contain("Local saving").And.Contain("optional cloud").And.Contain(SaveLoadBrick.PackageVersion));
                 Assert.That(standalone.rootVisualElement.Q<Button>("open-game-forge-god"), Is.Not.Null);
                 Assert.That(standalone.rootVisualElement.Q<Button>("open-repository"), Is.Not.Null);
             }
@@ -161,7 +161,10 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 Assert.That(result.Findings.Single().RuleId, Is.EqualTo("saveload_configuration")); Assert.That(result.Findings.Single().OwnerPackageId, Is.EqualTo(SaveLoadBrick.PackageId)); Assert.That(result.Findings.Single().Target.PropertyState, Is.EqualTo("unknown"));
                 Assert.That(SaveLoadAuthoring.InspectDestination(new SaveProfileDraft("Assets/SO_SaveLoad_Unsafe.asset")), Is.Not.Null);
                 Assert.That(SaveLoadAuthoring.InspectDestination(new SaveProfileDraft("Packages/Unsafe.asset")), Is.Not.Null);
-                string destination = "Assets/_Project/Tests/SO_SaveLoad_Explicit.asset";
+                string fixtureFolder = "Assets/_Project/Tests/SaveLoad_" + Guid.NewGuid().ToString("N").Substring(0, 8);
+                Directory.CreateDirectory(fixtureFolder);
+                AssetDatabase.Refresh();
+                string destination = fixtureFolder + "/SO_SaveLoad_Explicit.asset";
                 var operation = new SaveLoadAutomationProvider().Operations().Single(item => item.Id == "create_profile");
                 var request = new ForgeOperationRequest(SaveLoadBrick.PackageId, "create_profile", payload: new SaveProfileDraft(destination));
                 var inspected = operation.Inspect(request); Assert.That(inspected.Status, Is.EqualTo(FORGE_OPERATION_STATUS.SUCCEEDED), inspected.Detail); Assert.That(AssetDatabase.LoadAssetAtPath<SaveProfile>(destination), Is.Null);
@@ -171,7 +174,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
                     var asset = AssetDatabase.LoadAssetAtPath<SaveProfile>(destination); Assert.That(asset, Is.Not.Null); string guid = AssetDatabase.AssetPathToGUID(destination);
                     Assert.That(operation.Execute(request).Status, Is.EqualTo(FORGE_OPERATION_STATUS.BLOCKED)); Assert.That(AssetDatabase.AssetPathToGUID(destination), Is.EqualTo(guid));
                 }
-                finally { if (AssetDatabase.LoadAssetAtPath<SaveProfile>(destination)) AssetDatabase.DeleteAsset(destination); }
+                finally { AssetDatabase.DeleteAsset(fixtureFolder); }
             }
             finally { UnityEngine.Object.DestroyImmediate(profile); }
         }

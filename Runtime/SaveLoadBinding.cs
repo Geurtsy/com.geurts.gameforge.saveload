@@ -81,10 +81,17 @@ namespace Geurts.GameForge.SaveLoad
         /// <summary>Explicitly resumes the already authored interval after a failure or cancellation. It does not immediately save.</summary>
         public void ResumeAutosave() { _elapsed = 0; _autosavePaused = false; }
 
+        /// <summary>Starts the authored autosave interval from a clean state.</summary>
         private void OnEnable() { _elapsed = 0; _autosavePaused = false; }
+        /// <summary>Cancels the binding's pending work when it is disabled.</summary>
         private void OnDisable() { Cancel(); }
+        /// <summary>Advances the optional autosave timer while gameplay can accept a save.</summary>
         private void Update()
         { if (!Application.isPlaying || _autosaveSeconds <= 0 || _working || _autosavePaused) return; _elapsed += Time.unscaledDeltaTime; if (_elapsed >= _autosaveSeconds) { _elapsed = 0; Save(); } }
+        /// <summary>Resolves the current service and runs one explicitly requested save or load.</summary>
+        /// <param name="save">Whether to capture a save or restore it.</param>
+        /// <param name="source">The primary or backup selected for loading.</param>
+        /// <returns>The task that completes after result handling.</returns>
         private async Task Execute(bool save, SAVE_SOURCE source)
         {
             if (!Application.isPlaying || !isActiveAndEnabled) { Set(new SaveResult(SAVE_STATUS.UNAVAILABLE, "Standard gameplay controls require an active binding in Play Mode."), save); return; }
@@ -102,6 +109,9 @@ namespace Geurts.GameForge.SaveLoad
             catch (Exception error) { if (this && generation == _generation) Set(new SaveResult(SAVE_STATUS.PROVIDER_FAILED, "Binding operation failed: " + error.Message), save); }
             finally { if (generation == _generation) { _working = false; _active = null; active.Dispose(); } }
         }
+        /// <summary>Records the outcome, pauses autosave when appropriate and raises the authored event.</summary>
+        /// <param name="result">The result to publish.</param>
+        /// <param name="save">Whether a successful result represents a save.</param>
         private void Set(SaveResult result, bool save)
         {
             LastResult = result; LastStatus = result.Status; LastMessage = result.Message;
