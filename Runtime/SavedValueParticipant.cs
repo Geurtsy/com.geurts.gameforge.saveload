@@ -52,27 +52,47 @@ namespace Geurts.GameForge.SaveLoad
         /// <summary>Checks all authored state without changing it.</summary>
         /// <returns>An actionable finding or null.</returns>
         public string Validate() => !SaveProfile.ValidId(_id) || !Enum.IsDefined(typeof(SAVE_VALUE_KIND), _kind) ? "Choose a valid participant ID and scalar kind." : !Finite(_number) || _text == null || _text.Length > 4096 ? "Number must be finite and Text limited to 4096 characters." : null;
-        /// <inheritdoc/>
+        /// <summary>Captures the validated scalar state as versioned JSON.</summary>
+        /// <returns>The authored scalar kind and saved value state.</returns>
         public string Capture() { string reason = Validate(); if (reason != null) throw new InvalidOperationException(reason); return JsonUtility.ToJson(Read()); }
-        /// <inheritdoc/>
+        /// <summary>Validates the saved schema and scalar kind and prepares a reversible restore.</summary>
+        /// <param name="data">The saved scalar JSON.</param>
+        /// <returns>The owned step for applying and reverting the value.</returns>
         public ISaveRestoreStep PrepareRestore(string data)
         {
             var value = JsonUtility.FromJson<ValueData>(data);
             if (value == null || value.schema != 1 || value.kind != _kind || !Finite(value.number) || value.text == null || value.text.Length > 4096 || Validate() != null) throw new ArgumentException("Saved value has an invalid schema, different kind, non-finite number or oversized text.");
             return new ValueStep(this, Read(), value);
         }
+        /// <summary>Snapshots the current scalar state in the supported schema.</summary>
+        /// <returns>The scalar kind and captured fields.</returns>
         private ValueData Read() => new ValueData { schema = 1, kind = _kind, integer = _integer, number = _number, boolean = _boolean, text = _text };
+        /// <summary>Writes the prepared scalar state while its target and kind are still available.</summary>
+        /// <param name="value">The prepared scalar data to restore.</param>
         private void Write(ValueData value)
         { if (!this || _kind != value.kind) throw new InvalidOperationException("Scalar target was destroyed or its kind changed."); _integer = value.integer; _number = value.number; _boolean = value.boolean; _text = value.text; }
+        /// <summary>Rejects setters that do not match the authored scalar kind.</summary>
+        /// <param name="kind">The kind required by the requested setter.</param>
         private void Require(SAVE_VALUE_KIND kind) { if (_kind != kind) throw new InvalidOperationException("This setter requires the authored " + kind + " kind."); }
+        /// <summary>Checks whether the numeric field can be stored as finite data.</summary>
+        /// <param name="value">The number to validate.</param>
+        /// <returns>Whether the number is finite.</returns>
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        /// <summary>Stores the versioned scalar payload and the authored kind.</summary>
         [Serializable] private sealed class ValueData { public int schema; public SAVE_VALUE_KIND kind; public int integer; public float number; public bool boolean; public string text; }
+        /// <summary>Owns the reversible before and after values for one scalar restoration.</summary>
         private sealed class ValueStep : ISaveRestoreStep
         {
             private readonly SavedValueParticipant _target;
             private readonly ValueData _before, _after;
+            /// <summary>Creates a step scoped to the existing scalar participant.</summary>
+            /// <param name="target">The participant that owns the value.</param>
+            /// <param name="before">The scalar state before restore.</param>
+            /// <param name="after">The validated saved scalar state.</param>
             internal ValueStep(SavedValueParticipant target, ValueData before, ValueData after) { _target = target; _before = before; _after = after; }
+            /// <summary>Applies the prepared scalar state to the existing participant.</summary>
             public void Apply() => _target.Write(_after);
+            /// <summary>Restores the scalar state captured during preparation.</summary>
             public void Rollback() => _target.Write(_before);
         }
     }

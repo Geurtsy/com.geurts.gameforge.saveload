@@ -33,15 +33,31 @@ namespace Geurts.GameForge.SaveLoad
         private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
         private readonly string _root;
         private readonly Action _beforeCommit;
+        /// <summary>Creates a store rooted in an absolute local directory.</summary>
+        /// <param name="root">The absolute save storage directory.</param>
+        /// <param name="beforeCommit">An optional callback immediately before the protected commit.</param>
         internal FileSaveStore(string root, Action beforeCommit = null)
         { if (string.IsNullOrEmpty(root) || !Path.IsPathRooted(root)) throw new ArgumentException("An absolute local storage root is required."); _root = Path.GetFullPath(root); _beforeCommit = beforeCommit; Guard(_root); }
 
+        /// <summary>Reads the requested primary or backup envelope without touching gameplay.</summary>
+        /// <param name="policy">The validated profile storage policy.</param>
+        /// <param name="slot">The requested slot ID.</param>
+        /// <param name="source">The explicit primary or backup selection.</param>
+        /// <param name="token">Cancellation for file reading and validation.</param>
+        /// <returns>The fully validated save envelope.</returns>
         internal SaveEnvelope Read(SavePolicy policy, string slot, SAVE_SOURCE source, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             return Decode(PathFor(policy, slot, source == SAVE_SOURCE.BACKUP ? ".backup" : ".save"), policy, slot, token);
         }
 
+        /// <summary>Writes a complete verified slot under the profile lock while preserving the previous primary as a backup.</summary>
+        /// <param name="policy">The validated profile storage policy.</param>
+        /// <param name="envelope">The complete new slot data.</param>
+        /// <param name="token">Cancellation before the protected commit.</param>
+        /// <param name="commit">The lifetime-aware action that performs the final replacement.</param>
+        /// <param name="expectedRevision">An optional reviewed local revision, including reviewed absence.</param>
+        /// <returns>Metadata for the committed primary.</returns>
         internal SaveMetadata Write(SavePolicy policy, SaveEnvelope envelope, CancellationToken token, Action<Action> commit, string expectedRevision = null)
         {
             string path = PathFor(policy, envelope.slotId, ".save"), backup = PathFor(policy, envelope.slotId, ".backup");
@@ -88,6 +104,10 @@ namespace Geurts.GameForge.SaveLoad
             }
         }
 
+        /// <summary>Inspects the bounded list of primary slots and reports usable metadata or an individual failure.</summary>
+        /// <param name="policy">The profile whose primary files are inspected.</param>
+        /// <param name="token">Cancellation for slot inspection.</param>
+        /// <returns>Primary slots in ordinal filename order with any backup presence.</returns>
         internal IReadOnlyList<SaveSlotInfo> List(SavePolicy policy, CancellationToken token)
         {
             string directory = Path.Combine(_root, policy.Id); Guard(directory);
@@ -112,12 +132,21 @@ namespace Geurts.GameForge.SaveLoad
             return slots.AsReadOnly();
         }
 
+        /// <summary>Builds the absolute path for a valid slot and verifies storage path safety.</summary>
+        /// <param name="policy">The validated profile storage policy.</param>
+        /// <param name="slot">The slot ID to use as the filename.</param>
+        /// <param name="suffix">The supported save or backup filename suffix.</param>
+        /// <returns>A guarded absolute path.</returns>
         private string PathFor(SavePolicy policy, string slot, string suffix)
         {
             if (!SaveProfile.ValidId(slot)) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Slot ID must use lowercase snake_case, at most 48 characters, excluding Windows device names.");
             string path = Path.Combine(_root, policy.Id, slot + suffix); Guard(path); return path;
         }
 
+        /// <summary>Encodes a complete envelope with its format header and gameplay checksum.</summary>
+        /// <param name="envelope">The durable slot snapshot.</param>
+        /// <param name="maximumBytes">The inclusive size limit for the encoded file.</param>
+        /// <returns>New serialized file bytes.</returns>
         internal static byte[] Encode(SaveEnvelope envelope, int maximumBytes)
         {
             byte[] payload = _utf8.GetBytes(JsonUtility.ToJson(envelope));
@@ -128,6 +157,12 @@ namespace Geurts.GameForge.SaveLoad
             { writer.Write(_magic); writer.Write(payload.Length); writer.Write(hash.ComputeHash(payload)); writer.Write(payload); writer.Flush(); return stream.ToArray(); }
         }
 
+        /// <summary>Reads a guarded local file into an owned buffer and validates the complete envelope.</summary>
+        /// <param name="path">The absolute slot file path.</param>
+        /// <param name="policy">The expected profile and byte limit.</param>
+        /// <param name="slot">The expected slot ID.</param>
+        /// <param name="token">Cancellation for reading and validation.</param>
+        /// <returns>The validated slot envelope.</returns>
         private static SaveEnvelope Decode(string path, SavePolicy policy, string slot, CancellationToken token)
         {
             Guard(path); if (!File.Exists(path)) throw new SaveFailure(SAVE_STATUS.NOT_FOUND, "The selected save file does not exist.");
@@ -136,7 +171,7 @@ namespace Geurts.GameForge.SaveLoad
                 if (stream.Length < 44 || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
                 byte[] bytes = new byte[(int)stream.Length]; int offset = 0;
                 while (offset < bytes.Length) { token.ThrowIfCancellationRequested(); int read = stream.Read(bytes, offset, bytes.Length - offset); if (read == 0) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save was truncated during reading."); offset += read; }
-                return DecodeBytes(bytes, policy, slot, token);
+                return DecodeBuffer(bytes, policy, slot, token, ownsBuffer: true);
             }
         }
 
@@ -162,21 +197,39 @@ namespace Geurts.GameForge.SaveLoad
 
         /// <summary>Validates complete bounded slot bytes without writing files or touching gameplay.</summary>
         internal static SaveEnvelope DecodeBytes(byte[] bytes, SavePolicy policy, string slot, CancellationToken token)
+            => DecodeBuffer(bytes, policy, slot, token, ownsBuffer: false);
+
+        /// <summary>Validates a bounded gameplay envelope and decodes its UTF-8 payload.</summary>
+        /// <param name="bytes">The complete serialized save.</param>
+        /// <param name="policy">The validated profile that bounds the payload.</param>
+        /// <param name="slot">The requested slot identity.</param>
+        /// <param name="token">Cancellation for validation and decoding.</param>
+        /// <param name="ownsBuffer">Whether the file store exclusively owns the input buffer.</param>
+        /// <returns>The validated envelope for the requested profile and slot.</returns>
+        private static SaveEnvelope DecodeBuffer(byte[] bytes, SavePolicy policy, string slot, CancellationToken token, bool ownsBuffer)
         {
             if (bytes == null || bytes.Length < 44 || bytes.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
             byte[] payload;
+            int length;
+            int payloadOffset;
             using (var stream = new MemoryStream(bytes, false))
             using (var reader = new BinaryReader(stream, _utf8, true))
             {
                 if (stream.Length < 44 || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
                 if (!reader.ReadBytes(8).SequenceEqual(_magic)) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save header is invalid; bytes were retained.");
-                int length = reader.ReadInt32(); byte[] expected = reader.ReadBytes(32);
+                length = reader.ReadInt32();
+                byte[] expected = reader.ReadBytes(32);
                 if (length != stream.Length - 44) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save payload is truncated or has trailing bytes; bytes were retained.");
-                token.ThrowIfCancellationRequested(); payload = reader.ReadBytes(length);
-                using (var hash = SHA256.Create()) if (!hash.ComputeHash(payload).SequenceEqual(expected)) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save checksum differs; use an explicit backup load or another slot.");
+                token.ThrowIfCancellationRequested();
+                // Provider-owned bytes need their own snapshot. The file read buffer already has a single owner.
+                payloadOffset = ownsBuffer ? (int)stream.Position : 0;
+                payload = ownsBuffer ? bytes : reader.ReadBytes(length);
+                using (var hash = SHA256.Create())
+                    if (!hash.ComputeHash(payload, payloadOffset, length).SequenceEqual(expected))
+                        throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save checksum differs; use an explicit backup load or another slot.");
             }
             SaveEnvelope envelope;
-            try { envelope = JsonUtility.FromJson<SaveEnvelope>(_utf8.GetString(payload)); }
+            try { envelope = JsonUtility.FromJson<SaveEnvelope>(_utf8.GetString(payload, payloadOffset, length)); }
             catch (Exception error) when (error is ArgumentException || error is DecoderFallbackException) { throw new SaveFailure(SAVE_STATUS.CORRUPT, "Invalid save payload: " + error.Message); }
             if (envelope == null) throw new SaveFailure(SAVE_STATUS.CORRUPT, "The save has no envelope.");
             if (envelope.formatVersion != 1) throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Unsupported gameplay envelope version " + envelope.formatVersion + "; bytes were retained.");
@@ -188,6 +241,8 @@ namespace Geurts.GameForge.SaveLoad
             token.ThrowIfCancellationRequested(); return envelope;
         }
 
+        /// <summary>Refuses excessive paths and any linked component of the save path.</summary>
+        /// <param name="path">The file or directory path to inspect.</param>
         private static void Guard(string path)
         {
             string absolute = Path.GetFullPath(path);

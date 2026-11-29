@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.0",
+  "packageVersion": "0.6.1",
   "maturity": "implemented",
   "prerequisites": [
     {
@@ -115,12 +115,10 @@
     }
   ],
   "validation": {
-    "unityVersion": "6000.6.3f1",
-    "scope": "Focused nonvisual cloud-slot and local-persistence checks; see source-bound AIUsabilityValidation.json. Historical tests retain their original scope.",
+    "unityVersion": "6000.6.10f1",
+    "scope": "Windows Editor tests with the exact Git-resolved local and cloud save APIs, scoped file decode allocation measurements, the owning score recipe and default-diagnostic compiler qualification.",
     "unverified": [
-      "Real Steam account/server sync, offline reconciliation and second-device acceptance.",
-      "Windows player/IL2CPP cloud integration was not exercised by this delivery.",
-      "Visual checks are not required and were not performed, per explicit user instruction."
+      "Real Steam login/server sync, second-device cloud acceptance and new Windows player/IL2CPP qualification."
     ]
   }
 }
