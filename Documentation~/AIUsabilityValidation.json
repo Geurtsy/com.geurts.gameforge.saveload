@@ -1,24 +1,24 @@
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.1",
+  "packageVersion": "0.6.2",
   "unityVersion": "6000.6.10f1",
-  "testedSourceCommit": "db695ed28f9f9e7c8109b6e701b31386b27ac46a",
-  "commandmentsVersion": "0.81.22",
-  "commandmentsCommit": "2ddc9da43091b398bb6fb6077da82b8535e94af7",
+  "testedSourceCommit": "bbd7536b7ae9533ea49419464cb78b9f7b8b1d93",
+  "commandmentsVersion": "0.81.37",
+  "commandmentsCommit": "a1d460b44fa62d0c03d1fae7f073fbcf64f97b7f",
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.saveload",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "source": "git",
-      "commit": "db695ed28f9f9e7c8109b6e701b31386b27ac46a",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#db695ed28f9f9e7c8109b6e701b31386b27ac46a"
+      "commit": "bbd7536b7ae9533ea49419464cb78b9f7b8b1d93",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#bbd7536b7ae9533ea49419464cb78b9f7b8b1d93"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.2",
+      "version": "0.48.6",
       "source": "git",
-      "commit": "4af362a990f66b431184805f4e3715afa6b32ea6",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#4af362a990f66b431184805f4e3715afa6b32ea6"
+      "commit": "b0511f09c7a174bd1ab3344a95ece52ab4df9047",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b0511f09c7a174bd1ab3344a95ece52ab4df9047"
     },
     {
       "packageId": "com.geurts.gameforge.compatibility",
@@ -28,14 +28,11 @@
       "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#dae019cbc10071ccc4228791b0c1c754a0190eeb"
     }
   ],
-  "passed": 26,
+  "passed": 46,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup",
-    "Geurts.GameForge.SaveLoad.Tests.LocalSaveDecodeCost.DecodeOwnedFile(4096)",
-    "Geurts.GameForge.SaveLoad.Tests.LocalSaveDecodeCost.DecodeOwnedFile(262144)",
-    "Geurts.GameForge.SaveLoad.Tests.LocalSaveDecodeCost.DecodeOwnedFile(1048576)",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"account\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"provider\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"generation\")",
@@ -57,7 +54,30 @@
     "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
     "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PackageContractMatchesManifestAndPreservation",
     "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
-    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.SharedSourceRulesAndExplicitCreationPreserveScope"
+    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.ProfileValidationCoalescesAndUpdatesCollapsedFindings",
+    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.SharedSourceRulesAndExplicitCreationPreserveScope",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.AuthoredTransformAndScalarRoundTrip",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BackupIsPreviousSuccessfulPrimaryAndLoadsExplicitly",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BoundedCaptureAndMigrationFailuresAreVisible",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationBeforeCommitRetainsPrimary",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationDuringApplyRollsBack",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ChangedProviderSetRequiresNewSlot",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CheatProvenanceIsRetainedAndForbiddenLoadIsRejected",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ExplicitMigrationIsInMemoryAndOwned",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureEnvelopeIsRetained",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureProviderSchemaCannotBeOverwritten",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.IdsLimitsAndMissingFilesAreExplicit",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OptionalSessionOwnsLifecycleAndPolicy",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ParticipantScopeIsExact",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.PrepareFailureLeavesEveryParticipantUnchanged",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.SlotsRoundTripAcrossServiceRestart",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -76,11 +96,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "db695ed28f9f9e7c8109b6e701b31386b27ac46a",
+    "testedSourceCommit": "bbd7536b7ae9533ea49419464cb78b9f7b8b1d93",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1806,
-    "sourceCount": 1434,
+    "verifiedInputCount": 1805,
+    "sourceCount": 1433,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -321,7 +341,7 @@
       },
       {
         "assembly": "Geurts.GameForge.SaveLoad.Editor.Tests",
-        "sourceCount": 7,
+        "sourceCount": 6,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipeTests.cs",
@@ -338,40 +358,36 @@
     ]
   },
   "publicationReady": true,
-  "localDecodeAllocation": {
-    "baselineGitCommit": "5b59241423dbe7bda3bf910e533c8adc814e4cd3",
-    "scope": "Main-thread GC.Alloc event counts for 12 warm local file reads per size, including validation and deserialization. The byte field is the size of the payload array no longer copied by the local path. Timing and player allocations were not measured.",
-    "measurements": [
-      {
-        "participantCharacters": 4096,
-        "encodedPayloadBytes": 4296,
-        "profiledReads": 12,
-        "baselineAllocationEvents": 3408,
-        "candidateAllocationEvents": 3396
-      },
-      {
-        "participantCharacters": 262144,
-        "encodedPayloadBytes": 262344,
-        "profiledReads": 12,
-        "baselineAllocationEvents": 3408,
-        "candidateAllocationEvents": 3396
-      },
-      {
-        "participantCharacters": 1048576,
-        "encodedPayloadBytes": 1048776,
-        "profiledReads": 12,
-        "baselineAllocationEvents": 3408,
-        "candidateAllocationEvents": 3396
-      }
-    ]
+  "profileAuthoringRefresh": {
+    "baselineCommit": "55522fbcd41d6eeb53111a5930a8f8e57c7a3c18",
+    "invalidationsPerBatch": 64,
+    "positiveControlEvents": 1,
+    "releasedNotificationsPerBatch": 64,
+    "candidateNotificationsPerBatch": 1,
+    "releasedAllocationEvents": [
+      1474,
+      1474
+    ],
+    "candidateAllocationEvents": [
+      31,
+      31
+    ],
+    "scope": "Warmed Windows Unity Editor allocations for two interleaved batches of 64 invalidations on the same valid profile and one final refresh. Both views produce the same tab and foldout status. The released window source is compiled in the fixture under a distinct type name without menu registration. The profiler flushes the pending refresh synchronously so all work is captured. The Editor regression separately exercises the real delayed callback and verifies the collapsed section and profile tab display current findings."
   },
   "summaryAudit": {
-    "runtimeFiles": 12,
+    "files": 21,
+    "includesSupportedExamplesAndRecipe": true,
     "missingSummaries": 0,
+    "closedExistingGaps": 36,
     "syntaxErrors": 0
   },
-  "scope": "Disposable Windows batch-mode Editor. Exercises real local slot I/O, restoration, optional cloud conflicts and boundaries through a controlled provider, current authoring scope and the supported score workflow. The fixture uses local licensed Odin Inspector and Quantum Console.",
+  "runtimeSource": {
+    "comparisonCommit": "55522fbcd41d6eeb53111a5930a8f8e57c7a3c18",
+    "versionConstantOnly": true,
+    "priorValidation": "Documentation~/History/AIUsabilityValidation-0.6.1.json"
+  },
+  "scope": "Disposable Windows Unity Editor. Covers Save and Load Editor controls and authoring, local slot persistence, optional cloud conflicts through a controlled provider and the supported score recipe.",
   "unverified": [
-    "Real Steam account, native sync, second-device behavior and Windows player allocation evidence remain outside this qualification."
+    "Native Steam login and server synchronization, second-device visibility and new Windows player runs."
   ]
 }

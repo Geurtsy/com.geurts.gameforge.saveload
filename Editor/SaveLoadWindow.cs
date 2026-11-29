@@ -18,6 +18,7 @@ namespace Geurts.GameForge.SaveLoad.Editor
         private ForgeAuthoringValidation _validation;
         private ForgeAuthoringSection _section;
         private Tab _profileTab;
+        private bool _validationRefreshQueued;
         /// <summary>Opens the primary menu without creating assets, writing saves or changing scenes.</summary>
         [MenuItem("Tools/Geurts Game Forge/Save and Load"), BrickEditorMenu(SaveLoadBrick.PackageId)]
         public static void Open() => ForgeEditorTheme.OpenWindow<SaveLoadWindow>(new Vector2(420f, 320f), "Save and Load");
@@ -30,10 +31,11 @@ namespace Geurts.GameForge.SaveLoad.Editor
             var tabs = new TabView { viewDataKey = "save-load-tabs", name = "save-load-tabs" }; tabs.style.flexGrow = 1; root.Add(tabs);
             var authoring = new Tab("Profiles"); _profileTab = authoring; tabs.Add(authoring); var authorScroll = Scroll(authoring);
             _validation = new ForgeAuthoringValidation(() => new[] { SaveLoadAuthoringRules.Inspect(_profile) });
-            _validation.Invalidated += RefreshTab; RefreshTab();
+            _validation.Invalidated += QueueValidationRefresh;
             _section = new ForgeAuthoringSection("Selected profile", null, _validation, true, "save-load-profile"); authorScroll.Add(_section.Root);
+            RefreshValidation();
             var selection = new ObjectField("Save Profile") { objectType = typeof(SaveProfile), allowSceneObjects = false, value = _profile, name = "selected-profile" };
-            selection.RegisterValueChangedCallback(evt => { _profile = evt.newValue as SaveProfile; _validation.Invalidate(); _section.Refresh(); }); _section.Controls.Add(selection);
+            selection.RegisterValueChangedCallback(evt => SelectProfile(evt.newValue as SaveProfile)); _section.Controls.Add(selection);
             _section.Controls.Add(Text("Source inspection checks authored inputs. Inspectors provide Odin configuration and Help. Slots and gameplay are checked only by explicit runtime operations.", "forge-secondary"));
             var create = Section("Create profile — explicit new asset", "create-profile"); authorScroll.Add(create);
             var path = new TextField("New asset path") { value = _assetPath, name = "profile-path" }; path.RegisterValueChangedCallback(evt => _assetPath = evt.newValue); create.Add(path);
@@ -41,7 +43,14 @@ namespace Geurts.GameForge.SaveLoad.Editor
             var result = Text("No profile creation requested.", name: "authoring-result");
             create.Add(new Button(() =>
             {
-                try { var value = SaveLoadAuthoring.CreateProfile(new SaveProfileDraft(_assetPath)); _profile = value; selection.SetValueWithoutNotify(value); Selection.activeObject = value; _validation.Invalidate(); _section.Refresh(); result.text = "Created and verified " + _assetPath + ". Configure it in the Inspector."; }
+                try
+                {
+                    var profile = SaveLoadAuthoring.CreateProfile(new SaveProfileDraft(_assetPath));
+                    selection.SetValueWithoutNotify(profile);
+                    Selection.activeObject = profile;
+                    SelectProfile(profile);
+                    result.text = "Created and verified " + _assetPath + ". Configure it in the Inspector.";
+                }
                 catch (Exception error) { result.text = error.Message; }
             }) { text = "Create profile", name = "create-profile-button" }); create.Add(result);
             var workflow = new Tab("Gameplay controls"); tabs.Add(workflow); var flow = Scroll(workflow);
@@ -60,10 +69,67 @@ namespace Geurts.GameForge.SaveLoad.Editor
                 updates.Add(new Button(() => Application.OpenURL("https://github.com/Geurtsy/com.geurts.gameforge.saveload")) { text = "Open package documentation", name = "open-repository" });
             }
         }
+        /// <summary>Releases authoring callbacks and pending work when the host closes.</summary>
         private void OnDisable() => ReleaseViews();
-        private void RefreshTab() { if (_profileTab != null && _validation != null) _profileTab.label = "Profiles · " + _validation.Summary().Text; }
-        private void ReleaseViews() { _section?.Dispose(); _section = null; if (_validation != null) _validation.Invalidated -= RefreshTab; _validation?.Dispose(); _validation = null; _profileTab = null; }
+
+        /// <summary>Updates findings immediately when the user explicitly selects or creates a profile.</summary>
+        /// <param name="profile">The selected profile, or null when the selection is cleared.</param>
+        private void SelectProfile(SaveProfile profile)
+        {
+            _profile = profile;
+            _validation.Invalidate();
+            RefreshValidation();
+        }
+
+        /// <summary>Coalesces background authoring invalidations before reading the active profile again.</summary>
+        private void QueueValidationRefresh()
+        {
+            if (_validationRefreshQueued) return;
+            _validationRefreshQueued = true;
+            EditorApplication.delayCall += RefreshValidation;
+        }
+
+        /// <summary>Refreshes the tab indicator and foldout from the same current validation snapshot.</summary>
+        private void RefreshValidation()
+        {
+            CancelValidationRefresh();
+            if (_validation == null) return;
+            _profileTab.label = "Profiles · " + _validation.Summary().Text;
+            _section?.Refresh();
+        }
+
+        /// <summary>Clears a queued callback after an immediate refresh or host teardown.</summary>
+        private void CancelValidationRefresh()
+        {
+            if (!_validationRefreshQueued) return;
+            _validationRefreshQueued = false;
+            EditorApplication.delayCall -= RefreshValidation;
+        }
+
+        /// <summary>Disposes the old view and validation state before rebuilding or closing.</summary>
+        private void ReleaseViews()
+        {
+            CancelValidationRefresh();
+            _section?.Dispose();
+            _section = null;
+            if (_validation != null)
+            {
+                _validation.Invalidated -= QueueValidationRefresh;
+                _validation.Dispose();
+                _validation = null;
+            }
+            _profileTab = null;
+        }
+
+        /// <summary>Adds a vertically scrolling content area to the selected tab.</summary>
+        /// <param name="parent">The tab that owns the scroll view.</param>
+        /// <returns>The scroll view to populate with the tab's controls.</returns>
         private static ScrollView Scroll(VisualElement parent) { var scroll = new ScrollView(ScrollViewMode.Vertical); scroll.style.flexGrow = 1; parent.Add(scroll); return scroll; }
+
+        /// <summary>Creates a themed disclosure group with an informational header icon.</summary>
+        /// <param name="title">The visible section title.</param>
+        /// <param name="name">The shared control and view-state identifier.</param>
+        /// <returns>An expanded foldout ready to receive its content.</returns>
         private static Foldout Section(string title, string name)
         {
             var value = new Foldout { text = title + " — Information", value = true, name = name, viewDataKey = name }; value.AddToClassList("forge-card");
@@ -72,6 +138,11 @@ namespace Geurts.GameForge.SaveLoad.Editor
             var label = toggle.Q<Label>(); if (label != null) { label.style.whiteSpace = WhiteSpace.Normal; label.style.flexShrink = 1; }
             return value;
         }
+        /// <summary>Creates a wrapping label for status, guidance or section text.</summary>
+        /// <param name="value">The text to display.</param>
+        /// <param name="className">The optional shared theme class.</param>
+        /// <param name="name">The optional native element identifier.</param>
+        /// <returns>A label unattached to a parent view.</returns>
         private static Label Text(string value, string className = null, string name = null) { var label = new Label(value) { name = name }; label.style.whiteSpace = WhiteSpace.Normal; if (className != null) label.AddToClassList(className); return label; }
     }
 }

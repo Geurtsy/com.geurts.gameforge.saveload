@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Collections;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -8,9 +9,11 @@ using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Scripting;
+using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
 namespace Geurts.GameForge.SaveLoad.Tests
@@ -142,6 +145,62 @@ namespace Geurts.GameForge.SaveLoad.Tests
             finally { UnityEngine.Object.DestroyImmediate(embedded); UnityEngine.Object.DestroyImmediate(standalone); }
         }
 
+        /// <summary>Verifies a burst of invalidations updates the tab and collapsed profile section once with current findings.</summary>
+        [UnityTest]
+        public IEnumerator ProfileValidationCoalescesAndUpdatesCollapsedFindings()
+        {
+            var profile = ScriptableObject.CreateInstance<SaveProfile>();
+            var window = ScriptableObject.CreateInstance<SaveLoadWindow>();
+            try
+            {
+                profile.Configure("main", new[] { "state" });
+                using (var settings = new SerializedObject(window))
+                {
+                    settings.FindProperty("_profile").objectReferenceValue = profile;
+                    settings.ApplyModifiedPropertiesWithoutUndo();
+                }
+                window.CreateGUI();
+                var selection = window.rootVisualElement.Q<ObjectField>("selected-profile");
+                var tab = selection.GetFirstAncestorOfType<Tab>();
+                var foldout = selection.GetFirstAncestorOfType<Foldout>();
+                foldout.value = false;
+                string initialLabel = tab.label;
+                Assert.That(initialLabel, Does.Contain("Checked · clear"));
+                var validation = (ForgeAuthoringValidation)typeof(SaveLoadWindow)
+                    .GetField("_validation", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(window);
+                int invalidations = 0;
+                validation.Invalidated += () => invalidations++;
+                using (var settings = new SerializedObject(profile))
+                {
+                    settings.FindProperty("_profileId").stringValue = "Invalid ID";
+                    settings.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                for (int index = 0; index < 64; index++) validation.Invalidate();
+                Assert.That(invalidations, Is.EqualTo(1));
+                Assert.That(tab.label, Is.EqualTo(initialLabel));
+                double deadline = EditorApplication.timeSinceStartup + 5;
+                while (tab.label == initialLabel && EditorApplication.timeSinceStartup < deadline) yield return null;
+                Assert.That(tab.label, Does.Contain("Error · 1 finding"));
+                Assert.That(foldout.text, Does.Contain("Error · 1 finding"));
+                Assert.That(foldout.value, Is.False);
+
+                profile.Configure("main", new[] { "state" });
+                validation.Invalidate();
+                window.CreateGUI();
+                Assert.That(window.rootVisualElement.Q<ObjectField>("selected-profile").GetFirstAncestorOfType<Tab>().label,
+                    Does.Contain("Checked · clear"));
+                yield return null;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(window);
+                UnityEngine.Object.DestroyImmediate(profile);
+            }
+        }
+
+        /// <summary>Captures scene identity, activation and dirty state before and after a read-only operation.</summary>
+        /// <returns>One comparison record for each loaded scene entry.</returns>
         private static string[] SceneState()
         {
             return Enumerable.Range(0, SceneManager.sceneCount).Select(index =>
@@ -179,6 +238,8 @@ namespace Geurts.GameForge.SaveLoad.Tests
             finally { UnityEngine.Object.DestroyImmediate(profile); }
         }
 
+        /// <summary>Captures existing scene object IDs without including non-scene editor assets.</summary>
+        /// <returns>Sorted entity IDs for scene-scope comparisons.</returns>
         private static ulong[] SceneObjects()
         {
             return Resources.FindObjectsOfTypeAll<GameObject>()
@@ -186,7 +247,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
                 .Select(item => EntityId.ToULong(item.GetEntityId())).OrderBy(id => id).ToArray();
         }
 
-        // This isolated dependency stub prevents tests from starting God's real project integrations.
+        /// <summary>Satisfies the package lifecycle dependency without starting God's project integrations.</summary>
         private sealed class TestGod : IBrick
         {
             public string Id => BrickHost.GodId;

@@ -200,6 +200,8 @@ namespace Geurts.GameForge.SaveLoad.Tests
             }
             finally { UnityEngine.Object.DestroyImmediate(go); }
         }
+        /// <summary>Writes a checksum-valid fixture envelope for version validation.</summary>
+        /// <param name="value">The envelope with the schema and participant data under test.</param>
         private void WriteEnvelope(SaveEnvelope value)
         {
             byte[] payload = Encoding.UTF8.GetBytes(JsonUtility.ToJson(value)); using (var stream = File.Create(Primary)) using (var writer = new BinaryWriter(stream)) using (var hash = SHA256.Create())
@@ -233,6 +235,7 @@ namespace Geurts.GameForge.SaveLoad.Tests
             Assert.That((await _service.LoadAsync(_profile, "slot_1", Providers)).Status, Is.EqualTo(SAVE_STATUS.POLICY_DENIED)); Assert.That(session.LifecycleCalls, Is.Zero);
             _service.EndPersistenceSession();
         }
+        /// <summary>Holds controlled participant data and exposes prepare, apply and rollback failure points.</summary>
         private sealed class State : ISaveParticipant
         {
             public string Id { get; }
@@ -241,38 +244,89 @@ namespace Geurts.GameForge.SaveLoad.Tests
             internal bool FailPrepare, FailApply, FailRollback;
             internal Action OnApply;
             internal string CaptureText;
+            /// <summary>Starts a test participant with the given identity and integer state.</summary>
+            /// <param name="id">The participant ID declared in the test profile.</param>
+            /// <param name="value">The initial integer to capture.</param>
             internal State(string id, int value) { Id = id; Value = value; }
+            /// <summary>Captures the controlled payload override or the current integer in invariant form.</summary>
+            /// <returns>The test participant payload.</returns>
             public string Capture() => CaptureText ?? Value.ToString(CultureInfo.InvariantCulture);
+            /// <summary>Parses saved data and builds a reversible step with the configured failure behavior.</summary>
+            /// <param name="data">The serialized integer provided by the save service.</param>
+            /// <returns>A step that applies the saved value and restores the preceding value on rollback.</returns>
             public ISaveRestoreStep PrepareRestore(string data)
             {
                 Prepared++; if (FailPrepare) throw new InvalidOperationException("Rejected state"); int value = int.Parse(data, CultureInfo.InvariantCulture), before = Value;
                 return new Step(() => { Applied++; Value = value; OnApply?.Invoke(); if (FailApply) throw new InvalidOperationException("Partially failed apply"); }, () => { if (FailRollback) throw new InvalidOperationException("Rollback unavailable"); Value = before; });
             }
         }
+        /// <summary>Runs the fixture's chosen apply and rollback actions at the service's transaction boundary.</summary>
         private sealed class Step : ISaveRestoreStep
-        { private readonly Action _apply, _rollback; internal Step(Action apply, Action rollback) { _apply = apply; _rollback = rollback; } public void Apply() => _apply(); public void Rollback() => _rollback(); }
+        {
+            private readonly Action _apply, _rollback;
+            /// <summary>Retains the two actions the service can invoke.</summary>
+            /// <param name="apply">The action that applies saved game state.</param>
+            /// <param name="rollback">The action that restores the preceding state.</param>
+            internal Step(Action apply, Action rollback) { _apply = apply; _rollback = rollback; }
+            /// <summary>Invokes the configured application action and propagates a test failure when it throws.</summary>
+            public void Apply() => _apply();
+            /// <summary>Invokes the configured reversal action and propagates a test failure when it throws.</summary>
+            public void Rollback() => _rollback();
+        }
+        /// <summary>Supplies a controlled forward converter for a single participant's saved data.</summary>
         private sealed class Migration : ISaveMigration
         {
             public string ParticipantId { get; }
             public int FromVersion { get; }
             public int ToVersion { get; }
             private readonly Func<string, string> _migrate;
+            /// <summary>Retains the fixture inputs for one explicit migration step.</summary>
+            /// <param name="id">The participant whose payload may be migrated.</param>
+            /// <param name="from">The older data version.</param>
+            /// <param name="to">The target data version.</param>
+            /// <param name="migrate">The conversion or failure supplied by the test.</param>
             internal Migration(string id, int from, int to, Func<string, string> migrate) { ParticipantId = id; FromVersion = from; ToVersion = to; _migrate = migrate; }
+            /// <summary>Runs the configured conversion over saved data in memory.</summary>
+            /// <param name="data">The participant's older payload.</param>
+            /// <returns>The converted payload.</returns>
             public string Migrate(string data) => _migrate(data);
         }
+        /// <summary>Exposes controlled cheat state and records any unexpected session lifecycle calls.</summary>
         private sealed class Session : IForgeGameplaySession
         {
             public bool Active { get; set; }
             public bool CheatsEnabled { get; set; }
             public bool TestingOverride => false;
             internal int LifecycleCalls;
+            /// <summary>Records a begin call so the test can detect incorrect session ownership.</summary>
+            /// <param name="id">The session identity supplied by the caller.</param>
+            /// <param name="policy">The policy supplied by the caller.</param>
+            /// <param name="multiplayer">The caller's multiplayer flag.</param>
+            /// <param name="enableCheats">The caller's requested initial cheat state.</param>
             public void Begin(string id, FORGE_CHEAT_POLICY policy, bool multiplayer = false, bool enableCheats = false) { LifecycleCalls++; }
+            /// <summary>Records an end call without simulating a session teardown.</summary>
             public void End() { LifecycleCalls++; }
+            /// <summary>Marks cheats enabled for an active session and rejects an inactive session.</summary>
             public void EnableCheats() { if (!Active) throw new InvalidOperationException(); CheatsEnabled = true; }
+            /// <summary>Rejects an operation when the fixture has cheats disabled.</summary>
             public void RequireCheat() { if (!CheatsEnabled) throw new InvalidOperationException(); }
+            /// <summary>Allows the requested destination without a fixture policy block.</summary>
+            /// <param name="destination">The requested destination.</param>
+            /// <param name="noCheats">Whether the caller requested a cheat-free entry.</param>
+            /// <param name="reason">Receives an empty string for the allowed entry.</param>
+            /// <returns>True for the permitted transition.</returns>
             public bool TryEnter(string destination, bool noCheats, out string reason) { reason = ""; return true; }
+            /// <summary>Accepts the transition without adding side effects unrelated to persistence.</summary>
+            /// <param name="destination">The requested destination.</param>
+            /// <param name="noCheats">The requested cheat constraint.</param>
             public void CommitEntry(string destination, bool noCheats) { }
+            /// <summary>Captures the fixture session identity and current cheat flag.</summary>
+            /// <returns>Flags to persist with the save.</returns>
             public ForgeGameplaySaveFlags CaptureSave() => new ForgeGameplaySaveFlags { SessionId = "game_session", CheatsEnabled = CheatsEnabled };
+            /// <summary>Records a restore call for tests verifying that the game owns session lifecycle.</summary>
+            /// <param name="flags">The captured flags passed by the caller.</param>
+            /// <param name="policy">The policy supplied for restore.</param>
+            /// <param name="multiplayer">The caller's multiplayer flag.</param>
             public void Restore(ForgeGameplaySaveFlags flags, FORGE_CHEAT_POLICY policy, bool multiplayer = false) { LifecycleCalls++; }
         }
     }
