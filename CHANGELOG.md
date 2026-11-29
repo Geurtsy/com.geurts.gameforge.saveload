@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+
+- Coalesce repeated Editor invalidations for the selected save profile and refresh the tab and collapsed findings together.
+- Document all previously uncovered Save and Load classes, methods and constructors.
+
 ## 0.6.1
 
 - Decode local saves directly from their owned read buffer. Preserve gameplay checksums, file format, local backups and provider-owned cloud snapshots.

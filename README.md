@@ -1,6 +1,6 @@
 # Geurts Game Forge Save and Load
 
-Release 0.6.1 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
+Release 0.6.2 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
 
 Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/<profile>/`. Gameplay data is separate from God's module configuration and Settings preferences. Opening the Editor window or starting the brick creates no save, folder or scene object.
 
@@ -15,9 +15,11 @@ Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/
 
 Use the game's existing scene flow to establish all restore targets before loading. Local positions/rotations/scales are relative to the assigned transform's unchanged parent. Scalar loads require the same authored kind. Save and Load does not load scenes, own arbitrary gameplay objects or implement networking.
 
+The Profiles tab and its collapsible section refresh their findings together after a batch of Editor changes. An explicit profile selection or creation refreshes both immediately. See the [current authoring evidence](Documentation~/AIUsabilityValidation.json).
+
 ## Protected writes and recovery
 
-Local reads reuse the owned file buffer when validating and decoding its payload. A provider-supplied cloud buffer keeps the existing private payload snapshot. See the [Unity 6000.6.10f1 validation record](Documentation~/AIUsabilityValidation.json) for the tested source, workflows and allocation measurements.
+Local reads reuse the owned file buffer when validating and decoding its payload. A provider-supplied cloud buffer keeps the existing private payload snapshot. See the [0.6.1 validation record](Documentation~/History/AIUsabilityValidation-0.6.1.json) for the original decode measurements.
 
 A complete bounded typed envelope contains its format version, profile/slot identity, UTC save time, game-owned progress, cheat provenance and versioned provider data. A SHA-256 checksum detects accidental corruption; it supplies no encryption or authentication.
 
@@ -51,7 +53,7 @@ See [supported API recipes and examples](Documentation~/AIUsability.md). See [so
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.1",
+  "packageVersion": "0.6.2",
   "dependencies": {
     "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",
