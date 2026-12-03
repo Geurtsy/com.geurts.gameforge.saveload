@@ -163,6 +163,37 @@ namespace Geurts.GameForge.SaveLoad.Tests
             Assert.That((await _service.SaveAsync(_profile, "slot_1", new ISaveParticipant[] { _state, _state })).Status, Is.EqualTo(SAVE_STATUS.INVALID_REQUEST));
             Assert.That((await _service.SaveAsync(_profile, "slot_1", new ISaveParticipant[] { _state, new State("wrong", 2) })).Status, Is.EqualTo(SAVE_STATUS.INVALID_REQUEST)); Assert.That(Directory.Exists(_root), Is.False);
         }
+        /// <summary>Matches supplied and legacy stored participants by ID while applying in authored order.</summary>
+        [Test]
+        public async Task ReorderedVersionOneParticipantsRestoreInProfileOrder()
+        {
+            var other = new State("other", 42);
+            _profile.Configure("main", new[] { "state", "other" });
+            var reversed = new ISaveParticipant[] { other, _state };
+            var saved = await _service.SaveAsync(_profile, "slot_1", reversed);
+            Assert.That(saved.Succeeded, Is.True, saved.Message);
+            var envelope = FileSaveStore.DecodeBytes(File.ReadAllBytes(Primary), _profile.Freeze(), "slot_1", CancellationToken.None);
+            Assert.That(envelope.parts.Select(part => part.id), Is.EqualTo(new[] { "state", "other" }));
+            Array.Reverse(envelope.parts);
+            WriteEnvelope(envelope);
+            byte[] olderBytes = File.ReadAllBytes(Primary);
+
+            var order = new List<string>();
+            _state.Value = 99;
+            other.Value = 88;
+            _state.OnApply = () => order.Add("state");
+            other.OnApply = () => order.Add("other");
+            var loaded = await _service.LoadAsync(_profile, "slot_1", reversed);
+            Assert.That(loaded.Succeeded, Is.True, loaded.Message);
+            Assert.That(order, Is.EqualTo(new[] { "state", "other" }));
+            Assert.That(_state.Value, Is.EqualTo(7));
+            Assert.That(other.Value, Is.EqualTo(42));
+            Assert.That(File.ReadAllBytes(Primary), Is.EqualTo(olderBytes));
+            Assert.That(File.Exists(Backup), Is.False);
+            Assert.That((await _service.SaveAsync(_profile, "slot_1", reversed)).Succeeded, Is.True);
+            Assert.That(File.ReadAllBytes(Backup), Is.EqualTo(olderBytes));
+        }
+
         /// <summary>All prepare steps finish before any apply; a rejected second participant leaves the first unchanged.</summary>
         [Test] public async Task PrepareFailureLeavesEveryParticipantUnchanged()
         {

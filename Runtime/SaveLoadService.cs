@@ -54,7 +54,7 @@ namespace Geurts.GameForge.SaveLoad
                 string sessionId = flags?.SessionId ?? (metadata.SessionId.Length > 0 ? metadata.SessionId : _loadedSessionId);
                 bool cheats = metadata.CheatsEnabled || _loadedCheats || (flags?.CheatsEnabled ?? false) || (session?.CheatsEnabled ?? false) || policy.CheatPolicy == FORGE_CHEAT_POLICY.REQUIRED;
                 if (metadata.Progress.Length > 2000 || sessionId.Length > 128) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Progress is limited to 2000 characters and session identity to 128.");
-                var parts = new List<SavePart>(); int bytes = 0;
+                var parts = new SavePart[providers.Length]; int bytes = 0;
                 for (int index = 0; index < providers.Length; index++)
                 {
                     var provider = providers[index]; string id = provider.Id; int version = provider.SchemaVersion;
@@ -65,10 +65,10 @@ namespace Geurts.GameForge.SaveLoad
                     CheckData(data, policy); bytes = checked(bytes + System.Text.Encoding.UTF8.GetByteCount(data));
                     if (bytes > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Captured participant data exceeds Maximum Bytes.");
                     if (provider.Id != id || provider.SchemaVersion != version) throw new SaveFailure(SAVE_STATUS.PROVIDER_FAILED, "Provider identity or schema changed during capture.");
-                    parts.Add(new SavePart { id = id, version = version, data = data });
+                    parts[index] = new SavePart { id = id, version = version, data = data };
                 }
                 var envelope = new SaveEnvelope { profileId = policy.Id, slotId = slotId, savedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
-                    progress = metadata.Progress, sessionId = sessionId, cheatsEnabled = cheats, parts = parts.ToArray() };
+                    progress = metadata.Progress, sessionId = sessionId, cheatsEnabled = cheats, parts = parts };
                 SaveMetadata saved = await Io(() => _store.Write(policy, envelope, token, action => Commit(token, action)), token);
                 return new SaveResult(SAVE_STATUS.SUCCEEDED, "Save committed. The previous successful primary, when present, is retained as the backup.", saved);
             });
@@ -90,15 +90,14 @@ namespace Geurts.GameForge.SaveLoad
                 var migrations = new Dictionary<(string, int), ISaveMigration>(_migrations);
                 SaveEnvelope envelope = await Io(() => _store.Read(policy, slotId, source, token), token);
                 EnsureThread(); token.ThrowIfCancellationRequested(); EnsureAvailable(); CheckAuthority(policy);
-                if (envelope.parts.Length != providers.Length || envelope.parts.Any(part => !policy.Participants.Contains(part.id, StringComparer.Ordinal)))
-                    throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "The saved participant set differs from this profile. Use an explicitly compatible profile; no gameplay changed.");
+                var parts = SavedParts(envelope, policy, "The saved participant set differs from this profile. Use an explicitly compatible profile; no gameplay changed.");
                 bool cheats = envelope.cheatsEnabled || _loadedCheats || policy.CheatPolicy == FORGE_CHEAT_POLICY.REQUIRED;
                 var session = _session?.Invoke(); cheats |= session?.CheatsEnabled ?? false;
                 if (cheats && policy.CheatPolicy == FORGE_CHEAT_POLICY.FORBIDDEN)
                     throw new SaveFailure(SAVE_STATUS.POLICY_DENIED, "This profile forbids cheated saves or the current session is already cheated. End the session explicitly before entering a clean game.");
                 if (cheats && session != null && !session.Active)
                     throw new SaveFailure(SAVE_STATUS.POLICY_DENIED, "Begin or restore the game-owned gameplay session explicitly before loading cheat-enabled state. Slot inspection supplies its saved provenance.");
-                var steps = PrepareSteps(envelope, policy, providers, versions, migrations, token);
+                var steps = PrepareSteps(parts, policy, providers, versions, migrations, token);
                 token.ThrowIfCancellationRequested(); EnsureAvailable(); CheckAuthority(policy);
                 // This updates sticky provenance in an already game-owned session; Save and Load never calls Begin, End or Restore.
                 if (cheats && session != null && !session.CheatsEnabled)
@@ -161,15 +160,15 @@ namespace Geurts.GameForge.SaveLoad
         }
 
         /// <summary>Runs pure migrations and prepares every reversible participant before any gameplay mutation.</summary>
-        private List<ISaveRestoreStep> PrepareSteps(SaveEnvelope envelope, SavePolicy policy, ISaveParticipant[] providers, int[] versions,
+        private List<ISaveRestoreStep> PrepareSteps(Dictionary<string, SavePart> parts, SavePolicy policy, ISaveParticipant[] providers, int[] versions,
             Dictionary<(string, int), ISaveMigration> migrations, CancellationToken token)
         {
-            var steps = new List<ISaveRestoreStep>();
+            var steps = new List<ISaveRestoreStep>(providers.Length);
             for (int index = 0; index < providers.Length; index++)
             {
                 token.ThrowIfCancellationRequested(); EnsureAvailable(); var provider = providers[index];
                 if (provider.Id != policy.Participants[index] || provider.SchemaVersion != versions[index]) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "A provider identity or version changed during the read. Retry explicitly.");
-                var part = envelope.parts.Single(value => value.id == provider.Id); string data = part.data; int version = part.version;
+                var part = parts[policy.Participants[index]]; string data = part.data; int version = part.version;
                 if (version > versions[index]) throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, provider.Id + " uses a newer schema. No gameplay changed.");
                 while (version < versions[index])
                 {
@@ -239,10 +238,37 @@ namespace Geurts.GameForge.SaveLoad
         /// <returns>Providers in the profile's authored order.</returns>
         private static ISaveParticipant[] Providers(SavePolicy policy, IReadOnlyList<ISaveParticipant> participants)
         {
-            if (participants == null || participants.Count != policy.Participants.Length || participants.Any(provider => provider == null || !SaveProfile.ValidId(provider.Id) || provider.SchemaVersion < 1) ||
-                participants.Select(provider => provider.Id).Distinct(StringComparer.Ordinal).Count() != participants.Count || participants.Any(provider => !policy.Participants.Contains(provider.Id, StringComparer.Ordinal)))
-                throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Supply the exact profile participant set, with one valid provider per ID and a positive schema version.");
-            return policy.Participants.Select(id => participants.Single(provider => provider.Id == id)).ToArray();
+            const string message = "Supply the exact profile participant set, with one valid provider per ID and a positive schema version.";
+            if (participants == null || participants.Count != policy.Participants.Length)
+                throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, message);
+
+            var byId = new Dictionary<string, ISaveParticipant>(participants.Count, StringComparer.Ordinal);
+            foreach (var provider in participants)
+            {
+                string id = provider?.Id;
+                if (!SaveProfile.ValidId(id) || provider.SchemaVersion < 1 || !byId.TryAdd(id, provider))
+                    throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, message);
+            }
+
+            var ordered = new ISaveParticipant[policy.Participants.Length];
+            for (int index = 0; index < ordered.Length; index++)
+                if (!byId.TryGetValue(policy.Participants[index], out ordered[index]))
+                    throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, message);
+            return ordered;
+        }
+
+        /// <summary>Validates a stored participant set independently of its serialized order.</summary>
+        /// <param name="envelope">The decoded save or cloud slot.</param>
+        /// <param name="policy">The profile containing the exact participant set.</param>
+        /// <param name="message">The source-specific explanation for an incompatible set.</param>
+        /// <returns>Stored payloads indexed by their exact participant identities.</returns>
+        private static Dictionary<string, SavePart> SavedParts(SaveEnvelope envelope, SavePolicy policy, string message)
+        {
+            if (envelope.parts.Length != policy.Participants.Length || !envelope.TryIndexParts(out var parts))
+                throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, message);
+            foreach (string id in policy.Participants)
+                if (!parts.ContainsKey(id)) throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, message);
+            return parts;
         }
         /// <summary>Requires game-owned host authority for explicitly configured multiplayer saves.</summary>
         /// <param name="policy">The profile whose authority policy applies.</param>

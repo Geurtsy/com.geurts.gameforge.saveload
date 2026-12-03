@@ -20,6 +20,17 @@ namespace Geurts.GameForge.SaveLoad
         public bool cheatsEnabled;
         public SavePart[] parts;
         internal SaveMetadata Metadata => new SaveMetadata(progress, sessionId, cheatsEnabled, DateTime.Parse(savedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind));
+
+        /// <summary>Indexes this snapshot's participant identities without modifying its serialized order.</summary>
+        /// <param name="indexed">The participant payloads keyed by exact storage identity.</param>
+        /// <returns>Whether every part supplied a unique identity.</returns>
+        internal bool TryIndexParts(out Dictionary<string, SavePart> indexed)
+        {
+            indexed = new Dictionary<string, SavePart>(parts.Length, StringComparer.Ordinal);
+            foreach (var part in parts)
+                if (part?.id == null || !indexed.TryAdd(part.id, part)) return false;
+            return true;
+        }
     }
 
     /// <summary>One versioned participant payload inside a complete slot.</summary>
@@ -73,7 +84,8 @@ namespace Geurts.GameForge.SaveLoad
                 if (File.Exists(path))
                 {
                     SaveEnvelope old = Decode(path, policy, envelope.slotId, token);
-                    if (old.parts.Length != envelope.parts.Length || old.parts.Any(part => !envelope.parts.Any(next => next.id == part.id && next.version >= part.version)))
+                    if (old.parts.Length != envelope.parts.Length || !envelope.TryIndexParts(out var replacement) ||
+                        old.parts.Any(part => !replacement.TryGetValue(part.id, out var next) || next.version < part.version))
                         throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Existing participant data is newer or belongs to a different provider set. Choose a new slot; existing bytes were retained.");
                 }
                 else if (Directory.EnumerateFiles(directory, "*.save", SearchOption.TopDirectoryOnly).Take(129).Count() >= policy.MaximumSlots)

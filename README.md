@@ -1,6 +1,6 @@
 # Geurts Game Forge Save and Load
 
-Release 0.6.5 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
+Release 0.6.6 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
 
 Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/<profile>/`. Gameplay data is separate from God's module configuration and Settings preferences. Opening the Editor window or starting the brick creates no save, folder or scene object.
 
@@ -33,7 +33,7 @@ Corrupt, oversized and newer files are reported and retained. Nothing resets or 
 
 Every profile operation supplies its exact required provider set. IDs remain lowercase snake_case (maximum 48 characters, excluding Windows device names); no normalization or collision renaming occurs. Provider schema versions are positive integers. Capture, migrations, preparation and gameplay mutation run on Unity's main thread; bounded file work runs on an owned worker. Calls are serialized: a concurrent request returns `BUSY` and is not queued.
 
-Implement `ISaveParticipant` for custom game state. `Capture` and `PrepareRestore` must be pure with respect to gameplay; preparation validates current-schema data and returns `ISaveRestoreStep`. Each step captures prior state, applies prepared state and can roll back even if its apply failed partway through. Every participant prepares before any apply. Failed application rolls back attempted steps in reverse order. A rollback failure returns `PARTIAL`, names the failure and requires game-owned recovery. Provider callbacks must stay short and must not invoke recursive persistence, change scenes or begin implicit sessions.
+Implement `ISaveParticipant` for custom game state. `Capture` and `PrepareRestore` must be pure with respect to gameplay; preparation validates current-schema data and returns `ISaveRestoreStep`. Each step captures prior state, applies prepared state and can roll back even if its apply failed partway through. Every participant prepares before any apply. Capture and restoration follow the profile order. Save payloads match providers by ID even when an older file lists the payloads in a different order. Failed application rolls back attempted steps in reverse order. A rollback failure returns `PARTIAL`, names the failure and requires game-owned recovery. Provider callbacks must stay short and must not invoke recursive persistence, change scenes or begin implicit sessions.
 
 Register pure forward `ISaveMigration` implementations through the active service and dispose their owner tokens on shutdown. Each source version has one explicit forward edge. Missing migrations, a newer schema or a changed required provider set stop restoration before gameplay changes. Migrations run in memory; files are rewritten only by a later explicit save. Adding/removing providers requires an explicitly compatible game-owned profile/transition, rather than silently inventing missing state.
 
@@ -55,7 +55,7 @@ See [supported API recipes and examples](Documentation~/AIUsability.md). See [so
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.5",
+  "packageVersion": "0.6.6",
   "dependencies": {
     "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",
