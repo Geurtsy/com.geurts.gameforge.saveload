@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.11 — 2026-12-04
+
+- Reuse the previous primary’s read buffer during overwrite when it can hold the replacement.
+- Verify the new file length and complete backup with both growing and shrinking payloads.
+
 ## 0.6.10
 
 - Check save IDs directly and validate stored participant fields and uniqueness in one pass.

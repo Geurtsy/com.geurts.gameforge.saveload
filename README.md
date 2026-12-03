@@ -1,6 +1,6 @@
 # Geurts Game Forge Save and Load
 
-Release 0.6.10 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
+Release 0.6.11 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
 
 Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/<profile>/`. Gameplay data is separate from God's module configuration and Settings preferences. Opening the Editor window or starting the brick creates no save, folder or scene object.
 
@@ -18,6 +18,8 @@ Use the game's existing scene flow to establish all restore targets before loadi
 The Profiles tab and its collapsible section refresh their findings together after a batch of Editor changes. An explicit profile selection or creation refreshes both immediately. See the [current authoring evidence](Documentation~/AIUsabilityValidation.json).
 
 ## Protected writes and recovery
+
+A save can reuse the previous file’s read buffer while building its replacement. The writer flushes and validates the exact replacement bytes before atomically preserving the previous primary as a backup.
 
 Encoding writes strict UTF-8 into the final version-one buffer and computes its existing checksum over those bytes. Local files and cloud reviews use the same encoded format. The size bound includes the header.
 
@@ -57,7 +59,7 @@ See [supported API recipes and examples](Documentation~/AIUsability.md). See [so
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.10",
+  "packageVersion": "0.6.11",
   "dependencies": {
     "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",

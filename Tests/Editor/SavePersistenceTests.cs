@@ -93,6 +93,33 @@ namespace Geurts.GameForge.SaveLoad.Tests
             Assert.That((await _service.LoadAsync(_profile, "slot_1", Providers, SAVE_SOURCE.BACKUP)).Succeeded, Is.True); Assert.That(_state.Value, Is.EqualTo(7));
             Assert.That(File.ReadAllBytes(Primary), Is.EqualTo(before)); Assert.That((await _service.ListAsync(_profile)).Slots.Single().HasBackup, Is.True);
         }
+        /// <summary>Growing and shrinking overwrites retain the exact prior primary and write the exact new length.</summary>
+        /// <param name="oldSize">The number of characters in the previous participant payload.</param>
+        /// <param name="newSize">The number of characters in the replacement participant payload.</param>
+        [TestCase(16384, 4096)]
+        [TestCase(4096, 16384)]
+        public void OverwriteWritesOnlyTheNewFileAndRetainsThePreviousPrimary(int oldSize, int newSize)
+        {
+            var policy = _profile.Freeze();
+            var store = new FileSaveStore(_root);
+            var envelope = new SaveEnvelope
+            {
+                profileId = "main", slotId = "slot_1", savedUtc = "2026-01-01T00:00:00.0000000Z",
+                progress = "", sessionId = "", parts = new[] { new SavePart { id = "state", version = 1, data = new string('a', oldSize) } }
+            };
+            store.Write(policy, envelope, CancellationToken.None, action => action());
+            byte[] previous = File.ReadAllBytes(Primary);
+            envelope.parts[0].data = new string('b', newSize);
+            byte[] expected = FileSaveStore.Encode(envelope, policy.MaximumBytes);
+
+            store.Write(policy, envelope, CancellationToken.None, action => action());
+
+            Assert.That(File.ReadAllBytes(Primary), Is.EqualTo(expected));
+            Assert.That(File.ReadAllBytes(Backup), Is.EqualTo(previous));
+            var restored = store.Read(policy, "slot_1", SAVE_SOURCE.PRIMARY, CancellationToken.None);
+            Assert.That(restored.parts[0].data, Is.EqualTo(envelope.parts[0].data));
+        }
+
         /// <summary>A real pre-commit I/O failure preserves both prior files and removes only this operation's staging file.</summary>
         [Test] public async Task InterruptedWritePreservesLastValidSaveAndBackup()
         {

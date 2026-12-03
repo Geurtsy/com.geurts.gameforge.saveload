@@ -83,9 +83,10 @@ namespace Geurts.GameForge.SaveLoad
             {
                 token.ThrowIfCancellationRequested(); Guard(path); Guard(backup);
                 CheckRevision(policy, envelope.slotId, expectedRevision, token);
+                byte[] bytes = null;
                 if (File.Exists(path))
                 {
-                    SaveEnvelope old = Decode(path, policy, envelope.slotId, token);
+                    SaveEnvelope old = Decode(path, policy, envelope.slotId, token, ref bytes);
                     if (old.parts.Length != envelope.parts.Length || !envelope.TryIndexParts(out var replacement) ||
                         old.parts.Any(part => !replacement.TryGetValue(part.id, out var next) || next.version < part.version))
                         throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Existing participant data is newer or belongs to a different provider set. Choose a new slot; existing bytes were retained.");
@@ -93,13 +94,13 @@ namespace Geurts.GameForge.SaveLoad
                 else if (Directory.EnumerateFiles(directory, "*.save", SearchOption.TopDirectoryOnly).Take(129).Count() >= policy.MaximumSlots)
                     throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "The profile's named-slot limit is reached. Select an existing slot or deliberately author a higher bound.");
 
-                byte[] bytes = Encode(envelope, policy.MaximumBytes);
+                int byteCount = Encode(envelope, policy.MaximumBytes, ref bytes);
                 string temporary = Path.Combine(directory, envelope.slotId + "." + Guid.NewGuid().ToString("N") + ".tmp"); Guard(temporary);
                 bool created = false;
                 try
                 {
                     using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 8192, FileOptions.WriteThrough))
-                    { created = true; token.ThrowIfCancellationRequested(); stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
+                    { created = true; token.ThrowIfCancellationRequested(); stream.Write(bytes, 0, byteCount); stream.Flush(true); }
                     // Serialization is complete. Use its buffer to read and validate the bytes actually on disk.
                     Decode(temporary, policy, envelope.slotId, token, ref bytes);
                     _beforeCommit?.Invoke();
@@ -168,20 +169,33 @@ namespace Geurts.GameForge.SaveLoad
         /// <returns>New serialized file bytes.</returns>
         internal static byte[] Encode(SaveEnvelope envelope, int maximumBytes)
         {
+            byte[] bytes = null;
+            Encode(envelope, maximumBytes, ref bytes);
+            return bytes;
+        }
+
+        /// <summary>Encodes the save into operation-owned storage and returns its exact file length.</summary>
+        /// <param name="envelope">The durable slot snapshot.</param>
+        /// <param name="maximumBytes">The inclusive size limit for the encoded file.</param>
+        /// <param name="bytes">Reusable storage, allocated only when its capacity is insufficient.</param>
+        /// <returns>The number of bytes to write, excluding any unused buffer capacity.</returns>
+        private static int Encode(SaveEnvelope envelope, int maximumBytes, ref byte[] bytes)
+        {
             string json = JsonUtility.ToJson(envelope);
             int payloadLength = _utf8.GetByteCount(json);
             if (maximumBytes < HeaderLength || payloadLength > maximumBytes - HeaderLength)
                 throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Captured data exceeds Maximum Bytes; the previous save was retained.");
 
             // Encode after the existing header, then write its checksum and length over the reserved bytes.
-            byte[] bytes = new byte[HeaderLength + payloadLength];
+            int byteCount = HeaderLength + payloadLength;
+            if (bytes == null || bytes.Length < byteCount) bytes = new byte[byteCount];
             _utf8.GetBytes(json, 0, json.Length, bytes, HeaderLength);
             var header = bytes.AsSpan(0, HeaderLength);
             _magic.AsSpan().CopyTo(header);
             BinaryPrimitives.WriteInt32LittleEndian(header.Slice(_magic.Length, sizeof(int)), payloadLength);
             using var hash = SHA256.Create();
             hash.ComputeHash(bytes, HeaderLength, payloadLength).AsSpan().CopyTo(header.Slice(ChecksumOffset, ChecksumLength));
-            return bytes;
+            return byteCount;
         }
 
         /// <summary>Reads a guarded local file into an owned buffer and validates the complete envelope.</summary>
