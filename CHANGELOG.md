@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.7
+
+- Reuse the serialization buffer for the disk read that verifies each temporary save before commit. Keep the complete file validation and atomic replacement with backup.
+
 ## 0.6.6
 
 - Match providers and stored payloads by participant ID for saves, restores and cloud review. Keep authored capture and restore order, older file compatibility, and existing overwrite checks.

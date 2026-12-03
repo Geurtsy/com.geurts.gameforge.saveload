@@ -98,7 +98,8 @@ namespace Geurts.GameForge.SaveLoad
                 {
                     using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 8192, FileOptions.WriteThrough))
                     { created = true; token.ThrowIfCancellationRequested(); stream.Write(bytes, 0, bytes.Length); stream.Flush(true); }
-                    Decode(temporary, policy, envelope.slotId, token);
+                    // Serialization is complete. Use its buffer to read and validate the bytes actually on disk.
+                    Decode(temporary, policy, envelope.slotId, token, ref bytes);
                     _beforeCommit?.Invoke();
                     commit(() =>
                     {
