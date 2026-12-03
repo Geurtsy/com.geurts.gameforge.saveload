@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.5
+
+- Reuse one read buffer within each slot listing and enforce each file's logical length during validation.
+
 ## 0.6.4
 
 - Schedule autosave with one realtime wait while an enabled binding is idle. Pause the countdown during save or load, and release the wait when cancelled, disabled or paused after a failure.
