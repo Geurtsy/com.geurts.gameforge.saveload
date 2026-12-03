@@ -116,7 +116,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git overwrite buffer comparison, matched primary and backup bytes, protected writes, controlled cloud validation and zero default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git slot listing, checksum corruption and backup preservation, protected writes, controlled cloud validation and zero default compiler diagnostics.",
     "unverified": [
       "Real Steam login/server sync, second-device cloud acceptance and new Windows player/IL2CPP qualification."
     ]
