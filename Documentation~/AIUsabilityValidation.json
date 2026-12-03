@@ -1,9 +1,9 @@
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.6",
-  "testedSourceCommit": "3f5a5f997e3bc52c43eec1176c6e181a04823290",
-  "commandmentsVersion": "0.81.99",
-  "commandmentsCommit": "70a12d4c3d78accf6a805e7a0e318e0bf9f3ad38",
+  "packageVersion": "0.6.7",
+  "testedSourceCommit": "7b8aa69e0ca9314427cf8dd0caffa0407ad9bcaa",
+  "commandmentsVersion": "0.81.106",
+  "commandmentsCommit": "7a8f48d0674dc5b4993638786746e2e2639c316b",
   "unityVersion": "6000.6.10f1",
   "publicationReady": true,
   "testedPackageSources": [
@@ -23,10 +23,10 @@
     },
     {
       "packageId": "com.geurts.gameforge.saveload",
-      "version": "0.6.6",
+      "version": "0.6.7",
       "source": "git",
-      "commit": "3f5a5f997e3bc52c43eec1176c6e181a04823290",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#3f5a5f997e3bc52c43eec1176c6e181a04823290"
+      "commit": "7b8aa69e0ca9314427cf8dd0caffa0407ad9bcaa",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#7b8aa69e0ca9314427cf8dd0caffa0407ad9bcaa"
     }
   ],
   "localDependencyProfile": {
@@ -35,7 +35,7 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 45,
+  "passed": 44,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -81,9 +81,8 @@
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ReorderedVersionOneParticipantsRestoreInProfileOrder",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.SlotsRoundTripAcrossServiceRestart",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary",
-    "Geurts.GameForge.Validation.SaveParticipantProbe.CountParticipantReadsDuringRoundTrip(1)",
-    "Geurts.GameForge.Validation.SaveParticipantProbe.CountParticipantReadsDuringRoundTrip(8)",
-    "Geurts.GameForge.Validation.SaveParticipantProbe.CountParticipantReadsDuringRoundTrip(128)"
+    "Geurts.GameForge.Validation.SaveWriteBufferProbe.MeasureProtectedWrite(64)",
+    "Geurts.GameForge.Validation.SaveWriteBufferProbe.MeasureProtectedWrite(1048576)"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -102,7 +101,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "3f5a5f997e3bc52c43eec1176c6e181a04823290",
+    "testedSourceCommit": "7b8aa69e0ca9314427cf8dd0caffa0407ad9bcaa",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1926,
@@ -382,35 +381,38 @@
     "missing": 0,
     "syntaxErrors": 0
   },
-  "participantMatching": {
-    "baselineCommit": "fd7596ffd21c8746bdaf9daa4c93971ddf7ccaa9",
-    "candidateCommit": "3f5a5f997e3bc52c43eec1176c6e181a04823290",
+  "writeVerificationBuffer": {
+    "baselineCommit": "40b99ac55ec926061fe65507ffc24e9f9ff7c15c",
+    "candidateCommit": "7b8aa69e0ca9314427cf8dd0caffa0407ad9bcaa",
     "workloads": [
       {
-        "participants": 1,
-        "baselineSaveIdReads": 6,
-        "candidateSaveIdReads": 3,
-        "baselineLoadIdReads": 6,
-        "candidateLoadIdReads": 2
+        "participantBytes": 64,
+        "fileBytes": 316,
+        "baselineMedianAllocationEvents": 1574,
+        "candidateMedianAllocationEvents": 1573,
+        "removedReadBufferCapacityBytes": 316,
+        "fileDigests": [
+          "016cf26330f409330b6d2dc9af9814a012318d62016652ee9bad3301fe4eaf7f",
+          "d13ba011fb6d90b10f350a03d9c188eaf6bad01a3074c08576a4a6be9a920d03",
+          "aaa774cd6ba37494c26c4d7a3ac1ecc51996855df485353ebf1a343c361aed94"
+        ]
       },
       {
-        "participants": 8,
-        "baselineSaveIdReads": 104,
-        "candidateSaveIdReads": 24,
-        "baselineLoadIdReads": 160,
-        "candidateLoadIdReads": 16
-      },
-      {
-        "participants": 128,
-        "baselineSaveIdReads": 17024,
-        "candidateSaveIdReads": 384,
-        "baselineLoadIdReads": 33280,
-        "candidateLoadIdReads": 256
+        "participantBytes": 1048576,
+        "fileBytes": 1048828,
+        "baselineMedianAllocationEvents": 1573,
+        "candidateMedianAllocationEvents": 1572,
+        "removedReadBufferCapacityBytes": 1048828,
+        "fileDigests": [
+          "33dbe82f227be5eb4931c56b8ac56804352951b2e8ce71ca05a4813405a245f0",
+          "c22c447a85b37a14069a4920258fc2a1d984453b96704e71dcad6d67be1ef029",
+          "2d4bf1d03460dfea81211dddcb1c199a0184f879dff350195736ca0f88964c9a"
+        ]
       }
     ],
-    "scope": "Matched Windows Unity Editor fixtures call the real save and load entry points with reversed supplied providers, three times per profile. The counts are provider identity property reads per operation. Tests use real files and verify each restored value."
+    "scope": "Matching Windows Unity Editor fixtures record the current test thread's GC.Alloc samples around the protected writer only. Three warmed overwrites per payload size verify exact primary and backup bytes independently. Removed buffer capacity comes from the released read buffer's size and excludes array overhead."
   },
   "limits": [
-    "Counts describe provider identity reads in an isolated Windows Unity Editor fixture. They do not measure wall-clock I/O or consumer frame time. Cloud regression cases use a controlled account provider."
+    "Allocation event counts describe the protected writer in isolated Unity Editor fixtures. File system latency and consumer frame times were not measured. Cloud regression cases use a controlled account provider."
   ]
 }
