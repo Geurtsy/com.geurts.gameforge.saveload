@@ -1,9 +1,9 @@
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.4",
-  "testedSourceCommit": "0d2531e9f00d509f0217885eed1689a5c55cc433",
-  "commandmentsVersion": "0.81.84",
-  "commandmentsCommit": "aaa5bb35eda2b23cd5172f59cea18866589a3ac5",
+  "packageVersion": "0.6.5",
+  "testedSourceCommit": "e69b351daeb9f2cef1d1ac2e0d24a4fb26d5676d",
+  "commandmentsVersion": "0.81.92",
+  "commandmentsCommit": "8fe5bcc632d94f03c42097e94f835d9839f900e5",
   "unityVersion": "6000.6.10f1",
   "publicationReady": true,
   "testedPackageSources": [
@@ -16,53 +16,46 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.49.0",
+      "version": "0.50.0",
       "source": "git",
-      "commit": "93f20e354820331be2a2670d1f32f17609ece239",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#93f20e354820331be2a2670d1f32f17609ece239"
+      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937"
     },
     {
       "packageId": "com.geurts.gameforge.saveload",
-      "version": "0.6.4",
+      "version": "0.6.5",
       "source": "git",
-      "commit": "0d2531e9f00d509f0217885eed1689a5c55cc433",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#0d2531e9f00d509f0217885eed1689a5c55cc433"
+      "commit": "e69b351daeb9f2cef1d1ac2e0d24a4fb26d5676d",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#e69b351daeb9f2cef1d1ac2e0d24a4fb26d5676d"
     }
   ],
   "localDependencyProfile": {
+    "com.rlabrecque.steamworks.net": "2025.165.1-geurts.1",
     "com.unity.inputsystem": "1.20.3-geurts.1",
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 49,
+  "passed": 43,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"account\")",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"provider\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"generation\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"provider\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ImportCommitFencePreservesLocal",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"cheats\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"checksum\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"slot\")",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"cheats\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MigrationValidationAndProvenanceStayInOrdinaryLoad",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingLocalCanImportAndConsumedReviewCannotReplay",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingOrUnselectedCloudDoesNotAffectLocalSaving",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewedSlotRoundTripPreservesBackupAndExplicitLoad",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(True)",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(False)",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(True)",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(True)",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.UnknownWriteBlocksRetryAndPreservesLocal",
-    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.AutosaveWaitsOnlyWhileTheBindingCanSave",
-    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.CollapsedStarterSectionsRetainScopeIconsAndReadOnlyControls",
-    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.IndependentEmbeddedRebuildSuppressesPackageActionsWithoutChangingStandalone",
-    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
-    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PackageContractMatchesManifestAndPreservation",
-    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.PrimaryMenuIsTruthfulAndReadOnly",
-    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.ProfileValidationCoalescesAndUpdatesCollapsedFindings",
-    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.SharedSourceRulesAndExplicitCreationPreserveScope",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.AuthoredTransformAndScalarRoundTrip",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BackupIsPreviousSuccessfulPrimaryAndLoadsExplicitly",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BoundedCaptureAndMigrationFailuresAreVisible",
@@ -71,8 +64,8 @@
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ChangedProviderSetRequiresNewSlot",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CheatProvenanceIsRetainedAndForbiddenLoadIsRejected",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Chapter 2\")",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Caf\u00e9 \u6c34 \ud83c\udf0a\")",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Chapter 2\")",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ExplicitMigrationIsInMemoryAndOwned",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(False)",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(True)",
@@ -80,13 +73,15 @@
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureProviderSchemaCannotBeOverwritten",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.IdsLimitsAndMissingFilesAreExplicit",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(True)",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(False)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(True)",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OptionalSessionOwnsLifecycleAndPolicy",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ParticipantScopeIsExact",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.PrepareFailureLeavesEveryParticipantUnchanged",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.SlotsRoundTripAcrossServiceRestart",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary"
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary",
+    "Geurts.GameForge.Validation.SaveListBufferProbe.MeasurePopulatedListing",
+    "Geurts.GameForge.Validation.SaveListBufferProbe.MixedFilesRetainTheirOwnLogicalLengthAndStatus"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -105,11 +100,11 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "0d2531e9f00d509f0217885eed1689a5c55cc433",
+    "testedSourceCommit": "e69b351daeb9f2cef1d1ac2e0d24a4fb26d5676d",
     "diagnostics": 0,
     "inputsUnchanged": true,
-    "verifiedInputCount": 1808,
-    "sourceCount": 1436,
+    "verifiedInputCount": 1926,
+    "sourceCount": 1550,
     "assemblies": [
       {
         "assembly": "UnityEngine.TestRunner",
@@ -135,6 +130,13 @@
       {
         "assembly": "UnityEditor.UI",
         "sourceCount": 42,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net",
+        "sourceCount": 108,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [],
         "diagnostics": 0
@@ -172,6 +174,13 @@
       {
         "assembly": "Unity.InternalAPIEngineBridge.004",
         "sourceCount": 3,
+        "ownerSources": [],
+        "nativeWarningOverridesOmitted": [],
+        "diagnostics": 0
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net.editor",
+        "sourceCount": 5,
         "ownerSources": [],
         "nativeWarningOverridesOmitted": [],
         "diagnostics": 0
@@ -350,7 +359,7 @@
       },
       {
         "assembly": "Geurts.GameForge.SaveLoad.Editor.Tests",
-        "sourceCount": 6,
+        "sourceCount": 7,
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameIntegrationRecipeTests.cs",
@@ -371,21 +380,59 @@
     "missing": 0,
     "syntaxErrors": 0
   },
-  "autosaveTimer": {
-    "basis": "Exact source removes the frame callback. Play Mode exercises the actual coroutine using a controlled God capability.",
-    "removedFrameCallbacks": 1,
-    "baselineCommit": "5b98eb816ad02f6798a454032de8115889eebc26",
-    "checks": [
-      "zero interval schedules nothing",
-      "explicit save remains available",
-      "unscaled deadline at time scale zero",
-      "busy operation releases wait and cannot overlap",
-      "cancel and failure stop the wait",
-      "explicit resume rearms",
-      "disable releases the wait and suppresses later saves"
+  "slotListing": {
+    "baselineCommit": "16c549c26ce9697065b640937c24f5ce1539a556",
+    "candidateCommit": "e69b351daeb9f2cef1d1ac2e0d24a4fb26d5676d",
+    "baseline": {
+      "slots": 16,
+      "fileBytes": 1048841,
+      "callsPerBatch": 3,
+      "frequency": 10000000,
+      "elapsedTicks": [
+        34528110,
+        32646925,
+        32478864,
+        32250808,
+        32256135,
+        32262248,
+        33679310
+      ],
+      "allocationEvents": 7419
+    },
+    "candidate": {
+      "slots": 16,
+      "fileBytes": 1048841,
+      "callsPerBatch": 3,
+      "frequency": 10000000,
+      "elapsedTicks": [
+        32076961,
+        32626093,
+        32777704,
+        31803822,
+        32039134,
+        32207208,
+        33328169
+      ],
+      "allocationEvents": 7402
+    },
+    "scope": "Matched Windows-hosted Unity Editor fixtures inspecting 16 synthetic saves with one 1 MiB participant per slot.",
+    "allocationMethod": "GC.Alloc event counts on the listing thread with a known-allocation positive control.",
+    "baselineMedianMilliseconds": 1082.63,
+    "candidateMedianMilliseconds": 1073.57,
+    "fileBufferCountBefore": 16,
+    "fileBufferCountAfter": 1,
+    "fileBufferPayloadBytesSavedPerListing": 15732615,
+    "fileBufferEstimateBasis": "The released decoder allocated one exact-size byte array per successful file. The candidate retains the first same-size buffer for the listing. The byte value counts the removed array capacities.",
+    "behaviorChecks": [
+      "ordinal mixed-size listing",
+      "truncated and padded files",
+      "invalid checksum",
+      "future format",
+      "multibyte metadata and backup status",
+      "byte-for-byte storage retention"
     ]
   },
   "limits": [
-    "Standalone builds, whole-frame performance and consumer adoption remain outside this Editor and Play Mode fixture."
+    "The measured scope is the local listing inside isolated Windows-hosted Unity Editor fixtures. Cloud regression cases use a controlled provider."
   ]
 }
