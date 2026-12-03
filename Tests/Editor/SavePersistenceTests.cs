@@ -163,6 +163,26 @@ namespace Geurts.GameForge.SaveLoad.Tests
             Assert.That((await _service.SaveAsync(_profile, "slot_1", new ISaveParticipant[] { _state, _state })).Status, Is.EqualTo(SAVE_STATUS.INVALID_REQUEST));
             Assert.That((await _service.SaveAsync(_profile, "slot_1", new ISaveParticipant[] { _state, new State("wrong", 2) })).Status, Is.EqualTo(SAVE_STATUS.INVALID_REQUEST)); Assert.That(Directory.Exists(_root), Is.False);
         }
+        /// <summary>Rejects malformed or duplicate stored participant declarations before gameplay restore.</summary>
+        /// <param name="duplicate">Whether to repeat a valid ID instead of providing a reserved ID.</param>
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task StoredParticipantDeclarationsFailBeforeRestore(bool duplicate)
+        {
+            Assert.That((await _service.SaveAsync(_profile, "slot_1", Providers)).Succeeded, Is.True);
+            byte[] original = File.ReadAllBytes(Primary);
+            var envelope = FileSaveStore.DecodeBytes(original, _profile.Freeze(), "slot_1", CancellationToken.None);
+            var second = new SavePart { id = duplicate ? envelope.parts[0].id : "lpt9", version = 1, data = "8" };
+            envelope.parts = new[] { envelope.parts[0], second };
+            WriteEnvelope(envelope);
+            byte[] invalid = File.ReadAllBytes(Primary);
+
+            Assert.That((await _service.ListAsync(_profile)).Slots.Single().Status, Is.EqualTo(SAVE_STATUS.CORRUPT));
+            Assert.That((await _service.LoadAsync(_profile, "slot_1", Providers)).Status, Is.EqualTo(SAVE_STATUS.CORRUPT));
+            Assert.That(_state.Prepared, Is.Zero);
+            Assert.That(File.ReadAllBytes(Primary), Is.EqualTo(invalid));
+        }
+
         /// <summary>Matches supplied and legacy stored participants by ID while applying in authored order.</summary>
         [Test]
         public async Task ReorderedVersionOneParticipantsRestoreInProfileOrder()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.10
+
+- Check save IDs directly and validate stored participant fields and uniqueness in one pass.
+
 ## 0.6.9
 
 - Reuse the validated save envelope within each cloud review or transfer.
