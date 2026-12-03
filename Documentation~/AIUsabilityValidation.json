@@ -1,9 +1,9 @@
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.9",
-  "testedSourceCommit": "da3dec49fc116b9b2047076cf4a8241ced28c21e",
-  "commandmentsVersion": "0.81.132",
-  "commandmentsCommit": "670e6aa62d599ca7ed919e6064187c6843c35280",
+  "packageVersion": "0.6.10",
+  "testedSourceCommit": "9b3875fc7dab04a3a9d9ce1775df5965a905ebba",
+  "commandmentsVersion": "0.81.138",
+  "commandmentsCommit": "ae5b15f47cb52b21954e77a78dd3163bbfd2800e",
   "unityVersion": "6000.6.10f1",
   "publicationReady": true,
   "testedPackageSources": [
@@ -23,10 +23,10 @@
     },
     {
       "packageId": "com.geurts.gameforge.saveload",
-      "version": "0.6.9",
+      "version": "0.6.10",
       "source": "git",
-      "commit": "da3dec49fc116b9b2047076cf4a8241ced28c21e",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#da3dec49fc116b9b2047076cf4a8241ced28c21e"
+      "commit": "9b3875fc7dab04a3a9d9ce1775df5965a905ebba",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#9b3875fc7dab04a3a9d9ce1775df5965a905ebba"
     }
   ],
   "localDependencyProfile": {
@@ -35,54 +35,25 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 44,
+  "passed": 15,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"account\")",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"provider\")",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"generation\")",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ImportCommitFencePreservesLocal",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"checksum\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"slot\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"cheats\")",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MigrationValidationAndProvenanceStayInOrdinaryLoad",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingLocalCanImportAndConsumedReviewCannotReplay",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.MissingOrUnselectedCloudDoesNotAffectLocalSaving",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewedSlotRoundTripPreservesBackupAndExplicitLoad",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(True)",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(False)",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(True)",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(False)",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.UnknownWriteBlocksRetryAndPreservesLocal",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.AuthoredTransformAndScalarRoundTrip",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BackupIsPreviousSuccessfulPrimaryAndLoadsExplicitly",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.BoundedCaptureAndMigrationFailuresAreVisible",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationBeforeCommitRetainsPrimary",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationDuringApplyRollsBack",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ChangedProviderSetRequiresNewSlot",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CheatProvenanceIsRetainedAndForbiddenLoadIsRejected",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Chapter 2\")",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Caf\u00e9 \u6c34 \ud83c\udf0a\")",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ExplicitMigrationIsInMemoryAndOwned",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(False)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FailedRestoreReportsActualRollbackOutcome(True)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureEnvelopeIsRetained",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.FutureProviderSchemaCannotBeOverwritten",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.IdsLimitsAndMissingFilesAreExplicit",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(True)",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(False)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OptionalSessionOwnsLifecycleAndPolicy",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ParticipantScopeIsExact",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.PrepareFailureLeavesEveryParticipantUnchanged",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ReorderedVersionOneParticipantsRestoreInProfileOrder",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.SlotsRoundTripAcrossServiceRestart",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary",
-    "Geurts.GameForge.Validation.CloudEnvelopeProbe.MeasureValidatedCloudReview(64)",
-    "Geurts.GameForge.Validation.CloudEnvelopeProbe.MeasureValidatedCloudReview(1048576)"
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StoredParticipantDeclarationsFailBeforeRestore(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StoredParticipantDeclarationsFailBeforeRestore(False)",
+    "Geurts.GameForge.Validation.SaveSlotValidationProbe.MatchesReleasedIdentifierPolicy",
+    "Geurts.GameForge.Validation.SaveSlotValidationProbe.MeasuresListingWithValidAndDamagedSlots(1)",
+    "Geurts.GameForge.Validation.SaveSlotValidationProbe.MeasuresListingWithValidAndDamagedSlots(16)"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -98,7 +69,7 @@
   ],
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "da3dec49fc116b9b2047076cf4a8241ced28c21e",
+    "testedSourceCommit": "9b3875fc7dab04a3a9d9ce1775df5965a905ebba",
     "unityVersion": "6000.6.10f1",
     "diagnostics": 0,
     "inputsUnchanged": true,
@@ -149,7 +120,7 @@
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameplayExample.cs",
           "Tools~/Examples/GameIntegrationRecipeTests.cs",
-          "Tests/Editor/SaveCloudTests.cs"
+          "Tests/Editor/SavePersistenceTests.cs"
         ]
       },
       {
@@ -160,7 +131,8 @@
           "Runtime/FileSaveStore.cs",
           "Runtime/SaveLoadBrick.cs",
           "Runtime/SaveCloudService.cs",
-          "Runtime/SaveCloudContracts.cs"
+          "Runtime/SaveCloudContracts.cs",
+          "Runtime/SaveProfile.cs"
         ]
       },
       {
@@ -315,170 +287,157 @@
       }
     ]
   },
-  "cloudReviewAllocation": {
-    "baselineCommit": "cc0d810a319544509e22afda3035bf4ce313e31b",
-    "testedSourceCommit": "da3dec49fc116b9b2047076cf4a8241ced28c21e",
+  "slotListingValidation": {
+    "baselineCommit": "613493adec245c427e682ae401598b1612c3a30c",
+    "testedSourceCommit": "9b3875fc7dab04a3a9d9ce1775df5965a905ebba",
+    "identifierCasesCompared": 3811,
     "workloads": [
       {
-        "participantCharacters": 64,
-        "encodedFileBytes": 328,
-        "baselineMedianAllocationEvents": 113,
-        "candidateMedianAllocationEvents": 86,
-        "samples": [
+        "participantsPerValidSlot": 1,
+        "slotsPerListing": 32,
+        "listingsPerSample": 4,
+        "baselineMedianAllocationEvents": 42724,
+        "candidateMedianAllocationEvents": 41532,
+        "baselineMedianMilliseconds": 149.1986,
+        "candidateMedianMilliseconds": 135.8441,
+        "listingDigest": "77f1d78597e543d6414a0f2c8beafeca2ecace949ba56c855cd9d4db4d350c6a",
+        "allPrimaryAndBackupFilesDigest": "c69fcd00014b9cabb1a353291960efb78bccdba460344bdc57e1dc8f500356a6",
+        "baselineSamples": [
           {
-            "baseline": {
-              "fileBytes": 328,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 328,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 42724,
+            "milliseconds": 140.6276
           },
           {
-            "baseline": {
-              "fileBytes": 328,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 328,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 42724,
+            "milliseconds": 128.7839
           },
           {
-            "baseline": {
-              "fileBytes": 328,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 328,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 42724,
+            "milliseconds": 149.1986
           },
           {
-            "baseline": {
-              "fileBytes": 328,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 328,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 42724,
+            "milliseconds": 150.6833
           },
           {
-            "baseline": {
-              "fileBytes": 328,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 328,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 42724,
+            "milliseconds": 150.2767
           },
           {
-            "baseline": {
-              "fileBytes": 328,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 328,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 42724,
+            "milliseconds": 143.4741
           },
           {
-            "baseline": {
-              "fileBytes": 328,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 328,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 42724,
+            "milliseconds": 150.3409
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 41532,
+            "milliseconds": 142.4614
+          },
+          {
+            "allocationEvents": 41532,
+            "milliseconds": 134.485
+          },
+          {
+            "allocationEvents": 41532,
+            "milliseconds": 134.1428
+          },
+          {
+            "allocationEvents": 41532,
+            "milliseconds": 135.8441
+          },
+          {
+            "allocationEvents": 41532,
+            "milliseconds": 134.9996
+          },
+          {
+            "allocationEvents": 41532,
+            "milliseconds": 154.7814
+          },
+          {
+            "allocationEvents": 41532,
+            "milliseconds": 140.9528
           }
         ]
       },
       {
-        "participantCharacters": 1048576,
-        "encodedFileBytes": 1048840,
-        "baselineMedianAllocationEvents": 113,
-        "candidateMedianAllocationEvents": 86,
-        "samples": [
+        "participantsPerValidSlot": 16,
+        "slotsPerListing": 32,
+        "listingsPerSample": 4,
+        "baselineMedianAllocationEvents": 52248,
+        "candidateMedianAllocationEvents": 47460,
+        "baselineMedianMilliseconds": 173.4558,
+        "candidateMedianMilliseconds": 153.6231,
+        "listingDigest": "77f1d78597e543d6414a0f2c8beafeca2ecace949ba56c855cd9d4db4d350c6a",
+        "allPrimaryAndBackupFilesDigest": "74c66b5085c9c0fec5cfc1f8020dfc1a5c73270b0799ee1208250fc18a0ba302",
+        "baselineSamples": [
           {
-            "baseline": {
-              "fileBytes": 1048840,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 1048840,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 52248,
+            "milliseconds": 163.6259
           },
           {
-            "baseline": {
-              "fileBytes": 1048840,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 1048840,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 52248,
+            "milliseconds": 166.923
           },
           {
-            "baseline": {
-              "fileBytes": 1048840,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 1048840,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 52248,
+            "milliseconds": 163.2526
           },
           {
-            "baseline": {
-              "fileBytes": 1048840,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 1048840,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 52248,
+            "milliseconds": 173.4558
           },
           {
-            "baseline": {
-              "fileBytes": 1048840,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 1048840,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 52248,
+            "milliseconds": 180.126
           },
           {
-            "baseline": {
-              "fileBytes": 1048840,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 1048840,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 52248,
+            "milliseconds": 183.1762
           },
           {
-            "baseline": {
-              "fileBytes": 1048840,
-              "allocationEvents": 113
-            },
-            "candidate": {
-              "fileBytes": 1048840,
-              "allocationEvents": 86
-            }
+            "allocationEvents": 52248,
+            "milliseconds": 197.2166
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 47460,
+            "milliseconds": 149.2434
+          },
+          {
+            "allocationEvents": 47460,
+            "milliseconds": 156.2497
+          },
+          {
+            "allocationEvents": 47460,
+            "milliseconds": 163.526
+          },
+          {
+            "allocationEvents": 47460,
+            "milliseconds": 145.8082
+          },
+          {
+            "allocationEvents": 47460,
+            "milliseconds": 150.3928
+          },
+          {
+            "allocationEvents": 47460,
+            "milliseconds": 168.5783
+          },
+          {
+            "allocationEvents": 47460,
+            "milliseconds": 153.6231
           }
         ]
       }
     ],
-    "scope": "Seven warmed current-thread GC.Alloc samples per payload from completion of the controlled account-qualified provider read through the public review return. Each fixture verifies the same complete bytes and metadata, one pure participant preparation and absent local writes."
+    "scope": "Seven warmed current-thread Unity GC.Alloc samples per workload in sequential exact-source Editors. Measures four complete local listings of 32 files, including 28 valid primaries, duplicate or otherwise malformed participants, checksum corruption, a future envelope and retained backups."
   },
   "limits": [
-    "Cloud contract coverage uses a controlled provider and real isolated local slots. The allocation benchmark covers post-read cloud review on the Editor thread. No transport, live accounts, server synchronization or gameplay timing is inferred."
+    "The listing comparison uses isolated local storage. Cloud regressions use a controlled provider. No game saves, live account, transport or frame rate was measured."
   ]
 }
