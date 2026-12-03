@@ -1,6 +1,6 @@
 # Geurts Game Forge Save and Load
 
-Release 0.6.3 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
+Release 0.6.4 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
 
 Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/<profile>/`. Gameplay data is separate from God's module configuration and Settings preferences. Opening the Editor window or starting the brick creates no save, folder or scene object.
 
@@ -11,7 +11,7 @@ Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/
 3. Configure the profile's stable ID, exact required participant IDs, size/slot limits and game-owned cheat policy in its Odin Inspector.
 4. Add **Saved Transform** to existing game objects and assign their exact target transforms. Add **Saved Value** for integer, finite number, boolean or bounded text state; standard UnityEvent setters update these values.
 5. Add **Save Load Binding**, assign the profile, named slot and exactly one component per required participant ID. Wire `Save`, `Load`, `LoadBackup`, `Cancel` and result events to the game's controls. `LastStatus`, `LastMessage` and `LastResult` retain actual outcomes independently of logging.
-6. Choose interval autosave deliberately. Zero disables it. Failures and cancellation pause it until `ResumeAutosave` or explicit component enablement. No startup, scene-transition or quit save is inferred.
+6. Choose interval autosave deliberately. Zero leaves the binding without an autosave timer. The interval counts unscaled time while the enabled binding is idle. Failures and cancellation pause it until `ResumeAutosave` or explicit component enablement, which restart the full interval. No startup, scene-transition or quit save is inferred.
 
 Use the game's existing scene flow to establish all restore targets before loading. Local positions/rotations/scales are relative to the assigned transform's unchanged parent. Scalar loads require the same authored kind. Save and Load does not load scenes, own arbitrary gameplay objects or implement networking.
 
@@ -55,7 +55,7 @@ See [supported API recipes and examples](Documentation~/AIUsability.md). See [so
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.3",
+  "packageVersion": "0.6.4",
   "dependencies": {
     "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",

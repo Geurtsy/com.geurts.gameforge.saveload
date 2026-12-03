@@ -1,5 +1,6 @@
 // IMPORTANT: Follow the active Geurts technical, code, naming, authoring, bootstrap and folder techniques.
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -34,7 +35,10 @@ namespace Geurts.GameForge.SaveLoad
         private CancellationTokenSource _active;
         private int _generation;
         private bool _working;
-        private float _elapsed;
+        private Coroutine _autosaveTimer;
+        private WaitForSecondsRealtime _autosaveWait;
+        private double _autosaveStartedAt;
+        private double _autosaveElapsed;
         private bool _autosavePaused;
         public SaveProfile Profile => _profile;
         public string SlotId => _slotId;
@@ -77,17 +81,65 @@ namespace Geurts.GameForge.SaveLoad
         public async void LoadBackup() { await Execute(false, SAVE_SOURCE.BACKUP); }
         /// <summary>Cancels outstanding binding work and drops late results; already committed saves remain on disk.</summary>
         public void Cancel()
-        { _generation++; _active?.Cancel(); _active?.Dispose(); _active = null; _working = false; _elapsed = 0; _autosavePaused = true; LastStatus = SAVE_STATUS.CANCELLED; LastMessage = "Binding work cancelled and autosave paused; previously committed data remains."; }
+        {
+            StopAutosaveTimer();
+            _autosaveElapsed = 0;
+            _autosavePaused = true;
+            _generation++;
+            _active?.Cancel();
+            _active?.Dispose();
+            _active = null;
+            _working = false;
+            LastStatus = SAVE_STATUS.CANCELLED;
+            LastMessage = "Binding work cancelled and autosave paused; previously committed data remains.";
+        }
         /// <summary>Explicitly resumes the already authored interval after a failure or cancellation. It does not immediately save.</summary>
-        public void ResumeAutosave() { _elapsed = 0; _autosavePaused = false; }
+        public void ResumeAutosave()
+        {
+            StopAutosaveTimer();
+            _autosaveElapsed = 0;
+            _autosavePaused = false;
+            StartAutosaveTimer();
+        }
 
         /// <summary>Starts the authored autosave interval from a clean state.</summary>
-        private void OnEnable() { _elapsed = 0; _autosavePaused = false; }
-        /// <summary>Cancels the binding's pending work when it is disabled.</summary>
-        private void OnDisable() { Cancel(); }
-        /// <summary>Advances the optional autosave timer while gameplay can accept a save.</summary>
-        private void Update()
-        { if (!Application.isPlaying || _autosaveSeconds <= 0 || _working || _autosavePaused) return; _elapsed += Time.unscaledDeltaTime; if (_elapsed >= _autosaveSeconds) { _elapsed = 0; Save(); } }
+        private void OnEnable() => ResumeAutosave();
+
+        /// <summary>Cancels the binding's pending work and its timer when disabled.</summary>
+        private void OnDisable() => Cancel();
+
+        /// <summary>Waits once for the remaining unscaled interval while the binding can admit work.</summary>
+        private void StartAutosaveTimer()
+        {
+            if (!Application.isPlaying || !isActiveAndEnabled || _working || _autosavePaused || _autosaveTimer != null ||
+                !(_autosaveSeconds > 0) || float.IsPositiveInfinity(_autosaveSeconds)) return;
+
+            _autosaveWait ??= new WaitForSecondsRealtime(0);
+            _autosaveWait.waitTime = (float)Math.Max(0, _autosaveSeconds - _autosaveElapsed);
+            _autosaveStartedAt = Time.realtimeSinceStartupAsDouble;
+            _autosaveTimer = StartCoroutine(SaveWhenDue());
+        }
+
+        /// <summary>Releases the wait while retaining time already spent idle for the next eligible operation.</summary>
+        private void StopAutosaveTimer()
+        {
+            if (_autosaveTimer == null) return;
+
+            _autosaveElapsed += Time.realtimeSinceStartupAsDouble - _autosaveStartedAt;
+            StopCoroutine(_autosaveTimer);
+            _autosaveTimer = null;
+            _autosaveWait.Reset();
+        }
+
+        /// <summary>Requests one ordinary save at the deadline and lets operation completion schedule the next interval.</summary>
+        /// <returns>The reusable realtime wait until the binding can request its scheduled save.</returns>
+        private IEnumerator SaveWhenDue()
+        {
+            yield return _autosaveWait;
+            _autosaveTimer = null;
+            _autosaveElapsed = 0;
+            Save();
+        }
         /// <summary>Resolves the current service and runs one explicitly requested save or load.</summary>
         /// <param name="save">Whether to capture a save or restore it.</param>
         /// <param name="source">The primary or backup selected for loading.</param>
@@ -100,6 +152,7 @@ namespace Geurts.GameForge.SaveLoad
             if (BrickHost.Current == null || !BrickHost.Current.TryGet<ISaveLoadService>(out var service) || !service.Available)
             { Set(new SaveResult(SAVE_STATUS.UNAVAILABLE, "Enable Save and Load and God before requesting gameplay persistence."), save); return; }
             int generation = ++_generation; _working = true; var active = new CancellationTokenSource(); _active = active;
+            StopAutosaveTimer();
             try
             {
                 var providers = _participants.Cast<ISaveParticipant>().ToArray();
@@ -107,7 +160,16 @@ namespace Geurts.GameForge.SaveLoad
                 if (this && generation == _generation && isActiveAndEnabled) Set(result, save);
             }
             catch (Exception error) { if (this && generation == _generation) Set(new SaveResult(SAVE_STATUS.PROVIDER_FAILED, "Binding operation failed: " + error.Message), save); }
-            finally { if (generation == _generation) { _working = false; _active = null; active.Dispose(); } }
+            finally
+            {
+                if (generation == _generation)
+                {
+                    _working = false;
+                    _active = null;
+                    active.Dispose();
+                    StartAutosaveTimer();
+                }
+            }
         }
         /// <summary>Records the outcome, pauses autosave when appropriate and raises the authored event.</summary>
         /// <param name="result">The result to publish.</param>
@@ -115,7 +177,11 @@ namespace Geurts.GameForge.SaveLoad
         private void Set(SaveResult result, bool save)
         {
             LastResult = result; LastStatus = result.Status; LastMessage = result.Message;
-            if (!result.Succeeded && result.Status != SAVE_STATUS.BUSY) _autosavePaused = true;
+            if (!result.Succeeded && result.Status != SAVE_STATUS.BUSY)
+            {
+                _autosavePaused = true;
+                StopAutosaveTimer();
+            }
             try { if (result.Succeeded) { if (save) _onSaved.Invoke(); else _onLoaded.Invoke(); } else if (result.Status != SAVE_STATUS.CANCELLED && result.Status != SAVE_STATUS.BUSY) _onFailed.Invoke(); }
             catch (Exception error) { LastMessage += " Result listener failed: " + error.Message; }
         }

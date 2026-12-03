@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.4
+
+- Schedule autosave with one realtime wait while an enabled binding is idle. Pause the countdown during save or load, and release the wait when cancelled, disabled or paused after a failure.
+
 ## 0.6.3
 
 - Encode version-one save payloads directly into the final byte buffer while preserving exact file bytes.
