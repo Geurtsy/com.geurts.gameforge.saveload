@@ -85,6 +85,32 @@ namespace Geurts.GameForge.SaveLoad.Tests
             Assert.That(loaded.Succeeded, Is.True, loaded.Message); Assert.That(_state.Value, Is.EqualTo(7)); Assert.That(loaded.Metadata.Progress, Is.EqualTo("Chapter 2")); Assert.That(loaded.Metadata.SavedUtc.Kind, Is.EqualTo(DateTimeKind.Utc));
             Assert.That((await _service.ListAsync(_profile)).Slots.Select(item => item.Id), Is.EqualTo(new[] { "slot_1", "slot_2" }));
         }
+        /// <summary>Independently validates later slots after a checksum mismatch and preserves the damaged bytes and backup.</summary>
+        [Test] public async Task ListingValidatesLaterSlotsAfterChecksumMismatch()
+        {
+            Assert.That((await _service.SaveAsync(_profile, "slot_1", Providers, new SaveMetadata("First"))).Succeeded, Is.True);
+            Assert.That((await _service.SaveAsync(_profile, "slot_2", Providers, new SaveMetadata("Second backup"))).Succeeded, Is.True);
+            Assert.That((await _service.SaveAsync(_profile, "slot_2", Providers, new SaveMetadata("Second primary"))).Succeeded, Is.True);
+            Assert.That((await _service.SaveAsync(_profile, "slot_3", Providers, new SaveMetadata("Third"))).Succeeded, Is.True);
+            string middle = Path.Combine(_root, "main", "slot_2.save");
+            string backup = Path.Combine(_root, "main", "slot_2.backup");
+            byte[] corrupted = File.ReadAllBytes(middle);
+            byte[] backupBefore = File.ReadAllBytes(backup);
+            corrupted[corrupted.Length - 1] ^= 1;
+            File.WriteAllBytes(middle, corrupted);
+
+            var result = await _service.ListAsync(_profile);
+            Assert.That(result.Succeeded, Is.True, result.Message);
+            Assert.That(result.Slots.Select(slot => slot.Id), Is.EqualTo(new[] { "slot_1", "slot_2", "slot_3" }));
+            Assert.That(result.Slots.Select(slot => slot.Status),
+                Is.EqualTo(new[] { SAVE_STATUS.SUCCEEDED, SAVE_STATUS.CORRUPT, SAVE_STATUS.SUCCEEDED }));
+            Assert.That(result.Slots[0].Metadata.Progress, Is.EqualTo("First"));
+            Assert.That(result.Slots[2].Metadata.Progress, Is.EqualTo("Third"));
+            Assert.That(result.Slots[1].HasBackup, Is.True);
+            Assert.That(File.ReadAllBytes(middle), Is.EqualTo(corrupted));
+            Assert.That(File.ReadAllBytes(backup), Is.EqualTo(backupBefore));
+        }
+
         /// <summary>Atomic replacement retains the previous valid save and backup recovery is deliberate.</summary>
         [Test] public async Task BackupIsPreviousSuccessfulPrimaryAndLoadsExplicitly()
         {

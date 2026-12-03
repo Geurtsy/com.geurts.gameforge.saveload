@@ -1,6 +1,6 @@
 # Optional Steam Cloud slots
 
-Release 0.6.11 retains optional complete-slot cloud saving. God minimum 0.45.0 supplies the vendor-neutral contracts. The optional Steam brick owns Steamworks, native sessions, account/app opt-in, namespace, byte quota and Remote Storage. Save and Load has no Steam or Steamworks assembly/package dependency. Use the active Commandments Catalogue for immutable installation pins; no consumer updates happen automatically.
+Release 0.6.12 retains optional complete-slot cloud saving. God minimum 0.45.0 supplies the vendor-neutral contracts. The optional Steam brick owns Steamworks, native sessions, account/app opt-in, namespace, byte quota and Remote Storage. Save and Load has no Steam or Steamworks assembly/package dependency. Use the active Commandments Catalogue for immutable installation pins; no consumer updates happen automatically.
 
 ## Help: normal no-code use
 
@@ -48,7 +48,7 @@ No real Steam login, server upload, offline-client reconciliation, second-device
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.11",
+  "packageVersion": "0.6.12",
   "dependencies": {
     "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",

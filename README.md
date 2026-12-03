@@ -1,6 +1,6 @@
 # Geurts Game Forge Save and Load
 
-Release 0.6.11 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
+Release 0.6.12 provides local gameplay persistence and optional reviewed Steam Cloud slot transfer for Unity 6000.6.3f1. God is its sole mandatory Geurts brick. Import licensed Odin Inspector and Quantum Console separately through their supported distribution. Use the active Commandments Catalogue for published immutable installation sources; adopt consumer updates manually through God.
 
 Named slots live below `Application.persistentDataPath/GeurtsGameForge/SaveLoad/<profile>/`. Gameplay data is separate from God's module configuration and Settings preferences. Opening the Editor window or starting the brick creates no save, folder or scene object.
 
@@ -31,7 +31,7 @@ A complete bounded typed envelope contains its format version, profile/slot iden
 
 The service writes a unique regular staging file, flushes it, verifies it, then atomically replaces the primary through Windows `File.Replace`. The previous valid primary becomes `<slot>.backup`. New slots use an atomic same-directory move. Unsupported atomic replacement fails visibly; no delete/move fallback is attempted. A profile lock prevents competing cooperative writers. Uncommitted failures/cancellation retain the prior files; an already committed write is a successful save.
 
-Corrupt, oversized and newer files are reported and retained. Nothing resets or upgrades them automatically. Inspect slots through `ListAsync`. Each listing reuses a buffer while checking the full header, checksum and payload of every file. Use `LoadBackup`/`SAVE_SOURCE.BACKUP` explicitly to recover prior state, then save to a new slot if the primary is corrupt. Backup reads never replace the primary. Interrupted-process staging files are retained for manual inspection; normal operation removes only its own created staging file. Named-slot limits count primary saves; the package offers no implicit save deletion.
+Corrupt, oversized and newer files are reported and retained. Nothing resets or upgrades them automatically. Inspect slots through `ListAsync`. A listing reuses a read buffer and shares one checksum calculator across multiple files. It validates the complete header, checksum and payload of each file independently. Use `LoadBackup`/`SAVE_SOURCE.BACKUP` explicitly to recover prior state, then save to a new slot if the primary is corrupt. Backup reads never replace the primary. Interrupted-process staging files are retained for manual inspection; normal operation removes only its own created staging file. Named-slot limits count primary saves; the package offers no implicit save deletion.
 
 ## Versioned providers and restore
 
@@ -59,7 +59,7 @@ See [supported API recipes and examples](Documentation~/AIUsability.md). See [so
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.11",
+  "packageVersion": "0.6.12",
   "dependencies": {
     "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",

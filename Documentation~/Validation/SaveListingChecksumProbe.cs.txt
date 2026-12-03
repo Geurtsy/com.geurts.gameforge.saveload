@@ -1,0 +1,98 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Threading;
+using NUnit.Framework;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace Geurts.GameForge.SaveLoad.Tests
+{
+    /// <summary>Measures the real file-backed slot listing without changing the owning profile's saves.</summary>
+    public sealed class SaveListingChecksumProbe
+    {
+        private const int Listings = 4;
+        private const int RecorderCapacity = 524288;
+
+        /// <summary>Measures warmed, full validation of slots across several profile sizes.</summary>
+        /// <param name="slotCount">Number of existing valid primary slots in the isolated profile.</param>
+        [TestCase(1)]
+        [TestCase(32)]
+        [TestCase(128)]
+        public void MeasureSlotListing(int slotCount)
+        {
+            Assert.That(Application.isBatchMode && File.Exists("SaveSlotValidation.marker"), Is.True);
+            string root = Path.GetFullPath(Path.Combine("Temp", "SaveListingProbe", Guid.NewGuid().ToString("N")));
+            var profile = ScriptableObject.CreateInstance<SaveProfile>();
+            try
+            {
+                profile.Configure("fixture", new[] { "state" });
+                var policy = profile.Freeze();
+                string directory = Path.Combine(root, policy.Id);
+                Directory.CreateDirectory(directory);
+                var ids = new string[slotCount];
+                for (int index = 0; index < slotCount; index++)
+                {
+                    string id = "slot_" + index.ToString("D3", CultureInfo.InvariantCulture);
+                    ids[index] = id;
+                    var envelope = new SaveEnvelope
+                    {
+                        profileId = policy.Id, slotId = id, savedUtc = "2026-01-01T00:00:00.0000000Z",
+                        progress = id, sessionId = "fixture",
+                        parts = new[] { new SavePart { id = "state", version = 1, data = new string('p', 512 + 1024 * (index % 4)) } }
+                    };
+                    File.WriteAllBytes(Path.Combine(directory, id + ".save"), FileSaveStore.Encode(envelope, policy.MaximumBytes));
+                }
+
+                var store = new FileSaveStore(root);
+                for (int warm = 0; warm < 3; warm++) VerifyListing(store, policy, ids);
+                using (var calibration = StartRecording())
+                {
+                    GC.KeepAlive(new byte[32768]);
+                    calibration.Stop();
+                    Assert.That(calibration.Valid && calibration.Count > 0, Is.True);
+                }
+
+                for (int sample = 0; sample < 7; sample++)
+                {
+                    using var recorder = StartRecording();
+                    long start = Stopwatch.GetTimestamp();
+                    for (int index = 0; index < Listings; index++) VerifyListing(store, policy, ids);
+                    long elapsed = Stopwatch.GetTimestamp() - start;
+                    recorder.Stop();
+                    Assert.That(recorder.Valid && recorder.Count > 0 && recorder.Count < RecorderCapacity, Is.True);
+                    Console.WriteLine(FormattableString.Invariant(
+                        $"forge-save-listing,{slotCount},{Listings},{sample},{recorder.Count},{elapsed},{Stopwatch.Frequency}"));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(profile);
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
+        }
+
+        /// <summary>Requires every listing to retain its complete ordered metadata and valid status.</summary>
+        /// <param name="store">The isolated file-backed save store.</param>
+        /// <param name="policy">The unchanged policy for the saved profile.</param>
+        /// <param name="ids">Expected slot identities and progress labels in ordinal order.</param>
+        private static void VerifyListing(FileSaveStore store, SavePolicy policy, string[] ids)
+        {
+            var slots = store.List(policy, CancellationToken.None);
+            if (slots.Count != ids.Length) throw new InvalidOperationException("Slot count changed.");
+            for (int index = 0; index < ids.Length; index++)
+            {
+                var slot = slots[index];
+                if (slot.Status != SAVE_STATUS.SUCCEEDED || slot.Id != ids[index] || slot.Metadata.Progress != ids[index])
+                    throw new InvalidOperationException("Slot validation or ordering changed for " + ids[index] + ".");
+            }
+        }
+
+        /// <summary>Samples managed allocation events on the thread executing the file-backed list.</summary>
+        /// <returns>A disposable recorder for one complete sample.</returns>
+        private static ProfilerRecorder StartRecording() => ProfilerRecorder.StartNew(
+            ProfilerCategory.Internal, "GC.Alloc", RecorderCapacity, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+    }
+}

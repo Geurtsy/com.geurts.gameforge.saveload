@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.12 — 2026-12-04
+
+- Reuse one checksum calculator when listing several save files. Keep full, independent validation for each file.
+
 ## 0.6.11 — 2026-12-04
 
 - Reuse the previous primary’s read buffer during overwrite when it can hold the replacement.
