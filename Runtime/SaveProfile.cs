@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Geurts.GameForge.God;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -64,8 +63,27 @@ namespace Geurts.GameForge.SaveLoad
         /// <summary>Checks fixed storage/provider/slot IDs, including reserved Windows device filenames.</summary>
         /// <param name="id">Identity to check without normalizing or renaming it.</param>
         /// <returns>True for a safe lowercase snake_case identity.</returns>
-        public static bool ValidId(string id) => id != null && id.Length <= 48 && Regex.IsMatch(id, "^[a-z0-9]+(?:_[a-z0-9]+)*\\z", RegexOptions.CultureInvariant) &&
-            !Regex.IsMatch(id, "^(con|prn|aux|nul|com[1-9]|lpt[1-9])$", RegexOptions.CultureInvariant);
+        public static bool ValidId(string id)
+        {
+            if (string.IsNullOrEmpty(id) || id.Length > 48) return false;
+
+            bool needsLetterOrDigit = true;
+            foreach (char current in id)
+            {
+                if ((current >= 'a' && current <= 'z') || (current >= '0' && current <= '9'))
+                    needsLetterOrDigit = false;
+                else if (current == '_' && !needsLetterOrDigit)
+                    needsLetterOrDigit = true;
+                else
+                    return false;
+            }
+            if (needsLetterOrDigit) return false;
+
+            if (id.Length == 3) return id != "con" && id != "prn" && id != "aux" && id != "nul";
+            if (id.Length == 4 && id[3] >= '1' && id[3] <= '9')
+                return !id.StartsWith("com", StringComparison.Ordinal) && !id.StartsWith("lpt", StringComparison.Ordinal);
+            return true;
+        }
 
         /// <summary>Validates the authored inputs and creates an independent policy snapshot.</summary>
         /// <returns>The settings used for the admitted persistence operation.</returns>

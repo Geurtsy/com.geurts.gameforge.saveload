@@ -294,10 +294,26 @@ namespace Geurts.GameForge.SaveLoad
             if (envelope.formatVersion != 1) throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Unsupported gameplay envelope version " + envelope.formatVersion + "; bytes were retained.");
             if (envelope.profileId != policy.Id || envelope.slotId != slot || envelope.progress == null || envelope.progress.Length > 2000 || envelope.sessionId == null || envelope.sessionId.Length > 128 ||
                 !DateTime.TryParse(envelope.savedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var time) || time.Kind != DateTimeKind.Utc ||
-                envelope.parts == null || envelope.parts.Length == 0 || envelope.parts.Length > 128 || envelope.parts.Any(part => part == null || !SaveProfile.ValidId(part.id) || part.version < 1 || part.data == null) ||
-                envelope.parts.Select(part => part.id).Distinct(StringComparer.Ordinal).Count() != envelope.parts.Length)
+                !ValidParts(envelope.parts))
                 throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save identities, metadata or participant declarations are invalid; bytes were retained.");
             token.ThrowIfCancellationRequested(); return envelope;
+        }
+
+        /// <summary>Checks bounded participant declarations and duplicate IDs in serialized order.</summary>
+        /// <param name="parts">The participant records from the stored envelope.</param>
+        /// <returns>True when every participant record is valid and unique.</returns>
+        private static bool ValidParts(SavePart[] parts)
+        {
+            if (parts == null || parts.Length == 0 || parts.Length > 128) return false;
+            // A single valid participant cannot duplicate another identity.
+            var identities = parts.Length > 1 ? new HashSet<string>(parts.Length, StringComparer.Ordinal) : null;
+            foreach (var part in parts)
+            {
+                if (part == null || !SaveProfile.ValidId(part.id) || part.version < 1 || part.data == null ||
+                    (identities != null && !identities.Add(part.id)))
+                    return false;
+            }
+            return true;
         }
 
         /// <summary>Refuses excessive paths and any linked component of the save path.</summary>
