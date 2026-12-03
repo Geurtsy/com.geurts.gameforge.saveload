@@ -157,10 +157,9 @@ namespace Geurts.GameForge.SaveLoad
         /// <summary>Checks pure migration and provider preparation without applying gameplay or changing session provenance.</summary>
         private void ValidateCloudEnvelope(SaveEnvelope envelope, SavePolicy policy, ISaveParticipant[] providers, CancellationToken token)
         {
-            if (envelope.parts.Length != providers.Length || envelope.parts.Any(part => !policy.Participants.Contains(part.id, StringComparer.Ordinal)))
-                throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Cloud/local slot participant set differs from this profile.");
+            var parts = SavedParts(envelope, policy, "Cloud/local slot participant set differs from this profile.");
             if (policy.CheatPolicy == FORGE_CHEAT_POLICY.FORBIDDEN && envelope.cheatsEnabled) throw new SaveFailure(SAVE_STATUS.POLICY_DENIED, "This profile forbids the slot's retained cheat provenance.");
-            PrepareSteps(envelope, policy, providers, providers.Select(provider => provider.SchemaVersion).ToArray(), new Dictionary<(string, int), ISaveMigration>(_migrations), token);
+            PrepareSteps(parts, policy, providers, providers.Select(provider => provider.SchemaVersion).ToArray(), new Dictionary<(string, int), ISaveMigration>(_migrations), token);
         }
 
         /// <summary>Freezes relevant authoring and schema inputs so a review never approves later configuration changes.</summary>

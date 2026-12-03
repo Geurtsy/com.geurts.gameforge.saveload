@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.6
+
+- Match providers and stored payloads by participant ID for saves, restores and cloud review. Keep authored capture and restore order, older file compatibility, and existing overwrite checks.
+
 ## 0.6.5
 
 - Reuse one read buffer within each slot listing and enforce each file's logical length during validation.
