@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.11",
+  "packageVersion": "0.6.12",
   "maturity": "implemented",
   "prerequisites": [
     {

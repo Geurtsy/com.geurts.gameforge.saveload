@@ -134,6 +134,8 @@ namespace Geurts.GameForge.SaveLoad
             if (paths.Length > 128) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "More than 128 primary files exist. Inspect storage manually; no files were removed.");
             var slots = new List<SaveSlotInfo>(paths.Length);
             byte[] readBuffer = null;
+            // ComputeHash resets its state after each file, including a completed checksum mismatch.
+            using var checksum = paths.Length > 1 ? SHA256.Create() : null;
             foreach (string path in paths)
             {
                 token.ThrowIfCancellationRequested(); string id = Path.GetFileNameWithoutExtension(path);
@@ -143,7 +145,7 @@ namespace Geurts.GameForge.SaveLoad
                     if (!SaveProfile.ValidId(id)) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Filename is not a supported slot ID.");
                     string backup = Path.Combine(directory, id + ".backup"); Guard(backup);
                     hasBackup = File.Exists(backup);
-                    var envelope = Decode(path, policy, id, token, ref readBuffer);
+                    var envelope = Decode(path, policy, id, token, ref readBuffer, checksum);
                     slots.Add(new SaveSlotInfo(id, SAVE_STATUS.SUCCEEDED, "Valid primary save.", envelope.Metadata, hasBackup));
                 }
                 catch (SaveFailure error) { slots.Add(new SaveSlotInfo(id, error.Status, error.Message, null, hasBackup)); }
@@ -216,8 +218,10 @@ namespace Geurts.GameForge.SaveLoad
         /// <param name="slot">The expected slot ID.</param>
         /// <param name="token">Cancellation for reading and validation.</param>
         /// <param name="readBuffer">Storage retained only within the caller's operation.</param>
+        /// <param name="checksum">An optional SHA-256 instance owned by the current file operation.</param>
         /// <returns>The validated slot envelope.</returns>
-        private static SaveEnvelope Decode(string path, SavePolicy policy, string slot, CancellationToken token, ref byte[] readBuffer)
+        private static SaveEnvelope Decode(string path, SavePolicy policy, string slot, CancellationToken token, ref byte[] readBuffer,
+            SHA256 checksum = null)
         {
             Guard(path);
             if (!File.Exists(path)) throw new SaveFailure(SAVE_STATUS.NOT_FOUND, "The selected save file does not exist.");
@@ -246,7 +250,7 @@ namespace Geurts.GameForge.SaveLoad
                 offset += read;
             }
 
-            return DecodeBuffer(readBuffer, byteCount, policy, slot, token, ownsBuffer: true);
+            return DecodeBuffer(readBuffer, byteCount, policy, slot, token, ownsBuffer: true, checksum: checksum);
         }
 
         /// <summary>Checks an expected local revision under the cooperative profile lock, including reviewed absence.</summary>
@@ -280,8 +284,10 @@ namespace Geurts.GameForge.SaveLoad
         /// <param name="slot">The requested slot identity.</param>
         /// <param name="token">Cancellation for validation and decoding.</param>
         /// <param name="ownsBuffer">Whether the file store exclusively owns the input buffer.</param>
+        /// <param name="checksum">An optional SHA-256 instance owned by the current file operation.</param>
         /// <returns>The validated envelope for the requested profile and slot.</returns>
-        private static SaveEnvelope DecodeBuffer(byte[] bytes, int byteCount, SavePolicy policy, string slot, CancellationToken token, bool ownsBuffer)
+        private static SaveEnvelope DecodeBuffer(byte[] bytes, int byteCount, SavePolicy policy, string slot, CancellationToken token,
+            bool ownsBuffer, SHA256 checksum = null)
         {
             if (bytes == null || byteCount < HeaderLength || byteCount > bytes.Length || byteCount > policy.MaximumBytes)
                 throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
@@ -298,8 +304,8 @@ namespace Geurts.GameForge.SaveLoad
             header.Slice(ChecksumOffset, ChecksumLength).CopyTo(expected);
             int payloadOffset = ownsBuffer ? HeaderLength : 0;
             byte[] payload = ownsBuffer ? bytes : bytes.AsSpan(HeaderLength, length).ToArray();
-            using (var hash = SHA256.Create())
-                if (!hash.ComputeHash(payload, payloadOffset, length).AsSpan().SequenceEqual(expected))
+            using (var ownedChecksum = checksum == null ? SHA256.Create() : null)
+                if (!(checksum ?? ownedChecksum).ComputeHash(payload, payloadOffset, length).AsSpan().SequenceEqual(expected))
                     throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save checksum differs; use an explicit backup load or another slot.");
             SaveEnvelope envelope;
             try { envelope = JsonUtility.FromJson<SaveEnvelope>(_utf8.GetString(payload, payloadOffset, length)); }
