@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.12",
+  "packageVersion": "0.6.13",
   "maturity": "implemented",
   "prerequisites": [
     {
@@ -116,7 +116,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git slot listing, checksum corruption and backup preservation, protected writes, controlled cloud validation and zero default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git Editor fixture shared with the other two candidates, owning integration recipe and default compiler diagnostics.",
     "unverified": [
       "Real Steam login/server sync, second-device cloud acceptance and new Windows player/IL2CPP qualification."
     ]
