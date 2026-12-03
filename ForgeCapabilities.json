@@ -116,7 +116,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact-source slot listing, local persistence and controlled cloud cases, matched allocation measurement and zero default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact-source local participant admission, version-one restore and overwrite, controlled cloud cases, provider identity read counts and zero default compiler diagnostics.",
     "unverified": [
       "Real Steam login/server sync, second-device cloud acceptance and new Windows player/IL2CPP qualification."
     ]
