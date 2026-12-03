@@ -40,8 +40,7 @@ namespace Geurts.GameForge.SaveLoad
                 byte[] remote = null; SaveMetadata remoteMetadata = null;
                 if (read.Result.Succeeded)
                 {
-                    remote = ReadCloudBytes(read, expectedSteamAccount, policy, slotId, token);
-                    var envelope = FileSaveStore.DecodeBytes(remote, policy, slotId, token);
+                    var envelope = DecodeCloudRead(read, expectedSteamAccount, policy, slotId, token, out remote);
                     ValidateCloudEnvelope(envelope, policy, providers, token); remoteMetadata = envelope.Metadata;
                 }
                 else if (read.Result.Status != FORGE_PLATFORM_OPERATION.NOT_FOUND) return PlatformCloud(read.Result);
@@ -62,10 +61,10 @@ namespace Geurts.GameForge.SaveLoad
                 await Io(() => { _store.CheckRevision(policy, review.SlotId, review.LocalRevision, token); return true; }, token);
                 CheckCloud(review.Provider, review.AccountId, token);
                 CheckCloudGeneration(review);
-                ValidateCloudEnvelope(FileSaveStore.DecodeBytes(review.LocalBytes, policy, review.SlotId, token), policy, Providers(policy, participants), token);
+                var localEnvelope = FileSaveStore.DecodeBytes(review.LocalBytes, policy, review.SlotId, token);
+                ValidateCloudEnvelope(localEnvelope, policy, Providers(policy, participants), token);
                 if (review.HasRemote)
                 {
-                    var localEnvelope = FileSaveStore.DecodeBytes(review.LocalBytes, policy, review.SlotId, token);
                     var remoteEnvelope = FileSaveStore.DecodeBytes(review.RemoteBytes, policy, review.SlotId, token);
                     if (remoteEnvelope.parts.Any(part => localEnvelope.parts.Single(localPart => localPart.id == part.id).version < part.version))
                         throw new SaveFailure(SAVE_STATUS.UNSUPPORTED_VERSION, "Reviewed cloud participant schemas are newer than the local copy. Choose a compatible new slot; cloud data was retained.");
@@ -91,10 +90,11 @@ namespace Geurts.GameForge.SaveLoad
                 CheckCloud(review.Provider, review.AccountId, token);
                 CheckCloudGeneration(review);
                 if (!read.Result.Succeeded) return PlatformCloud(read.Result);
-                byte[] bytes = ReadCloudBytes(read, review.AccountId, policy, review.SlotId, token);
+                var envelope = DecodeCloudRead(read, review.AccountId, policy, review.SlotId, token, out _);
                 if (!SameRevision(review.Revision, read.Revision)) throw new SaveFailure(SAVE_STATUS.CONFLICT, "Cloud copy changed since review. Review again before choosing either copy.");
                 if (CloudPolicy(Policy(profile), Providers(policy, participants)) != review.Policy) throw new SaveFailure(SAVE_STATUS.CONFLICT, "Profile or providers changed. Review again.");
-                var envelope = FileSaveStore.DecodeBytes(bytes, policy, review.SlotId, token);
+                // Configuration callbacks may cancel after the validated download.
+                token.ThrowIfCancellationRequested();
                 ValidateCloudEnvelope(envelope, policy, Providers(policy, participants), token);
                 CheckAuthority(policy); CheckCloud(review.Provider, review.AccountId, token);
                 var metadata = await Io(() => _store.Write(policy, envelope, token, action => Commit(token, () => { CheckCloudGeneration(review); action(); }), review.LocalRevision), token);
@@ -145,13 +145,20 @@ namespace Geurts.GameForge.SaveLoad
         private void CheckCloudGeneration(SaveCloudReview review)
         { if (review.Generation != Volatile.Read(ref _cloudGeneration)) throw new SaveFailure(SAVE_STATUS.CONFLICT, "Platform identity or capability changed since review. Both copies were retained."); }
 
-        /// <summary>Validates provider-bound bytes and their account-qualified checksum before envelope validation.</summary>
-        private static byte[] ReadCloudBytes(ForgeCloudRead read, string account, SavePolicy policy, string slot, CancellationToken token)
+        /// <summary>Validates an account-qualified read and decodes its defensive byte snapshot once.</summary>
+        /// <param name="read">The complete provider read and its observed revision.</param>
+        /// <param name="account">The explicitly selected Steam account.</param>
+        /// <param name="policy">The validated local profile and size bound.</param>
+        /// <param name="slot">The expected slot identity.</param>
+        /// <param name="token">Cancels envelope validation before any write.</param>
+        /// <param name="bytes">A defensive snapshot used to retain the exact reviewed copy.</param>
+        /// <returns>The validated envelope from the same byte snapshot.</returns>
+        private static SaveEnvelope DecodeCloudRead(ForgeCloudRead read, string account, SavePolicy policy, string slot, CancellationToken token, out byte[] bytes)
         {
-            byte[] bytes = read.Bytes; var revision = read.Revision;
+            bytes = read.Bytes; var revision = read.Revision;
             if (revision == null || revision.ProviderId != "steam" || revision.UserId != account || bytes == null || revision.Length != bytes.Length || revision.Sha256 != FileSaveStore.Hash(bytes))
                 throw new SaveFailure(SAVE_STATUS.CORRUPT, "Cloud data lacks matching account-qualified content evidence. Local data was retained.");
-            FileSaveStore.DecodeBytes(bytes, policy, slot, token); return bytes;
+            return FileSaveStore.DecodeBytes(bytes, policy, slot, token);
         }
 
         /// <summary>Checks pure migration and provider preparation without applying gameplay or changing session provenance.</summary>

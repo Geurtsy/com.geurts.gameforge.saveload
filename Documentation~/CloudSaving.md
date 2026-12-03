@@ -1,6 +1,6 @@
 # Optional Steam Cloud slots
 
-Release 0.6.8 retains optional complete-slot cloud saving. God minimum 0.45.0 supplies the vendor-neutral contracts. The optional Steam brick owns Steamworks, native sessions, account/app opt-in, namespace, byte quota and Remote Storage. Save and Load has no Steam or Steamworks assembly/package dependency. Use the active Commandments Catalogue for immutable installation pins; no consumer updates happen automatically.
+Release 0.6.9 retains optional complete-slot cloud saving. God minimum 0.45.0 supplies the vendor-neutral contracts. The optional Steam brick owns Steamworks, native sessions, account/app opt-in, namespace, byte quota and Remote Storage. Save and Load has no Steam or Steamworks assembly/package dependency. Use the active Commandments Catalogue for immutable installation pins; no consumer updates happen automatically.
 
 ## Help: normal no-code use
 
@@ -28,6 +28,8 @@ Call and await these methods on Unity's main thread. Normal local and cloud oper
 
 Cloud IDs are the first 48 hexadecimal SHA-256 characters of UTF-8 `profileId + NUL + slotId`, exposed by `SaveLoadService.CloudFileId`. The provider scopes this ID within its authored namespace. Envelope profile/slot validation prevents overwriting unrelated content even in a file-ID collision. Complete format-1 slot bytes retain progress, UTC time, participant schemas/data and cheat provenance. Checksums detect accidental corruption; they do not authenticate the player or data.
 
+Each action validates its own account-qualified save snapshot and reuses the decoded envelope within that action. A fresh import still rereads the cloud copy and compares the reviewed revision before the protected local write.
+
 ## Failure preservation and limits
 
 - Corrupt, oversized, newer, wrong-identity, incompatible-provider or forbidden-cheat input stops the affected transfer. Existing local/remote bytes remain intact. No corrupt-primary replacement or recovery is inferred; use the normal explicit backup/recovery workflow.
@@ -46,7 +48,7 @@ No real Steam login, server upload, offline-client reconciliation, second-device
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.8",
+  "packageVersion": "0.6.9",
   "dependencies": {
     "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.9
+
+- Reuse the validated save envelope within each cloud review or transfer.
+
 ## 0.6.8
 
 - Read and write version-one save headers directly, preserving the existing checksum and byte format.
