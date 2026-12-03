@@ -1,9 +1,12 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
+using System.Threading.Tasks;
 using Geurts.GameForge.SaveLoad.Editor;
 using Geurts.GameForge.God;
 using Geurts.GameForge.God.Editor;
@@ -39,6 +42,154 @@ namespace Geurts.GameForge.SaveLoad.Tests
             MethodInfo opener = typeof(SaveLoadWindow).GetMethod(nameof(SaveLoadWindow.Open));
             Assert.That(opener.GetCustomAttribute<BrickEditorMenuAttribute>().PackageId, Is.EqualTo(brick.Id));
             Assert.That(opener.GetCustomAttribute<MenuItem>().menuItem, Is.EqualTo("Tools/Geurts Game Forge/Save and Load"));
+        }
+
+        /// <summary>Verifies one optional unscaled wait, with immediate cleanup during a busy operation, pause or disable.</summary>
+        /// <returns>The isolated Play Mode autosave lifecycle checks.</returns>
+        [UnityTest]
+        public IEnumerator AutosaveWaitsOnlyWhileTheBindingCanSave()
+        {
+            bool previousReloadSetting = EditorSettings.enterPlayModeOptionsEnabled;
+            var previousOptions = EditorSettings.enterPlayModeOptions;
+            EditorSettings.enterPlayModeOptionsEnabled = true;
+            EditorSettings.enterPlayModeOptions = EnterPlayModeOptions.DisableDomainReload;
+            try
+            {
+                yield return new EnterPlayMode(expectDomainReload: false);
+                var registry = BrickHost.Current;
+                registry.Unregister(SaveLoadBrick.PackageId);
+                var provider = new AutosaveProbe();
+                registry.Register(provider);
+                var profile = ScriptableObject.CreateInstance<SaveProfile>();
+                var owner = new GameObject("CTRL_AutosaveTimerFixture");
+                var timer = typeof(SaveLoadBinding).GetField("_autosaveTimer", BindingFlags.Instance | BindingFlags.NonPublic);
+                float previousTimeScale = Time.timeScale;
+                const float Interval = 0.12f;
+                try
+                {
+                    Time.timeScale = 0;
+                    profile.Configure("autosave_fixture", new[] { "state" });
+                    owner.SetActive(false);
+                    var participant = owner.AddComponent<SavedValueParticipant>();
+                    participant.Configure("state", SAVE_VALUE_KIND.INTEGER);
+                    var binding = owner.AddComponent<SaveLoadBinding>();
+                    binding.Configure(profile, "slot_1", new[] { participant });
+                    owner.SetActive(true);
+                    yield return new WaitForSecondsRealtime(Interval * 1.5f);
+                    Assert.That(timer.GetValue(binding), Is.Null);
+                    Assert.That(provider.Saves, Is.Zero);
+                    binding.Save();
+                    Assert.That(provider.Saves, Is.EqualTo(1));
+                    Assert.That(timer.GetValue(binding), Is.Null);
+
+                    binding.enabled = false;
+                    using (var authored = new SerializedObject(binding))
+                    {
+                        authored.FindProperty("_autosaveSeconds").floatValue = Interval;
+                        authored.ApplyModifiedPropertiesWithoutUndo();
+                    }
+                    var held = new TaskCompletionSource<SaveResult>();
+                    provider.NextCompletion = held.Task;
+                    binding.enabled = true;
+                    Assert.That(timer.GetValue(binding), Is.Not.Null);
+                    Assert.That(provider.Saves, Is.EqualTo(1));
+                    yield return WaitForSaves(provider, 2);
+                    Assert.That(timer.GetValue(binding), Is.Null);
+                    yield return new WaitForSecondsRealtime(Interval * 1.5f);
+                    Assert.That(provider.Saves, Is.EqualTo(2), "Busy time must never admit a second save.");
+
+                    held.SetResult(new SaveResult(SAVE_STATUS.SUCCEEDED, "Completed fixture save."));
+                    yield return WaitForSaves(provider, 3);
+                    Assert.That(Time.timeScale, Is.Zero);
+                    binding.Cancel();
+                    Assert.That(binding.AutosavePaused, Is.True);
+                    Assert.That(timer.GetValue(binding), Is.Null);
+                    yield return new WaitForSecondsRealtime(Interval * 1.5f);
+                    Assert.That(provider.Saves, Is.EqualTo(3));
+
+                    provider.NextCompletion = Task.FromResult(new SaveResult(SAVE_STATUS.IO_FAILED, "Fixture write failure."));
+                    binding.ResumeAutosave();
+                    Assert.That(provider.Saves, Is.EqualTo(3), "Resume must start a full interval.");
+                    yield return WaitForSaves(provider, 4);
+                    Assert.That(binding.LastStatus, Is.EqualTo(SAVE_STATUS.IO_FAILED));
+                    Assert.That(binding.AutosavePaused, Is.True);
+                    Assert.That(timer.GetValue(binding), Is.Null);
+                    yield return new WaitForSecondsRealtime(Interval * 1.5f);
+                    Assert.That(provider.Saves, Is.EqualTo(4));
+
+                    binding.ResumeAutosave();
+                    yield return WaitForSaves(provider, 5);
+                    Assert.That(binding.LastResult.Succeeded, Is.True);
+                    binding.enabled = false;
+                    Assert.That(timer.GetValue(binding), Is.Null);
+                    yield return new WaitForSecondsRealtime(Interval * 1.5f);
+                    Assert.That(provider.Saves, Is.EqualTo(5));
+                }
+                finally
+                {
+                    Time.timeScale = previousTimeScale;
+                    UnityEngine.Object.DestroyImmediate(owner);
+                    UnityEngine.Object.DestroyImmediate(profile);
+                    BrickHost.Initialize();
+                }
+                yield return new ExitPlayMode();
+            }
+            finally
+            {
+                EditorSettings.enterPlayModeOptions = previousOptions;
+                EditorSettings.enterPlayModeOptionsEnabled = previousReloadSetting;
+            }
+        }
+
+        /// <summary>Waits for the expected admission count independently of gameplay time scale.</summary>
+        /// <param name="provider">The isolated persistence receiver.</param>
+        /// <param name="expected">Exact number of admitted saves at this boundary.</param>
+        /// <returns>The bounded wait for Unity to execute the timer.</returns>
+        private static IEnumerator WaitForSaves(AutosaveProbe provider, int expected)
+        {
+            double deadline = Time.realtimeSinceStartupAsDouble + 5;
+            while (provider.Saves < expected && Time.realtimeSinceStartupAsDouble < deadline) yield return null;
+            Assert.That(provider.Saves, Is.EqualTo(expected));
+        }
+
+        /// <summary>Supplies a controllable God-owned save receiver without opening files.</summary>
+        private sealed class AutosaveProbe : IBrick, ISaveLoadService
+        {
+            public string Id => "com.geurts.gameforge.saveload.autosave-probe";
+            public string DisplayName => "Autosave fixture";
+            public string Version => "1.0.0";
+            public string[] Dependencies => new[] { BrickHost.GodId };
+            public bool Available => true;
+            internal int Saves { get; private set; }
+            internal Task<SaveResult> NextCompletion { get; set; }
+            /// <summary>Supplies the controlled capability to the real registry.</summary>
+            /// <param name="context">God's scope for the disposable provider.</param>
+            public void Start(BrickContext context) => context.Provide<ISaveLoadService>(this);
+            /// <summary>Leaves the controlled results with the test that created them.</summary>
+            public void Stop() { }
+            /// <summary>Counts one admitted save and consumes an optional controlled completion.</summary>
+            /// <param name="profile">The fixture's authored profile.</param>
+            /// <param name="slotId">The selected fixture slot.</param>
+            /// <param name="participants">Explicit fixture state owners.</param>
+            /// <param name="metadata">The binding's optional progress data.</param>
+            /// <param name="cancellation">The binding's cancellation request.</param>
+            /// <returns>The saved operation's configured completion.</returns>
+            public Task<SaveResult> SaveAsync(SaveProfile profile, string slotId, IReadOnlyList<ISaveParticipant> participants, SaveMetadata metadata = null, CancellationToken cancellation = default)
+            {
+                Saves++;
+                var result = NextCompletion;
+                NextCompletion = null;
+                return result ?? Task.FromResult(new SaveResult(SAVE_STATUS.SUCCEEDED, "Fixture save."));
+            }
+            /// <summary>Rejects restore calls outside this save-only fixture.</summary>
+            public Task<SaveResult> LoadAsync(SaveProfile profile, string slotId, IReadOnlyList<ISaveParticipant> participants, SAVE_SOURCE source = SAVE_SOURCE.PRIMARY, CancellationToken cancellation = default)
+                => throw new NotSupportedException();
+            /// <summary>Rejects inventory calls outside this save-only fixture.</summary>
+            public Task<SaveResult> ListAsync(SaveProfile profile, CancellationToken cancellation = default) => throw new NotSupportedException();
+            /// <summary>Rejects migrations outside this save-only fixture.</summary>
+            public IDisposable RegisterMigration(ISaveMigration migration) => throw new NotSupportedException();
+            /// <summary>Leaves this fixture without session state.</summary>
+            public void EndPersistenceSession() { }
         }
 
         /// <summary>Checks dependency waiting, repeated starts and stops without writing settings or creating gameplay objects.</summary>

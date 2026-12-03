@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.3",
+  "packageVersion": "0.6.4",
   "maturity": "implemented",
   "prerequisites": [
     {
@@ -116,7 +116,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git local and controlled-cloud persistence, version-one byte and size-bound verification, owner recipe, default compiler diagnostics and matched save-encoder allocations.",
+    "scope": "Unity 6000.6.10f1 exact-source unscaled autosave lifecycle, local persistence and controlled-cloud safety, integration recipe and default compiler diagnostics.",
     "unverified": [
       "Real Steam login/server sync, second-device cloud acceptance and new Windows player/IL2CPP qualification."
     ]
