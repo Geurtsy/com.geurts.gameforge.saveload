@@ -1,4 +1,4 @@
-// IMPORTANT: Follow the active Geurts technical, code, naming and folder techniques.
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -29,7 +29,9 @@ namespace Geurts.GameForge.SaveLoad
     /// <summary>Bounded worker-thread file operations; no gameplay provider or Unity object is accessed here.</summary>
     internal sealed class FileSaveStore
     {
+        private const int ChecksumLength = 32;
         private static readonly byte[] _magic = Encoding.ASCII.GetBytes("GFGSAVE1");
+        private static readonly int HeaderLength = _magic.Length + sizeof(int) + ChecksumLength;
         private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
         private readonly string _root;
         private readonly Action _beforeCommit;
@@ -149,12 +151,21 @@ namespace Geurts.GameForge.SaveLoad
         /// <returns>New serialized file bytes.</returns>
         internal static byte[] Encode(SaveEnvelope envelope, int maximumBytes)
         {
-            byte[] payload = _utf8.GetBytes(JsonUtility.ToJson(envelope));
-            if (payload.Length > maximumBytes - 44) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Captured data exceeds Maximum Bytes; the previous save was retained.");
-            using (var stream = new MemoryStream(payload.Length + 44))
-            using (var writer = new BinaryWriter(stream, _utf8, true))
-            using (var hash = SHA256.Create())
-            { writer.Write(_magic); writer.Write(payload.Length); writer.Write(hash.ComputeHash(payload)); writer.Write(payload); writer.Flush(); return stream.ToArray(); }
+            string json = JsonUtility.ToJson(envelope);
+            int payloadLength = _utf8.GetByteCount(json);
+            if (maximumBytes < HeaderLength || payloadLength > maximumBytes - HeaderLength)
+                throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Captured data exceeds Maximum Bytes; the previous save was retained.");
+
+            // Encode after the existing header, then write its checksum and length over the reserved bytes.
+            byte[] bytes = new byte[HeaderLength + payloadLength];
+            _utf8.GetBytes(json, 0, json.Length, bytes, HeaderLength);
+            using var stream = new MemoryStream(bytes, true);
+            using var writer = new BinaryWriter(stream, _utf8, true);
+            using var hash = SHA256.Create();
+            writer.Write(_magic);
+            writer.Write(payloadLength);
+            writer.Write(hash.ComputeHash(bytes, HeaderLength, payloadLength));
+            return bytes;
         }
 
         /// <summary>Reads a guarded local file into an owned buffer and validates the complete envelope.</summary>
@@ -168,7 +179,7 @@ namespace Geurts.GameForge.SaveLoad
             Guard(path); if (!File.Exists(path)) throw new SaveFailure(SAVE_STATUS.NOT_FOUND, "The selected save file does not exist.");
             using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                if (stream.Length < 44 || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
+                if (stream.Length < HeaderLength || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
                 byte[] bytes = new byte[(int)stream.Length]; int offset = 0;
                 while (offset < bytes.Length) { token.ThrowIfCancellationRequested(); int read = stream.Read(bytes, offset, bytes.Length - offset); if (read == 0) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save was truncated during reading."); offset += read; }
                 return DecodeBuffer(bytes, policy, slot, token, ownsBuffer: true);
@@ -208,18 +219,18 @@ namespace Geurts.GameForge.SaveLoad
         /// <returns>The validated envelope for the requested profile and slot.</returns>
         private static SaveEnvelope DecodeBuffer(byte[] bytes, SavePolicy policy, string slot, CancellationToken token, bool ownsBuffer)
         {
-            if (bytes == null || bytes.Length < 44 || bytes.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
+            if (bytes == null || bytes.Length < HeaderLength || bytes.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
             byte[] payload;
             int length;
             int payloadOffset;
             using (var stream = new MemoryStream(bytes, false))
             using (var reader = new BinaryReader(stream, _utf8, true))
             {
-                if (stream.Length < 44 || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
-                if (!reader.ReadBytes(8).SequenceEqual(_magic)) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save header is invalid; bytes were retained.");
+                if (stream.Length < HeaderLength || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
+                if (!reader.ReadBytes(_magic.Length).SequenceEqual(_magic)) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save header is invalid; bytes were retained.");
                 length = reader.ReadInt32();
-                byte[] expected = reader.ReadBytes(32);
-                if (length != stream.Length - 44) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save payload is truncated or has trailing bytes; bytes were retained.");
+                byte[] expected = reader.ReadBytes(ChecksumLength);
+                if (length != stream.Length - HeaderLength) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save payload is truncated or has trailing bytes; bytes were retained.");
                 token.ThrowIfCancellationRequested();
                 // Provider-owned bytes need their own snapshot. The file read buffer already has a single owner.
                 payloadOffset = ownsBuffer ? (int)stream.Position : 0;
