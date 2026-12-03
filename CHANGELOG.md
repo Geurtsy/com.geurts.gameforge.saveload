@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3
+
+- Encode version-one save payloads directly into the final byte buffer while preserving exact file bytes.
+- Check the complete file-size bound before allocating the output.
+
 ## 0.6.2
 
 - Coalesce repeated Editor invalidations for the selected save profile and refresh the tab and collapsed findings together.

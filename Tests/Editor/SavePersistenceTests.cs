@@ -40,6 +40,39 @@ namespace Geurts.GameForge.SaveLoad.Tests
         private string Primary => Path.Combine(_root, "main", "slot_1.save");
         private string Backup => Path.Combine(_root, "main", "slot_1.backup");
 
+        /// <summary>The new encoder preserves version-one bytes, strict UTF-8 and the inclusive file-size bound.</summary>
+        /// <param name="progress">ASCII or multibyte progress included in both encodings.</param>
+        [TestCase("Chapter 2")]
+        [TestCase("Caf\u00e9 \u6c34 \U0001f30a")]
+        public void EncodingMatchesTheReleasedFormatAtTheSizeLimit(string progress)
+        {
+            var envelope = new SaveEnvelope
+            {
+                profileId = "main", slotId = "slot_1", sessionId = "fixture", progress = progress,
+                savedUtc = "2026-01-01T00:00:00.0000000Z",
+                parts = new[] { new SavePart { id = "state", version = 1, data = new string('x', 1024) + progress } }
+            };
+            var utf8 = new UTF8Encoding(false, true);
+            byte[] payload = utf8.GetBytes(JsonUtility.ToJson(envelope));
+            using var expectedStream = new MemoryStream();
+            using var writer = new BinaryWriter(expectedStream, utf8, true);
+            using var hash = SHA256.Create();
+            writer.Write(Encoding.ASCII.GetBytes("GFGSAVE1"));
+            writer.Write(payload.Length);
+            writer.Write(hash.ComputeHash(payload));
+            writer.Write(payload);
+            writer.Flush();
+            byte[] expected = expectedStream.ToArray();
+
+            byte[] actual = FileSaveStore.Encode(envelope, expected.Length);
+            Assert.That(actual, Is.EqualTo(expected));
+            var legacy = FileSaveStore.DecodeBytes(expected, _profile.Freeze(), "slot_1", CancellationToken.None);
+            Assert.That(legacy.progress, Is.EqualTo(progress));
+            Assert.That(legacy.parts[0].data, Is.EqualTo(envelope.parts[0].data));
+            var rejection = Assert.Throws<SaveFailure>(() => FileSaveStore.Encode(envelope, expected.Length - 1));
+            Assert.That(rejection.Status, Is.EqualTo(SAVE_STATUS.INVALID_REQUEST));
+        }
+
         /// <summary>Real named slots round-trip state, progress, UTC metadata and restart discovery.</summary>
         [Test] public async Task SlotsRoundTripAcrossServiceRestart()
         {
