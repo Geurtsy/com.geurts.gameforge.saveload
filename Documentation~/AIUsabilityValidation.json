@@ -1,9 +1,9 @@
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.8",
-  "testedSourceCommit": "ce3c5e6664c053d1d31fd416718605bd831ead84",
-  "commandmentsVersion": "0.81.122",
-  "commandmentsCommit": "fc726bae8f4efeada7602adb501fb688fbb2abd3",
+  "packageVersion": "0.6.9",
+  "testedSourceCommit": "da3dec49fc116b9b2047076cf4a8241ced28c21e",
+  "commandmentsVersion": "0.81.132",
+  "commandmentsCommit": "670e6aa62d599ca7ed919e6064187c6843c35280",
   "unityVersion": "6000.6.10f1",
   "publicationReady": true,
   "testedPackageSources": [
@@ -16,17 +16,17 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.0",
+      "version": "0.50.1",
       "source": "git",
-      "commit": "75acf7bded1e21749c9d7c2cf7c5bcfb96f58937",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#75acf7bded1e21749c9d7c2cf7c5bcfb96f58937"
+      "commit": "a88642380e1c3cfe98f0849f9f0a095d8d93f116",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a88642380e1c3cfe98f0849f9f0a095d8d93f116"
     },
     {
       "packageId": "com.geurts.gameforge.saveload",
-      "version": "0.6.8",
+      "version": "0.6.9",
       "source": "git",
-      "commit": "ce3c5e6664c053d1d31fd416718605bd831ead84",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#ce3c5e6664c053d1d31fd416718605bd831ead84"
+      "commit": "da3dec49fc116b9b2047076cf4a8241ced28c21e",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#da3dec49fc116b9b2047076cf4a8241ced28c21e"
     }
   ],
   "localDependencyProfile": {
@@ -81,8 +81,8 @@
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ReorderedVersionOneParticipantsRestoreInProfileOrder",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.SlotsRoundTripAcrossServiceRestart",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StopAndBusyPreserveLifetimeBoundary",
-    "Geurts.GameForge.Validation.SaveHeaderProbe.MeasureHeaderWork(64)",
-    "Geurts.GameForge.Validation.SaveHeaderProbe.MeasureHeaderWork(1048576)"
+    "Geurts.GameForge.Validation.CloudEnvelopeProbe.MeasureValidatedCloudReview(64)",
+    "Geurts.GameForge.Validation.CloudEnvelopeProbe.MeasureValidatedCloudReview(1048576)"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -98,7 +98,7 @@
   ],
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "ce3c5e6664c053d1d31fd416718605bd831ead84",
+    "testedSourceCommit": "da3dec49fc116b9b2047076cf4a8241ced28c21e",
     "unityVersion": "6000.6.10f1",
     "diagnostics": 0,
     "inputsUnchanged": true,
@@ -148,7 +148,8 @@
         "ownerSources": [
           "Tools~/Examples/AutomationExample.cs",
           "Tools~/Examples/GameplayExample.cs",
-          "Tools~/Examples/GameIntegrationRecipeTests.cs"
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/SaveCloudTests.cs"
         ]
       },
       {
@@ -157,7 +158,9 @@
         "sourceCount": 12,
         "ownerSources": [
           "Runtime/FileSaveStore.cs",
-          "Runtime/SaveLoadBrick.cs"
+          "Runtime/SaveLoadBrick.cs",
+          "Runtime/SaveCloudService.cs",
+          "Runtime/SaveCloudContracts.cs"
         ]
       },
       {
@@ -312,178 +315,170 @@
       }
     ]
   },
-  "headerAllocation": {
-    "baselineCommit": "21b4b5e392d7d7e80d0b389efda056fae0d18f1a",
-    "testedSourceCommit": "ce3c5e6664c053d1d31fd416718605bd831ead84",
+  "cloudReviewAllocation": {
+    "baselineCommit": "cc0d810a319544509e22afda3035bf4ce313e31b",
+    "testedSourceCommit": "da3dec49fc116b9b2047076cf4a8241ced28c21e",
     "workloads": [
       {
-        "asciiPayloadLength": 64,
-        "fileBytes": 327,
-        "identicalFileBytes": true,
-        "operationsPerSample": 12,
-        "medianAllocationsPerOperation": {
-          "encode": {
-            "baseline": 14.0,
-            "candidate": 10.0
-          },
-          "decode": {
-            "baseline": 33.0,
-            "candidate": 27.0
-          }
-        },
-        "pairedSamples": [
+        "participantCharacters": 64,
+        "encodedFileBytes": 328,
+        "baselineMedianAllocationEvents": 113,
+        "candidateMedianAllocationEvents": 86,
+        "samples": [
           {
             "baseline": {
-              "byteCount": 327,
-              "operations": 12,
-              "encodeAllocations": 168,
-              "decodeAllocations": 396,
-              "completeFileDigest": "30328e3435ec51131516096c98de6ee3526e9df7a9ae36cd3944d0ec05e1064b"
+              "fileBytes": 328,
+              "allocationEvents": 113
             },
             "candidate": {
-              "byteCount": 327,
-              "operations": 12,
-              "encodeAllocations": 120,
-              "decodeAllocations": 324,
-              "completeFileDigest": "30328e3435ec51131516096c98de6ee3526e9df7a9ae36cd3944d0ec05e1064b"
+              "fileBytes": 328,
+              "allocationEvents": 86
             }
           },
           {
             "baseline": {
-              "byteCount": 327,
-              "operations": 12,
-              "encodeAllocations": 168,
-              "decodeAllocations": 396,
-              "completeFileDigest": "30328e3435ec51131516096c98de6ee3526e9df7a9ae36cd3944d0ec05e1064b"
+              "fileBytes": 328,
+              "allocationEvents": 113
             },
             "candidate": {
-              "byteCount": 327,
-              "operations": 12,
-              "encodeAllocations": 120,
-              "decodeAllocations": 324,
-              "completeFileDigest": "30328e3435ec51131516096c98de6ee3526e9df7a9ae36cd3944d0ec05e1064b"
+              "fileBytes": 328,
+              "allocationEvents": 86
             }
           },
           {
             "baseline": {
-              "byteCount": 327,
-              "operations": 12,
-              "encodeAllocations": 168,
-              "decodeAllocations": 396,
-              "completeFileDigest": "30328e3435ec51131516096c98de6ee3526e9df7a9ae36cd3944d0ec05e1064b"
+              "fileBytes": 328,
+              "allocationEvents": 113
             },
             "candidate": {
-              "byteCount": 327,
-              "operations": 12,
-              "encodeAllocations": 120,
-              "decodeAllocations": 324,
-              "completeFileDigest": "30328e3435ec51131516096c98de6ee3526e9df7a9ae36cd3944d0ec05e1064b"
+              "fileBytes": 328,
+              "allocationEvents": 86
             }
           },
           {
             "baseline": {
-              "byteCount": 327,
-              "operations": 12,
-              "encodeAllocations": 168,
-              "decodeAllocations": 396,
-              "completeFileDigest": "30328e3435ec51131516096c98de6ee3526e9df7a9ae36cd3944d0ec05e1064b"
+              "fileBytes": 328,
+              "allocationEvents": 113
             },
             "candidate": {
-              "byteCount": 327,
-              "operations": 12,
-              "encodeAllocations": 120,
-              "decodeAllocations": 324,
-              "completeFileDigest": "30328e3435ec51131516096c98de6ee3526e9df7a9ae36cd3944d0ec05e1064b"
+              "fileBytes": 328,
+              "allocationEvents": 86
+            }
+          },
+          {
+            "baseline": {
+              "fileBytes": 328,
+              "allocationEvents": 113
+            },
+            "candidate": {
+              "fileBytes": 328,
+              "allocationEvents": 86
+            }
+          },
+          {
+            "baseline": {
+              "fileBytes": 328,
+              "allocationEvents": 113
+            },
+            "candidate": {
+              "fileBytes": 328,
+              "allocationEvents": 86
+            }
+          },
+          {
+            "baseline": {
+              "fileBytes": 328,
+              "allocationEvents": 113
+            },
+            "candidate": {
+              "fileBytes": 328,
+              "allocationEvents": 86
             }
           }
         ]
       },
       {
-        "asciiPayloadLength": 1048576,
-        "fileBytes": 1048839,
-        "identicalFileBytes": true,
-        "operationsPerSample": 12,
-        "medianAllocationsPerOperation": {
-          "encode": {
-            "baseline": 14.0,
-            "candidate": 10.0
-          },
-          "decode": {
-            "baseline": 33.0,
-            "candidate": 27.0
-          }
-        },
-        "pairedSamples": [
+        "participantCharacters": 1048576,
+        "encodedFileBytes": 1048840,
+        "baselineMedianAllocationEvents": 113,
+        "candidateMedianAllocationEvents": 86,
+        "samples": [
           {
             "baseline": {
-              "byteCount": 1048839,
-              "operations": 12,
-              "encodeAllocations": 168,
-              "decodeAllocations": 396,
-              "completeFileDigest": "ff52be59ccf1ff388aece9e97c8a1b5e05481082f6ead913369bb3f964dddb67"
+              "fileBytes": 1048840,
+              "allocationEvents": 113
             },
             "candidate": {
-              "byteCount": 1048839,
-              "operations": 12,
-              "encodeAllocations": 120,
-              "decodeAllocations": 324,
-              "completeFileDigest": "ff52be59ccf1ff388aece9e97c8a1b5e05481082f6ead913369bb3f964dddb67"
+              "fileBytes": 1048840,
+              "allocationEvents": 86
             }
           },
           {
             "baseline": {
-              "byteCount": 1048839,
-              "operations": 12,
-              "encodeAllocations": 168,
-              "decodeAllocations": 396,
-              "completeFileDigest": "ff52be59ccf1ff388aece9e97c8a1b5e05481082f6ead913369bb3f964dddb67"
+              "fileBytes": 1048840,
+              "allocationEvents": 113
             },
             "candidate": {
-              "byteCount": 1048839,
-              "operations": 12,
-              "encodeAllocations": 120,
-              "decodeAllocations": 324,
-              "completeFileDigest": "ff52be59ccf1ff388aece9e97c8a1b5e05481082f6ead913369bb3f964dddb67"
+              "fileBytes": 1048840,
+              "allocationEvents": 86
             }
           },
           {
             "baseline": {
-              "byteCount": 1048839,
-              "operations": 12,
-              "encodeAllocations": 168,
-              "decodeAllocations": 396,
-              "completeFileDigest": "ff52be59ccf1ff388aece9e97c8a1b5e05481082f6ead913369bb3f964dddb67"
+              "fileBytes": 1048840,
+              "allocationEvents": 113
             },
             "candidate": {
-              "byteCount": 1048839,
-              "operations": 12,
-              "encodeAllocations": 120,
-              "decodeAllocations": 324,
-              "completeFileDigest": "ff52be59ccf1ff388aece9e97c8a1b5e05481082f6ead913369bb3f964dddb67"
+              "fileBytes": 1048840,
+              "allocationEvents": 86
             }
           },
           {
             "baseline": {
-              "byteCount": 1048839,
-              "operations": 12,
-              "encodeAllocations": 168,
-              "decodeAllocations": 396,
-              "completeFileDigest": "ff52be59ccf1ff388aece9e97c8a1b5e05481082f6ead913369bb3f964dddb67"
+              "fileBytes": 1048840,
+              "allocationEvents": 113
             },
             "candidate": {
-              "byteCount": 1048839,
-              "operations": 12,
-              "encodeAllocations": 120,
-              "decodeAllocations": 324,
-              "completeFileDigest": "ff52be59ccf1ff388aece9e97c8a1b5e05481082f6ead913369bb3f964dddb67"
+              "fileBytes": 1048840,
+              "allocationEvents": 86
+            }
+          },
+          {
+            "baseline": {
+              "fileBytes": 1048840,
+              "allocationEvents": 113
+            },
+            "candidate": {
+              "fileBytes": 1048840,
+              "allocationEvents": 86
+            }
+          },
+          {
+            "baseline": {
+              "fileBytes": 1048840,
+              "allocationEvents": 113
+            },
+            "candidate": {
+              "fileBytes": 1048840,
+              "allocationEvents": 86
+            }
+          },
+          {
+            "baseline": {
+              "fileBytes": 1048840,
+              "allocationEvents": 113
+            },
+            "candidate": {
+              "fileBytes": 1048840,
+              "allocationEvents": 86
             }
           }
         ]
       }
     ],
-    "scope": "Matching isolated Unity Editor fixtures and four warmed test-thread GC.Alloc samples per workload. Whole-file bytes agree. Native storage/cloud restoration checks run separately."
+    "scope": "Seven warmed current-thread GC.Alloc samples per payload from completion of the controlled account-qualified provider read through the public review return. Each fixture verifies the same complete bytes and metadata, one pure participant preparation and absent local writes."
   },
   "limits": [
-    "Allocation events describe in-memory encoding and provider-buffer decoding in Unity Editor. Disk latency and gameplay frame times are outside the measurement. Cloud checks use a controlled account provider."
+    "Cloud contract coverage uses a controlled provider and real isolated local slots. The allocation benchmark covers post-read cloud review on the Editor thread. No transport, live accounts, server synchronization or gameplay timing is inferred."
   ]
 }

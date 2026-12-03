@@ -116,7 +116,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact-source encoding, protected backup and restore, cloud guardrails, matching managed-allocation measurements, and zero default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git save bytes, protected backup and restore, controlled cloud review and transfers, post-read allocation counts and zero default compiler diagnostics.",
     "unverified": [
       "Real Steam login/server sync, second-device cloud acceptance and new Windows player/IL2CPP qualification."
     ]
