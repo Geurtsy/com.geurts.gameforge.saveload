@@ -1,0 +1,539 @@
+{
+  "packageId": "com.geurts.gameforge.saveload",
+  "packageVersion": "0.6.12",
+  "testedSourceCommit": "046cc90c8e6f2a96720ec616b9cebfe3252f8af1",
+  "commandmentsVersion": "0.81.154",
+  "commandmentsCommit": "57edecdab10c2811c5d35c79dc99eb66a00552e8",
+  "unityVersion": "6000.6.10f1",
+  "publicationReady": true,
+  "testedPackageSources": [
+    {
+      "packageId": "com.geurts.gameforge.compatibility",
+      "version": "0.6.5",
+      "source": "git",
+      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28"
+    },
+    {
+      "packageId": "com.geurts.gameforge.god",
+      "version": "0.50.4",
+      "source": "git",
+      "commit": "5c43ee19291ebd958ed52d3a3ea87e9508bb7f20",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#5c43ee19291ebd958ed52d3a3ea87e9508bb7f20"
+    },
+    {
+      "packageId": "com.geurts.gameforge.saveload",
+      "version": "0.6.12",
+      "source": "git",
+      "commit": "046cc90c8e6f2a96720ec616b9cebfe3252f8af1",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#046cc90c8e6f2a96720ec616b9cebfe3252f8af1"
+    }
+  ],
+  "localDependencyProfile": {
+    "com.rlabrecque.steamworks.net": "2025.165.1-geurts.1",
+    "com.unity.inputsystem": "1.20.3-geurts.1",
+    "com.unity.test-framework": "1.8.1-geurts.1",
+    "com.unity.ugui": "2.6.3-geurts.1"
+  },
+  "passed": 13,
+  "failed": 0,
+  "skipped": 0,
+  "passedTests": [
+    "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewedSlotRoundTripPreservesBackupAndExplicitLoad",
+    "Geurts.GameForge.SaveLoad.Tests.SaveListingChecksumProbe.MeasureSlotListing(1)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveListingChecksumProbe.MeasureSlotListing(32)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveListingChecksumProbe.MeasureSlotListing(128)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationBeforeCommitRetainsPrimary",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Chapter 2\")",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Caf\u00e9 \u6c34 \ud83c\udf0a\")",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ListingValidatesLaterSlotsAfterChecksumMismatch",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OverwriteWritesOnlyTheNewFileAndRetainsThePreviousPrimary(16384,4096)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OverwriteWritesOnlyTheNewFileAndRetainsThePreviousPrimary(4096,16384)"
+  ],
+  "examplesCompiled": true,
+  "integrationRecipes": [
+    {
+      "source": "Tools~/Examples/GameplayExample.cs",
+      "compiled": true,
+      "passedTests": [
+        "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup"
+      ],
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "compilerQualification": {
+    "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "testedSourceCommit": "046cc90c8e6f2a96720ec616b9cebfe3252f8af1",
+    "unityVersion": "6000.6.10f1",
+    "diagnostics": 0,
+    "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "qualifierPackageCommit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
+    "assemblies": [
+      {
+        "assembly": "com.rlabrecque.steamworks.net.editor",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "com.rlabrecque.steamworks.net",
+        "diagnostics": 0,
+        "sourceCount": 108,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God.Editor",
+        "diagnostics": 0,
+        "sourceCount": 79,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.God",
+        "diagnostics": 0,
+        "sourceCount": 27,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.SaveLoad.Editor",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Geurts.GameForge.SaveLoad.Editor.Tests",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": [
+          "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameplayExample.cs",
+          "Tools~/Examples/GameIntegrationRecipeTests.cs",
+          "Tests/Editor/SavePersistenceTests.cs"
+        ]
+      },
+      {
+        "assembly": "Geurts.GameForge.SaveLoad",
+        "diagnostics": 0,
+        "sourceCount": 12,
+        "ownerSources": [
+          "Runtime/FileSaveStore.cs",
+          "Runtime/SaveLoadBrick.cs",
+          "Runtime/SaveCloudService.cs",
+          "Runtime/SaveCloudContracts.cs",
+          "Runtime/SaveProfile.cs"
+        ]
+      },
+      {
+        "assembly": "QFSW.QC.Demo",
+        "diagnostics": 0,
+        "sourceCount": 4,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor",
+        "diagnostics": 0,
+        "sourceCount": 8,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Editor.Tools",
+        "diagnostics": 0,
+        "sourceCount": 1,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Extras",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Grammar",
+        "diagnostics": 0,
+        "sourceCount": 15,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Parsers",
+        "diagnostics": 0,
+        "sourceCount": 19,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.QGUI",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC",
+        "diagnostics": 0,
+        "sourceCount": 114,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.ScanRules",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Serializers",
+        "diagnostics": 0,
+        "sourceCount": 13,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.Suggestors",
+        "diagnostics": 0,
+        "sourceCount": 11,
+        "ownerSources": []
+      },
+      {
+        "assembly": "QFSW.QC.UI",
+        "diagnostics": 0,
+        "sourceCount": 5,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.DocCodeSamples",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI.Editor",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.ForUI",
+        "diagnostics": 0,
+        "sourceCount": 2,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem",
+        "diagnostics": 0,
+        "sourceCount": 428,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InputSystem.TestFramework",
+        "diagnostics": 0,
+        "sourceCount": 7,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.InternalAPIEngineBridge.004",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro.Editor",
+        "diagnostics": 0,
+        "sourceCount": 55,
+        "ownerSources": []
+      },
+      {
+        "assembly": "Unity.TextMeshPro",
+        "diagnostics": 0,
+        "sourceCount": 59,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 247,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI.Analytics",
+        "diagnostics": 0,
+        "sourceCount": 3,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEditor.UI",
+        "diagnostics": 0,
+        "sourceCount": 42,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.TestRunner",
+        "diagnostics": 0,
+        "sourceCount": 148,
+        "ownerSources": []
+      },
+      {
+        "assembly": "UnityEngine.UI",
+        "diagnostics": 0,
+        "sourceCount": 89,
+        "ownerSources": []
+      }
+    ]
+  },
+  "listingChecksumValidation": {
+    "baselineCommit": "8d3e1d83b0a57d81aa3b017d25c8dd1439356acb",
+    "testedSourceCommit": "046cc90c8e6f2a96720ec616b9cebfe3252f8af1",
+    "workloads": [
+      {
+        "slots": 1,
+        "listingsPerSample": 4,
+        "baselineMedianAllocationEvents": 1820,
+        "candidateMedianAllocationEvents": 1820,
+        "baselineSamples": [
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 44718,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 46787,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 38047,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 44430,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 59640,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 42333,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 40899,
+            "frequency": 10000000
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 40733,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 59819,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 45795,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 49695,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 83128,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 110946,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 1820,
+            "elapsedTicks": 64790,
+            "frequency": 10000000
+          }
+        ]
+      },
+      {
+        "slots": 32,
+        "listingsPerSample": 4,
+        "baselineMedianAllocationEvents": 41532,
+        "candidateMedianAllocationEvents": 40912,
+        "baselineSamples": [
+          {
+            "allocationEvents": 41532,
+            "elapsedTicks": 1236088,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 41532,
+            "elapsedTicks": 1294122,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 41532,
+            "elapsedTicks": 1385852,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 41532,
+            "elapsedTicks": 1348253,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 41532,
+            "elapsedTicks": 1302889,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 41532,
+            "elapsedTicks": 1286294,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 41532,
+            "elapsedTicks": 1416137,
+            "frequency": 10000000
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 40912,
+            "elapsedTicks": 1113197,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 40912,
+            "elapsedTicks": 1351910,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 40912,
+            "elapsedTicks": 1148137,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 40912,
+            "elapsedTicks": 1109465,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 40912,
+            "elapsedTicks": 1070206,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 40912,
+            "elapsedTicks": 996456,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 40912,
+            "elapsedTicks": 985796,
+            "frequency": 10000000
+          }
+        ]
+      },
+      {
+        "slots": 128,
+        "listingsPerSample": 4,
+        "baselineMedianAllocationEvents": 164420,
+        "candidateMedianAllocationEvents": 161880,
+        "baselineSamples": [
+          {
+            "allocationEvents": 164420,
+            "elapsedTicks": 5977924,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 164420,
+            "elapsedTicks": 7394557,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 164420,
+            "elapsedTicks": 4674885,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 164420,
+            "elapsedTicks": 4976596,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 164420,
+            "elapsedTicks": 4701779,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 164420,
+            "elapsedTicks": 5003232,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 164420,
+            "elapsedTicks": 5226359,
+            "frequency": 10000000
+          }
+        ],
+        "candidateSamples": [
+          {
+            "allocationEvents": 161880,
+            "elapsedTicks": 4483793,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 161880,
+            "elapsedTicks": 4254371,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 161880,
+            "elapsedTicks": 4176370,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 161880,
+            "elapsedTicks": 4163279,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 161880,
+            "elapsedTicks": 4168964,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 161880,
+            "elapsedTicks": 4165711,
+            "frequency": 10000000
+          },
+          {
+            "allocationEvents": 161880,
+            "elapsedTicks": 4376493,
+            "frequency": 10000000
+          }
+        ]
+      }
+    ],
+    "probeSource": "Documentation~/Validation/SaveListingChecksumProbe.cs.txt",
+    "scope": "Seven warmed allocation samples per profile size, with four real file-backed listings per sample. Each listing checks complete saves and confirms ordinal slot identity, status and metadata."
+  },
+  "limits": [
+    "Measurements cover isolated local storage with valid listed slots. An additional test checks a corrupt slot between valid slots and verifies preserved primary and backup bytes. Cloud checks use a controlled provider."
+  ]
+}
