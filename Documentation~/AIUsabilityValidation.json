@@ -1,9 +1,9 @@
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.10",
-  "testedSourceCommit": "9b3875fc7dab04a3a9d9ce1775df5965a905ebba",
-  "commandmentsVersion": "0.81.138",
-  "commandmentsCommit": "ae5b15f47cb52b21954e77a78dd3163bbfd2800e",
+  "packageVersion": "0.6.11",
+  "testedSourceCommit": "7437ea9e12cdb4dc52f37bce508dfab0e4d835ef",
+  "commandmentsVersion": "0.81.146",
+  "commandmentsCommit": "14ae017ebc472e7d71d7f3fbbd2615d1720ea773",
   "unityVersion": "6000.6.10f1",
   "publicationReady": true,
   "testedPackageSources": [
@@ -16,17 +16,17 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.1",
+      "version": "0.50.2",
       "source": "git",
-      "commit": "a88642380e1c3cfe98f0849f9f0a095d8d93f116",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#a88642380e1c3cfe98f0849f9f0a095d8d93f116"
+      "commit": "b8cc552833eb930524597c73eaef25c050c409e8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b8cc552833eb930524597c73eaef25c050c409e8"
     },
     {
       "packageId": "com.geurts.gameforge.saveload",
-      "version": "0.6.10",
+      "version": "0.6.11",
       "source": "git",
-      "commit": "9b3875fc7dab04a3a9d9ce1775df5965a905ebba",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#9b3875fc7dab04a3a9d9ce1775df5965a905ebba"
+      "commit": "7437ea9e12cdb4dc52f37bce508dfab0e4d835ef",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#7437ea9e12cdb4dc52f37bce508dfab0e4d835ef"
     }
   ],
   "localDependencyProfile": {
@@ -35,25 +35,21 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 15,
+  "passed": 11,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"checksum\")",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"slot\")",
-    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.InvalidCloudPayloadNeverChangesLocalFiles(\"cheats\")",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewedSlotRoundTripPreservesBackupAndExplicitLoad",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationBeforeCommitRetainsPrimary",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.IdsLimitsAndMissingFilesAreExplicit",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(True)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InvalidPayloadLengthsNeverReachProviders(False)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ReorderedVersionOneParticipantsRestoreInProfileOrder",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StoredParticipantDeclarationsFailBeforeRestore(True)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.StoredParticipantDeclarationsFailBeforeRestore(False)",
-    "Geurts.GameForge.Validation.SaveSlotValidationProbe.MatchesReleasedIdentifierPolicy",
-    "Geurts.GameForge.Validation.SaveSlotValidationProbe.MeasuresListingWithValidAndDamagedSlots(1)",
-    "Geurts.GameForge.Validation.SaveSlotValidationProbe.MeasuresListingWithValidAndDamagedSlots(16)"
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Chapter 2\")",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Caf\u00e9 \u6c34 \ud83c\udf0a\")",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OverwriteWritesOnlyTheNewFileAndRetainsThePreviousPrimary(16384,4096)",
+    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OverwriteWritesOnlyTheNewFileAndRetainsThePreviousPrimary(4096,16384)",
+    "Geurts.GameForge.Validation.SaveOverwriteBufferProbe.MeasuresOverwriteWithRetainedBackup(1048576)",
+    "Geurts.GameForge.Validation.SaveOverwriteBufferProbe.MeasuresOverwriteWithRetainedBackup(1024)"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
@@ -69,7 +65,7 @@
   ],
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "9b3875fc7dab04a3a9d9ce1775df5965a905ebba",
+    "testedSourceCommit": "7437ea9e12cdb4dc52f37bce508dfab0e4d835ef",
     "unityVersion": "6000.6.10f1",
     "diagnostics": 0,
     "inputsUnchanged": true,
@@ -287,157 +283,386 @@
       }
     ]
   },
-  "slotListingValidation": {
-    "baselineCommit": "613493adec245c427e682ae401598b1612c3a30c",
-    "testedSourceCommit": "9b3875fc7dab04a3a9d9ce1775df5965a905ebba",
-    "identifierCasesCompared": 3811,
+  "overwriteBufferValidation": {
+    "baselineCommit": "6696ad21270c3f48f30c020a0e01a86d7d020a06",
+    "testedSourceCommit": "7437ea9e12cdb4dc52f37bce508dfab0e4d835ef",
     "workloads": [
       {
-        "participantsPerValidSlot": 1,
-        "slotsPerListing": 32,
-        "listingsPerSample": 4,
-        "baselineMedianAllocationEvents": 42724,
-        "candidateMedianAllocationEvents": 41532,
-        "baselineMedianMilliseconds": 149.1986,
-        "candidateMedianMilliseconds": 135.8441,
-        "listingDigest": "77f1d78597e543d6414a0f2c8beafeca2ecace949ba56c855cd9d4db4d350c6a",
-        "allPrimaryAndBackupFilesDigest": "c69fcd00014b9cabb1a353291960efb78bccdba460344bdc57e1dc8f500356a6",
+        "replacementPayloadCharacters": 1024,
+        "primaryBytes": 1267,
+        "backupBytes": 1048819,
+        "baselineMedianAllocationEvents": 1767,
+        "candidateMedianAllocationEvents": 1766,
+        "avoidedReplacementArrayCapacityBytes": 1267,
+        "baselineMedianMilliseconds": 76.3877,
+        "candidateMedianMilliseconds": 93.5427,
+        "primaryDigest": "161aff8ea3a0f038f73032aead57b2431b0f06902ca40ffb6da5e0ed4c7d2b3b",
+        "backupDigest": "ad5dc9a6f2b19007d558a3595536f72b741d7eee71b0e63cb47d6ac9543e5074",
         "baselineSamples": [
           {
-            "allocationEvents": 42724,
-            "milliseconds": 140.6276
+            "allocationEvents": 1767,
+            "milliseconds": 73.8784
           },
           {
-            "allocationEvents": 42724,
-            "milliseconds": 128.7839
+            "allocationEvents": 1767,
+            "milliseconds": 78.2365
           },
           {
-            "allocationEvents": 42724,
-            "milliseconds": 149.1986
+            "allocationEvents": 1767,
+            "milliseconds": 78.2353
           },
           {
-            "allocationEvents": 42724,
-            "milliseconds": 150.6833
+            "allocationEvents": 1767,
+            "milliseconds": 76.3877
           },
           {
-            "allocationEvents": 42724,
-            "milliseconds": 150.2767
+            "allocationEvents": 1767,
+            "milliseconds": 82.3981
           },
           {
-            "allocationEvents": 42724,
-            "milliseconds": 143.4741
+            "allocationEvents": 1767,
+            "milliseconds": 70.8218
           },
           {
-            "allocationEvents": 42724,
-            "milliseconds": 150.3409
+            "allocationEvents": 1767,
+            "milliseconds": 74.1566
           }
         ],
         "candidateSamples": [
           {
-            "allocationEvents": 41532,
-            "milliseconds": 142.4614
+            "allocationEvents": 1766,
+            "milliseconds": 79.9416
           },
           {
-            "allocationEvents": 41532,
-            "milliseconds": 134.485
+            "allocationEvents": 1766,
+            "milliseconds": 84.2482
           },
           {
-            "allocationEvents": 41532,
-            "milliseconds": 134.1428
+            "allocationEvents": 1766,
+            "milliseconds": 111.8975
           },
           {
-            "allocationEvents": 41532,
-            "milliseconds": 135.8441
+            "allocationEvents": 1766,
+            "milliseconds": 103.0838
           },
           {
-            "allocationEvents": 41532,
-            "milliseconds": 134.9996
+            "allocationEvents": 1766,
+            "milliseconds": 93.5427
           },
           {
-            "allocationEvents": 41532,
-            "milliseconds": 154.7814
+            "allocationEvents": 1766,
+            "milliseconds": 80.3348
           },
           {
-            "allocationEvents": 41532,
-            "milliseconds": 140.9528
+            "allocationEvents": 1766,
+            "milliseconds": 94.1365
           }
         ]
       },
       {
-        "participantsPerValidSlot": 16,
-        "slotsPerListing": 32,
-        "listingsPerSample": 4,
-        "baselineMedianAllocationEvents": 52248,
-        "candidateMedianAllocationEvents": 47460,
-        "baselineMedianMilliseconds": 173.4558,
-        "candidateMedianMilliseconds": 153.6231,
-        "listingDigest": "77f1d78597e543d6414a0f2c8beafeca2ecace949ba56c855cd9d4db4d350c6a",
-        "allPrimaryAndBackupFilesDigest": "74c66b5085c9c0fec5cfc1f8020dfc1a5c73270b0799ee1208250fc18a0ba302",
+        "replacementPayloadCharacters": 1048576,
+        "primaryBytes": 1048819,
+        "backupBytes": 1048819,
+        "baselineMedianAllocationEvents": 1767,
+        "candidateMedianAllocationEvents": 1766,
+        "avoidedReplacementArrayCapacityBytes": 1048819,
+        "baselineMedianMilliseconds": 237.0743,
+        "candidateMedianMilliseconds": 250.4595,
+        "primaryDigest": "5a9da42fe899bd3f8487b7e8191815fa4e83158d469873c001d71e3c52979347",
+        "backupDigest": "ad5dc9a6f2b19007d558a3595536f72b741d7eee71b0e63cb47d6ac9543e5074",
         "baselineSamples": [
           {
-            "allocationEvents": 52248,
-            "milliseconds": 163.6259
+            "allocationEvents": 1767,
+            "milliseconds": 220.6791
           },
           {
-            "allocationEvents": 52248,
-            "milliseconds": 166.923
+            "allocationEvents": 1767,
+            "milliseconds": 245.7727
           },
           {
-            "allocationEvents": 52248,
-            "milliseconds": 163.2526
+            "allocationEvents": 1767,
+            "milliseconds": 239.6207
           },
           {
-            "allocationEvents": 52248,
-            "milliseconds": 173.4558
+            "allocationEvents": 1767,
+            "milliseconds": 237.0743
           },
           {
-            "allocationEvents": 52248,
-            "milliseconds": 180.126
+            "allocationEvents": 1767,
+            "milliseconds": 227.2637
           },
           {
-            "allocationEvents": 52248,
-            "milliseconds": 183.1762
+            "allocationEvents": 1767,
+            "milliseconds": 240.7002
           },
           {
-            "allocationEvents": 52248,
-            "milliseconds": 197.2166
+            "allocationEvents": 1767,
+            "milliseconds": 209.4666
           }
         ],
         "candidateSamples": [
           {
-            "allocationEvents": 47460,
-            "milliseconds": 149.2434
+            "allocationEvents": 1766,
+            "milliseconds": 299.2479
           },
           {
-            "allocationEvents": 47460,
-            "milliseconds": 156.2497
+            "allocationEvents": 1766,
+            "milliseconds": 243.0557
           },
           {
-            "allocationEvents": 47460,
-            "milliseconds": 163.526
+            "allocationEvents": 1766,
+            "milliseconds": 560.947
           },
           {
-            "allocationEvents": 47460,
-            "milliseconds": 145.8082
+            "allocationEvents": 1766,
+            "milliseconds": 247.9592
           },
           {
-            "allocationEvents": 47460,
-            "milliseconds": 150.3928
+            "allocationEvents": 1766,
+            "milliseconds": 250.4595
           },
           {
-            "allocationEvents": 47460,
-            "milliseconds": 168.5783
+            "allocationEvents": 1766,
+            "milliseconds": 254.4902
           },
           {
-            "allocationEvents": 47460,
-            "milliseconds": 153.6231
+            "allocationEvents": 1766,
+            "milliseconds": 245.1284
           }
         ]
       }
     ],
-    "scope": "Seven warmed current-thread Unity GC.Alloc samples per workload in sequential exact-source Editors. Measures four complete local listings of 32 files, including 28 valid primaries, duplicate or otherwise malformed participants, checksum corruption, a future envelope and retained backups."
+    "scope": "Seven warmed Unity GC.Alloc samples per workload in sequential exact-source Windows Editors. Each operation replaces a 1 MiB participant save with an equal-sized or smaller payload. Both persisted files match between releases. Avoided array capacity comes from the exact format length of the released encoder\u2019s replacement buffer. GC.Alloc is reported as an event count.",
+    "warmTimingRecheck": {
+      "runOrder": [
+        "candidate",
+        "baseline",
+        "baseline",
+        "candidate"
+      ],
+      "samplesPerRun": 7,
+      "workloads": {
+        "1024": {
+          "runs": {
+            "baseline": [
+              {
+                "run": 2,
+                "durationsMilliseconds": [
+                  75.4278,
+                  87.1336,
+                  83.668,
+                  81.5615,
+                  88.9966,
+                  80.082,
+                  76.8117
+                ],
+                "allocationEvents": [
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767
+                ]
+              },
+              {
+                "run": 3,
+                "durationsMilliseconds": [
+                  77.9527,
+                  78.0286,
+                  81.6697,
+                  81.7599,
+                  76.6426,
+                  77.8689,
+                  101.5349
+                ],
+                "allocationEvents": [
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767
+                ]
+              }
+            ],
+            "candidate": [
+              {
+                "run": 1,
+                "durationsMilliseconds": [
+                  73.9144,
+                  80.8243,
+                  70.78,
+                  73.3323,
+                  78.9086,
+                  80.1894,
+                  74.7072
+                ],
+                "allocationEvents": [
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766
+                ]
+              },
+              {
+                "run": 4,
+                "durationsMilliseconds": [
+                  96.4582,
+                  97.1006,
+                  82.3756,
+                  81.1807,
+                  89.0722,
+                  83.1063,
+                  81.1303
+                ],
+                "allocationEvents": [
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766
+                ]
+              }
+            ]
+          },
+          "durationMilliseconds": {
+            "baseline": {
+              "runMedians": [
+                81.5615,
+                78.0286
+              ],
+              "median": 80.82175
+            },
+            "candidate": {
+              "runMedians": [
+                74.7072,
+                83.1063
+              ],
+              "median": 80.9773
+            }
+          }
+        },
+        "1048576": {
+          "runs": {
+            "baseline": [
+              {
+                "run": 2,
+                "durationsMilliseconds": [
+                  276.5368,
+                  227.4547,
+                  302.553,
+                  243.4715,
+                  278.8245,
+                  238.2231,
+                  248.6032
+                ],
+                "allocationEvents": [
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767
+                ]
+              },
+              {
+                "run": 3,
+                "durationsMilliseconds": [
+                  226.17,
+                  224.0634,
+                  219.2135,
+                  207.7623,
+                  266.1445,
+                  221.6985,
+                  265.8685
+                ],
+                "allocationEvents": [
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767,
+                  1767
+                ]
+              }
+            ],
+            "candidate": [
+              {
+                "run": 1,
+                "durationsMilliseconds": [
+                  229.3362,
+                  227.6472,
+                  235.2364,
+                  247.1937,
+                  230.7716,
+                  245.3935,
+                  239.3903
+                ],
+                "allocationEvents": [
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766
+                ]
+              },
+              {
+                "run": 4,
+                "durationsMilliseconds": [
+                  273.3463,
+                  263.7234,
+                  283.9716,
+                  272.7002,
+                  275.1897,
+                  299.749,
+                  295.887
+                ],
+                "allocationEvents": [
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766,
+                  1766
+                ]
+              }
+            ]
+          },
+          "durationMilliseconds": {
+            "baseline": {
+              "runMedians": [
+                248.6032,
+                224.0634
+              ],
+              "median": 240.8473
+            },
+            "candidate": {
+              "runMedians": [
+                235.2364,
+                275.1897
+              ],
+              "median": 255.45855
+            }
+          }
+        }
+      },
+      "scope": "Warm Windows Editor fixtures, alternating between exact published baseline and candidate. Wall-clock duration includes Windows flush and atomic replace. CPU time and in-game frame pacing were outside the comparison."
+    }
   },
   "limits": [
-    "The listing comparison uses isolated local storage. Cloud regressions use a controlled provider. No game saves, live account, transport or frame rate was measured."
+    "Measurements cover isolated local storage. Cloud checks use a controlled provider. Game frames and native live account behavior were outside this run."
   ]
 }

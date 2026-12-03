@@ -1,6 +1,6 @@
 # Save and Load supported AI usage
 
-Release 0.6.10 implements local gameplay persistence and optional reviewed Steam Cloud slots. Read the active Commandments AGENTS.md and its selected task owners first. Use the current Catalogue for published installation pins and this release's owning source/API declarations for implementation. The supported Unity baseline is 6000.6.3f1 with separately imported licensed Odin Inspector and Quantum Console. No optional Geurts peer is mandatory.
+Release 0.6.11 implements local gameplay persistence and optional reviewed Steam Cloud slots. Read the active Commandments AGENTS.md and its selected task owners first. Use the current Catalogue for published installation pins and this release's owning source/API declarations for implementation. The supported Unity baseline is 6000.6.3f1 with separately imported licensed Odin Inspector and Quantum Console. No optional Geurts peer is mandatory.
 
 ## Read only for the task
 
@@ -160,7 +160,7 @@ The Save and Load test creates a unique temporary storage directory, uses an in-
 ```json
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.10",
+  "packageVersion": "0.6.11",
   "dependencies": {
     "com.geurts.gameforge.god": "0.45.0",
     "com.unity.modules.uielements": "1.0.0",
