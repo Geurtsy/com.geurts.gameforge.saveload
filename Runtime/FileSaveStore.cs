@@ -116,7 +116,8 @@ namespace Geurts.GameForge.SaveLoad
             if (!Directory.Exists(directory)) return Array.Empty<SaveSlotInfo>();
             var paths = Directory.EnumerateFiles(directory, "*.save", SearchOption.TopDirectoryOnly).Take(129).OrderBy(value => value, StringComparer.Ordinal).ToArray();
             if (paths.Length > 128) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "More than 128 primary files exist. Inspect storage manually; no files were removed.");
-            var slots = new List<SaveSlotInfo>();
+            var slots = new List<SaveSlotInfo>(paths.Length);
+            byte[] readBuffer = null;
             foreach (string path in paths)
             {
                 token.ThrowIfCancellationRequested(); string id = Path.GetFileNameWithoutExtension(path);
@@ -125,7 +126,8 @@ namespace Geurts.GameForge.SaveLoad
                 {
                     if (!SaveProfile.ValidId(id)) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Filename is not a supported slot ID.");
                     string backup = PathFor(policy, id, ".backup"); Guard(backup);
-                    hasBackup = File.Exists(backup); var envelope = Decode(path, policy, id, token);
+                    hasBackup = File.Exists(backup);
+                    var envelope = Decode(path, policy, id, token, ref readBuffer);
                     slots.Add(new SaveSlotInfo(id, SAVE_STATUS.SUCCEEDED, "Valid primary save.", envelope.Metadata, hasBackup));
                 }
                 catch (SaveFailure error) { slots.Add(new SaveSlotInfo(id, error.Status, error.Message, null, hasBackup)); }
@@ -176,14 +178,47 @@ namespace Geurts.GameForge.SaveLoad
         /// <returns>The validated slot envelope.</returns>
         private static SaveEnvelope Decode(string path, SavePolicy policy, string slot, CancellationToken token)
         {
-            Guard(path); if (!File.Exists(path)) throw new SaveFailure(SAVE_STATUS.NOT_FOUND, "The selected save file does not exist.");
-            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            byte[] readBuffer = null;
+            return Decode(path, policy, slot, token, ref readBuffer);
+        }
+
+        /// <summary>Reads a guarded file through the current operation's scratch buffer.</summary>
+        /// <param name="path">The absolute slot file path.</param>
+        /// <param name="policy">The expected profile and byte limit.</param>
+        /// <param name="slot">The expected slot ID.</param>
+        /// <param name="token">Cancellation for reading and validation.</param>
+        /// <param name="readBuffer">Storage retained only within the caller's operation.</param>
+        /// <returns>The validated slot envelope.</returns>
+        private static SaveEnvelope Decode(string path, SavePolicy policy, string slot, CancellationToken token, ref byte[] readBuffer)
+        {
+            Guard(path);
+            if (!File.Exists(path)) throw new SaveFailure(SAVE_STATUS.NOT_FOUND, "The selected save file does not exist.");
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            long length = stream.Length;
+            if (length < HeaderLength || length > policy.MaximumBytes)
+                throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
+
+            int byteCount = (int)length;
+            if (readBuffer == null)
             {
-                if (stream.Length < HeaderLength || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
-                byte[] bytes = new byte[(int)stream.Length]; int offset = 0;
-                while (offset < bytes.Length) { token.ThrowIfCancellationRequested(); int read = stream.Read(bytes, offset, bytes.Length - offset); if (read == 0) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save was truncated during reading."); offset += read; }
-                return DecodeBuffer(bytes, policy, slot, token, ownsBuffer: true);
+                readBuffer = new byte[byteCount];
             }
+            else if (readBuffer.Length < byteCount)
+            {
+                int growth = Math.Min(readBuffer.Length, policy.MaximumBytes - readBuffer.Length);
+                readBuffer = new byte[Math.Max(byteCount, readBuffer.Length + growth)];
+            }
+
+            int offset = 0;
+            while (offset < byteCount)
+            {
+                token.ThrowIfCancellationRequested();
+                int read = stream.Read(readBuffer, offset, byteCount - offset);
+                if (read == 0) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save was truncated during reading.");
+                offset += read;
+            }
+
+            return DecodeBuffer(readBuffer, byteCount, policy, slot, token, ownsBuffer: true);
         }
 
         /// <summary>Checks an expected local revision under the cooperative profile lock, including reviewed absence.</summary>
@@ -208,25 +243,26 @@ namespace Geurts.GameForge.SaveLoad
 
         /// <summary>Validates complete bounded slot bytes without writing files or touching gameplay.</summary>
         internal static SaveEnvelope DecodeBytes(byte[] bytes, SavePolicy policy, string slot, CancellationToken token)
-            => DecodeBuffer(bytes, policy, slot, token, ownsBuffer: false);
+            => DecodeBuffer(bytes, bytes?.Length ?? 0, policy, slot, token, ownsBuffer: false);
 
         /// <summary>Validates a bounded gameplay envelope and decodes its UTF-8 payload.</summary>
-        /// <param name="bytes">The complete serialized save.</param>
+        /// <param name="bytes">The buffer containing the serialized save.</param>
+        /// <param name="byteCount">The exact file length, independent of the buffer's spare capacity.</param>
         /// <param name="policy">The validated profile that bounds the payload.</param>
         /// <param name="slot">The requested slot identity.</param>
         /// <param name="token">Cancellation for validation and decoding.</param>
         /// <param name="ownsBuffer">Whether the file store exclusively owns the input buffer.</param>
         /// <returns>The validated envelope for the requested profile and slot.</returns>
-        private static SaveEnvelope DecodeBuffer(byte[] bytes, SavePolicy policy, string slot, CancellationToken token, bool ownsBuffer)
+        private static SaveEnvelope DecodeBuffer(byte[] bytes, int byteCount, SavePolicy policy, string slot, CancellationToken token, bool ownsBuffer)
         {
-            if (bytes == null || bytes.Length < HeaderLength || bytes.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
+            if (bytes == null || byteCount < HeaderLength || byteCount > bytes.Length || byteCount > policy.MaximumBytes)
+                throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
             byte[] payload;
             int length;
             int payloadOffset;
-            using (var stream = new MemoryStream(bytes, false))
+            using (var stream = new MemoryStream(bytes, 0, byteCount, false))
             using (var reader = new BinaryReader(stream, _utf8, true))
             {
-                if (stream.Length < HeaderLength || stream.Length > policy.MaximumBytes) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
                 if (!reader.ReadBytes(_magic.Length).SequenceEqual(_magic)) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save header is invalid; bytes were retained.");
                 length = reader.ReadInt32();
                 byte[] expected = reader.ReadBytes(ChecksumLength);
