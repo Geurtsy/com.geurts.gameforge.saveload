@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.8
+
+- Read and write version-one save headers directly, preserving the existing checksum and byte format.
+- Route active validation through the current nonvisual checks and label the starter procedure as historical.
+
 ## 0.6.7
 
 - Reuse the serialization buffer for the disk read that verifies each temporary save before commit. Keep the complete file validation and atomic replacement with backup.

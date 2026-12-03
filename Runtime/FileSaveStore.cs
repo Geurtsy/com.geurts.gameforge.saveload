@@ -1,5 +1,6 @@
 // IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -42,7 +43,8 @@ namespace Geurts.GameForge.SaveLoad
     {
         private const int ChecksumLength = 32;
         private static readonly byte[] _magic = Encoding.ASCII.GetBytes("GFGSAVE1");
-        private static readonly int HeaderLength = _magic.Length + sizeof(int) + ChecksumLength;
+        private static readonly int ChecksumOffset = _magic.Length + sizeof(int);
+        private static readonly int HeaderLength = ChecksumOffset + ChecksumLength;
         private static readonly UTF8Encoding _utf8 = new UTF8Encoding(false, true);
         private readonly string _root;
         private readonly Action _beforeCommit;
@@ -138,7 +140,7 @@ namespace Geurts.GameForge.SaveLoad
                 try
                 {
                     if (!SaveProfile.ValidId(id)) throw new SaveFailure(SAVE_STATUS.INVALID_REQUEST, "Filename is not a supported slot ID.");
-                    string backup = PathFor(policy, id, ".backup"); Guard(backup);
+                    string backup = Path.Combine(directory, id + ".backup"); Guard(backup);
                     hasBackup = File.Exists(backup);
                     var envelope = Decode(path, policy, id, token, ref readBuffer);
                     slots.Add(new SaveSlotInfo(id, SAVE_STATUS.SUCCEEDED, "Valid primary save.", envelope.Metadata, hasBackup));
@@ -174,12 +176,11 @@ namespace Geurts.GameForge.SaveLoad
             // Encode after the existing header, then write its checksum and length over the reserved bytes.
             byte[] bytes = new byte[HeaderLength + payloadLength];
             _utf8.GetBytes(json, 0, json.Length, bytes, HeaderLength);
-            using var stream = new MemoryStream(bytes, true);
-            using var writer = new BinaryWriter(stream, _utf8, true);
+            var header = bytes.AsSpan(0, HeaderLength);
+            _magic.AsSpan().CopyTo(header);
+            BinaryPrimitives.WriteInt32LittleEndian(header.Slice(_magic.Length, sizeof(int)), payloadLength);
             using var hash = SHA256.Create();
-            writer.Write(_magic);
-            writer.Write(payloadLength);
-            writer.Write(hash.ComputeHash(bytes, HeaderLength, payloadLength));
+            hash.ComputeHash(bytes, HeaderLength, payloadLength).AsSpan().CopyTo(header.Slice(ChecksumOffset, ChecksumLength));
             return bytes;
         }
 
@@ -270,24 +271,22 @@ namespace Geurts.GameForge.SaveLoad
         {
             if (bytes == null || byteCount < HeaderLength || byteCount > bytes.Length || byteCount > policy.MaximumBytes)
                 throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save length is invalid or exceeds the authored bound; bytes were retained.");
-            byte[] payload;
-            int length;
-            int payloadOffset;
-            using (var stream = new MemoryStream(bytes, 0, byteCount, false))
-            using (var reader = new BinaryReader(stream, _utf8, true))
-            {
-                if (!reader.ReadBytes(_magic.Length).SequenceEqual(_magic)) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save header is invalid; bytes were retained.");
-                length = reader.ReadInt32();
-                byte[] expected = reader.ReadBytes(ChecksumLength);
-                if (length != stream.Length - HeaderLength) throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save payload is truncated or has trailing bytes; bytes were retained.");
-                token.ThrowIfCancellationRequested();
-                // Provider-owned bytes need their own snapshot. The file read buffer already has a single owner.
-                payloadOffset = ownsBuffer ? (int)stream.Position : 0;
-                payload = ownsBuffer ? bytes : reader.ReadBytes(length);
-                using (var hash = SHA256.Create())
-                    if (!hash.ComputeHash(payload, payloadOffset, length).SequenceEqual(expected))
-                        throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save checksum differs; use an explicit backup load or another slot.");
-            }
+            var header = bytes.AsSpan(0, HeaderLength);
+            if (!header.Slice(0, _magic.Length).SequenceEqual(_magic))
+                throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save header is invalid; bytes were retained.");
+            int length = BinaryPrimitives.ReadInt32LittleEndian(header.Slice(_magic.Length, sizeof(int)));
+            if (length != byteCount - HeaderLength)
+                throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save payload is truncated or has trailing bytes; bytes were retained.");
+            token.ThrowIfCancellationRequested();
+
+            // Capture the checksum and snapshot provider-owned payloads before validation.
+            Span<byte> expected = stackalloc byte[ChecksumLength];
+            header.Slice(ChecksumOffset, ChecksumLength).CopyTo(expected);
+            int payloadOffset = ownsBuffer ? HeaderLength : 0;
+            byte[] payload = ownsBuffer ? bytes : bytes.AsSpan(HeaderLength, length).ToArray();
+            using (var hash = SHA256.Create())
+                if (!hash.ComputeHash(payload, payloadOffset, length).AsSpan().SequenceEqual(expected))
+                    throw new SaveFailure(SAVE_STATUS.CORRUPT, "Save checksum differs; use an explicit backup load or another slot.");
             SaveEnvelope envelope;
             try { envelope = JsonUtility.FromJson<SaveEnvelope>(_utf8.GetString(payload, payloadOffset, length)); }
             catch (Exception error) when (error is ArgumentException || error is DecoderFallbackException) { throw new SaveFailure(SAVE_STATUS.CORRUPT, "Invalid save payload: " + error.Message); }
