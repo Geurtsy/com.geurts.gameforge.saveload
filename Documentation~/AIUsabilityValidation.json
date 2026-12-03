@@ -1,9 +1,9 @@
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.3",
-  "testedSourceCommit": "9acd044f1c5e0c03ab4b1250d15adaf6b3525f76",
-  "commandmentsVersion": "0.81.77",
-  "commandmentsCommit": "114fffd9d796057dc8c3d6bab4daa6da22702480",
+  "packageVersion": "0.6.4",
+  "testedSourceCommit": "0d2531e9f00d509f0217885eed1689a5c55cc433",
+  "commandmentsVersion": "0.81.84",
+  "commandmentsCommit": "aaa5bb35eda2b23cd5172f59cea18866589a3ac5",
   "unityVersion": "6000.6.10f1",
   "publicationReady": true,
   "testedPackageSources": [
@@ -16,17 +16,17 @@
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.48.23",
+      "version": "0.49.0",
       "source": "git",
-      "commit": "9d7a0a6059ce04de026adfd6e023a3b8094db20b",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#9d7a0a6059ce04de026adfd6e023a3b8094db20b"
+      "commit": "93f20e354820331be2a2670d1f32f17609ece239",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#93f20e354820331be2a2670d1f32f17609ece239"
     },
     {
       "packageId": "com.geurts.gameforge.saveload",
-      "version": "0.6.3",
+      "version": "0.6.4",
       "source": "git",
-      "commit": "9acd044f1c5e0c03ab4b1250d15adaf6b3525f76",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#9acd044f1c5e0c03ab4b1250d15adaf6b3525f76"
+      "commit": "0d2531e9f00d509f0217885eed1689a5c55cc433",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#0d2531e9f00d509f0217885eed1689a5c55cc433"
     }
   ],
   "localDependencyProfile": {
@@ -34,7 +34,7 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 48,
+  "passed": 49,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
@@ -55,6 +55,7 @@
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(True)",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleRemoteReviewPreservesBothCopies(False)",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.UnknownWriteBlocksRetryAndPreservesLocal",
+    "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.AutosaveWaitsOnlyWhileTheBindingCanSave",
     "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.CollapsedStarterSectionsRetainScopeIconsAndReadOnlyControls",
     "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.IndependentEmbeddedRebuildSuppressesPackageActionsWithoutChangingStandalone",
     "Geurts.GameForge.SaveLoad.Tests.SaveLoadStarterTests.LifecycleWaitsForGodAndLeavesProjectContentUnchanged",
@@ -104,7 +105,7 @@
     "profile": "Windows batch-mode Editor test fixture",
     "scope": "Complete resolved native Unity Roslyn response closure for the isolated fixture. Replaced response outputs and references with replayed assemblies, retained native flags/analyzers, and treated all compiler warnings as errors with default diagnostics.",
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
-    "testedSourceCommit": "9acd044f1c5e0c03ab4b1250d15adaf6b3525f76",
+    "testedSourceCommit": "0d2531e9f00d509f0217885eed1689a5c55cc433",
     "diagnostics": 0,
     "inputsUnchanged": true,
     "verifiedInputCount": 1808,
@@ -370,98 +371,21 @@
     "missing": 0,
     "syntaxErrors": 0
   },
-  "saveEncodingPerformance": {
-    "scope": "Matched warmed Windows Unity Editor tests of the actual save encoder with fixed 256 KiB and 1 MiB ASCII participant payloads and multibyte metadata. Three eight-call samples count current-thread managed allocation events. Timing runs separately and each profile uses a positive allocation control. Removed buffer bytes are derived from the released payload array and stream backing-array capacities and exclude object headers or other allocations. The measured work includes JSON encoding, UTF-8 and checksum, excluding file I/O, gameplay provider work and any consumer-level memory or frame-time measurements.",
-    "baselineCommit": "29398aae6b1d0be8359656d099048d422256d3f6",
-    "probeSha256": "a4615590568bf64d6378f445ec0410573f4354c84cc412d0472c5d093aebd60d",
-    "samples": [
-      {
-        "payloadCharacters": 262144,
-        "fileBytes": 262400,
-        "matchingFileSha256": "22baec343633f922cfb4632ebc7bbc7e46bd88683332e889830dacc87093a462",
-        "removedPayloadBufferBytesPerEncode": 524756,
-        "baseline": {
-          "payloadCharacters": 262144,
-          "fileBytes": 262400,
-          "positiveControl": 1,
-          "sha256": "22baec343633f922cfb4632ebc7bbc7e46bd88683332e889830dacc87093a462",
-          "elapsed": [
-            1356892,
-            1397341,
-            1467478
-          ],
-          "allocationEvents": [
-            128,
-            128,
-            128
-          ],
-          "medianMillisecondsPerEncode": 17.4667625,
-          "medianAllocationEventsPerEncode": 16.0
-        },
-        "candidate": {
-          "payloadCharacters": 262144,
-          "fileBytes": 262400,
-          "positiveControl": 1,
-          "sha256": "22baec343633f922cfb4632ebc7bbc7e46bd88683332e889830dacc87093a462",
-          "elapsed": [
-            1669105,
-            1389792,
-            1378403
-          ],
-          "allocationEvents": [
-            112,
-            112,
-            112
-          ],
-          "medianMillisecondsPerEncode": 17.3724,
-          "medianAllocationEventsPerEncode": 14.0
-        }
-      },
-      {
-        "payloadCharacters": 1048576,
-        "fileBytes": 1048832,
-        "matchingFileSha256": "15cdf3aa373f7439f14df9569f1292a161e5ac57bdb96927798c2cc075241a46",
-        "removedPayloadBufferBytesPerEncode": 2097620,
-        "baseline": {
-          "payloadCharacters": 1048576,
-          "fileBytes": 1048832,
-          "positiveControl": 1,
-          "sha256": "15cdf3aa373f7439f14df9569f1292a161e5ac57bdb96927798c2cc075241a46",
-          "elapsed": [
-            6003542,
-            5825243,
-            5680017
-          ],
-          "allocationEvents": [
-            128,
-            128,
-            128
-          ],
-          "medianMillisecondsPerEncode": 72.8155375,
-          "medianAllocationEventsPerEncode": 16.0
-        },
-        "candidate": {
-          "payloadCharacters": 1048576,
-          "fileBytes": 1048832,
-          "positiveControl": 1,
-          "sha256": "15cdf3aa373f7439f14df9569f1292a161e5ac57bdb96927798c2cc075241a46",
-          "elapsed": [
-            5880009,
-            5889019,
-            6164990
-          ],
-          "allocationEvents": [
-            112,
-            112,
-            112
-          ],
-          "medianMillisecondsPerEncode": 73.6127375,
-          "medianAllocationEventsPerEncode": 14.0
-        }
-      }
+  "autosaveTimer": {
+    "basis": "Exact source removes the frame callback. Play Mode exercises the actual coroutine using a controlled God capability.",
+    "removedFrameCallbacks": 1,
+    "baselineCommit": "5b98eb816ad02f6798a454032de8115889eebc26",
+    "checks": [
+      "zero interval schedules nothing",
+      "explicit save remains available",
+      "unscaled deadline at time scale zero",
+      "busy operation releases wait and cannot overlap",
+      "cancel and failure stop the wait",
+      "explicit resume rearms",
+      "disable releases the wait and suppresses later saves"
     ]
   },
   "limits": [
-    "The actual Editor fixture covers local file persistence, controlled cloud safeguards and the gameplay recipe. A native Steam account and standalone player performance were outside this test."
+    "Standalone builds, whole-frame performance and consumer adoption remain outside this Editor and Play Mode fixture."
   ]
 }
