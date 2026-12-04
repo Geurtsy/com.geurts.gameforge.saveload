@@ -116,7 +116,7 @@
   ],
   "validation": {
     "unityVersion": "6000.6.10f1",
-    "scope": "Unity 6000.6.10f1 exact Git Editor fixture shared with the other two candidates, owning integration recipe and default compiler diagnostics.",
+    "scope": "Unity 6000.6.10f1 exact Git canonical revision measurements, verified local preservation, controlled cloud review and backup validation and zero default compiler diagnostics.",
     "unverified": [
       "Real Steam login/server sync, second-device cloud acceptance and new Windows player/IL2CPP qualification."
     ]
