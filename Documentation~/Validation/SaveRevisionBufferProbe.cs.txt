@@ -1,0 +1,190 @@
+// IMPORTANT: This script must comply with GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsTechnicalTechnique.md and folder placement rules in GeurtsGameForgeCommandments/GeurtsTechniques/GeurtsFolderStructureTechnique.md.
+using System;
+using System.Buffers.Binary;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using NUnit.Framework;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace Geurts.GameForge.SaveLoad.Tests
+{
+    /// <summary>Verifies canonical save revisions and profiles the operation on disposable file-backed listings.</summary>
+    public sealed class SaveRevisionBufferProbe
+    {
+        private const int HeaderBytes = 44;
+        private const int Calls = 4;
+        private const int Capacity = 2048;
+        private const BindingFlags InstancePrivate = BindingFlags.Instance | BindingFlags.NonPublic;
+        private const BindingFlags StaticPrivate = BindingFlags.Static | BindingFlags.NonPublic;
+
+        /// <summary>Tests that alternate valid envelopes retain the same canonical revision and bytes on disk.</summary>
+        [Test]
+        public void CanonicalRevisionIgnoresSpareCapacityAndAllowsGrowth()
+        {
+            using var fixture = new RevisionFixture();
+            var envelope = fixture.CreateEnvelope(32);
+            byte[] canonical = FileSaveStore.Encode(envelope, fixture.Policy.MaximumBytes);
+            string revision = FileSaveStore.Hash(canonical);
+            string text = Encoding.UTF8.GetString(canonical, HeaderBytes, canonical.Length - HeaderBytes);
+            Assert.That(fixture.Store.Revision(fixture.Policy, "slot", CancellationToken.None), Is.EqualTo("missing"));
+
+            string extended = text.Insert(1, "  \"ignoredField\": \"This space must not be hashed.\", ");
+            Assert.That(text.Contains(",\"cheatsEnabled\":false"), Is.True);
+            string shortened = text.Replace(",\"cheatsEnabled\":false", "");
+            byte[] extendedBytes = Frame(extended);
+            byte[] shortenedBytes = Frame(shortened);
+            Assert.That(extendedBytes.Length, Is.GreaterThan(canonical.Length));
+            Assert.That(shortenedBytes.Length, Is.LessThan(canonical.Length));
+            foreach (var alternate in new[] { extendedBytes, shortenedBytes })
+            {
+                File.WriteAllBytes(fixture.Path, alternate);
+                Assert.That(fixture.Store.Revision(fixture.Policy, "slot", CancellationToken.None), Is.EqualTo(revision));
+                fixture.Store.CheckRevision(fixture.Policy, "slot", revision, CancellationToken.None);
+                CollectionAssert.AreEqual(alternate, File.ReadAllBytes(fixture.Path));
+            }
+
+            envelope.progress = "different durable progress";
+            byte[] changed = FileSaveStore.Encode(envelope, fixture.Policy.MaximumBytes);
+            File.WriteAllBytes(fixture.Path, changed);
+            var conflict = Assert.Throws<SaveFailure>(() =>
+                fixture.Store.CheckRevision(fixture.Policy, "slot", revision, CancellationToken.None));
+            Assert.That(conflict.Status, Is.EqualTo(SAVE_STATUS.CONFLICT));
+            CollectionAssert.AreEqual(changed, File.ReadAllBytes(fixture.Path));
+        }
+
+        /// <summary>Measures seven alternating pairs against the previous revision expression on the same candidate runtime.</summary>
+        [Test]
+        public void MeasuresFileBackedRevisionBufferReuse()
+        {
+            using var fixture = new RevisionFixture();
+            var envelope = fixture.CreateEnvelope(1048576);
+            byte[] original = FileSaveStore.Encode(envelope, fixture.Policy.MaximumBytes);
+            string expected = FileSaveStore.Hash(original);
+            File.WriteAllBytes(fixture.Path, original);
+            var locate = (Func<SavePolicy, string, string, string>)typeof(FileSaveStore)
+                .GetMethod("PathFor", InstancePrivate).CreateDelegate(typeof(Func<SavePolicy, string, string, string>), fixture.Store);
+            var decode = (Func<string, SavePolicy, string, CancellationToken, SaveEnvelope>)typeof(FileSaveStore).GetMethod("Decode",
+                StaticPrivate, null, new[] { typeof(string), typeof(SavePolicy), typeof(string), typeof(CancellationToken) }, null)
+                .CreateDelegate(typeof(Func<string, SavePolicy, string, CancellationToken, SaveEnvelope>));
+            Func<string> baseline = () =>
+            {
+                string path = locate(fixture.Policy, "slot", ".save");
+                if (!File.Exists(path)) return "missing";
+                return FileSaveStore.Hash(FileSaveStore.Encode(decode(path, fixture.Policy, "slot", CancellationToken.None), fixture.Policy.MaximumBytes));
+            };
+            Func<string> current = () => fixture.Store.Revision(fixture.Policy, "slot", CancellationToken.None);
+            for (int warmup = 0; warmup < 3; warmup++)
+            {
+                Assert.That(baseline(), Is.EqualTo(expected));
+                Assert.That(current(), Is.EqualTo(expected));
+            }
+            using (var positive = Record())
+            {
+                GC.KeepAlive(new byte[original.Length]);
+                positive.Stop();
+                Assert.That(positive.Valid && positive.Count > 0, Is.True);
+
+            }
+
+            for (int sample = 0; sample < 7; sample++)
+            {
+                if (sample % 2 == 0)
+                {
+                    Measure(baseline, expected, original.Length, "baseline", sample);
+                    Measure(current, expected, original.Length, "candidate", sample);
+                }
+                else
+                {
+                    Measure(current, expected, original.Length, "candidate", sample);
+                    Measure(baseline, expected, original.Length, "baseline", sample);
+                }
+            }
+            CollectionAssert.AreEqual(original, File.ReadAllBytes(fixture.Path));
+        }
+
+        /// <summary>Records a complete batch of disk reads and hashes on the executing Editor thread.</summary>
+        /// <param name="operation">The baseline or candidate revision action.</param>
+        /// <param name="expected">The canonical digest expected from every read.</param>
+        /// <param name="fileLength">The size of the canonical file in this workload.</param>
+        /// <param name="role">Which revision implementation the sample observes.</param>
+        /// <param name="sample">The matching iteration number.</param>
+        private static void Measure(Func<string> operation, string expected, int fileLength, string role, int sample)
+        {
+            using var recorder = Record();
+            long start = Stopwatch.GetTimestamp();
+            for (int call = 0; call < Calls; call++)
+                if (operation() != expected) throw new InvalidOperationException("Revision changed.");
+            long elapsed = Stopwatch.GetTimestamp() - start;
+            recorder.Stop();
+            Assert.That(recorder.Valid && recorder.Count > 0 && recorder.Count < Capacity, Is.True);
+            TestContext.WriteLine(FormattableString.Invariant(
+                $"save-revision,{role},{sample},{Calls},{fileLength},{recorder.Count},{elapsed},{Stopwatch.Frequency}"));
+        }
+
+        /// <summary>Starts the allocation marker with a bounded capacity on the current Editor thread.</summary>
+        /// <returns>The recorder owned by one calibrated workload.</returns>
+        private static ProfilerRecorder Record() => ProfilerRecorder.StartNew(
+            ProfilerCategory.Internal, "GC.Alloc", Capacity, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+
+        /// <summary>Constructs a valid version-one test frame from a noncanonical JSON payload.</summary>
+        /// <param name="text">The alternate JSON storage representation.</param>
+        /// <returns>The complete framed input with matching payload checksum.</returns>
+        private static byte[] Frame(string text)
+        {
+            byte[] payload = Encoding.UTF8.GetBytes(text);
+            var frame = new byte[HeaderBytes + payload.Length];
+            Encoding.ASCII.GetBytes("GFGSAVE1").CopyTo(frame, 0);
+            BinaryPrimitives.WriteInt32LittleEndian(frame.AsSpan(8, 4), payload.Length);
+            using var checksum = SHA256.Create();
+            checksum.ComputeHash(payload).CopyTo(frame, 12);
+            payload.CopyTo(frame, HeaderBytes);
+            return frame;
+        }
+
+        /// <summary>Owns a temporary directory beneath the explicitly marked validation project.</summary>
+        private sealed class RevisionFixture : IDisposable
+        {
+            private readonly string _root;
+            private readonly SaveProfile _profile;
+            internal SavePolicy Policy { get; }
+            internal FileSaveStore Store { get; }
+            internal string Path { get; }
+
+            /// <summary>Creates a bounded save profile and its private temporary file destination.</summary>
+            internal RevisionFixture()
+            {
+                Assert.That(Application.isBatchMode && File.Exists("SaveSlotValidation.marker"), Is.True);
+                _root = System.IO.Path.GetFullPath(System.IO.Path.Combine("Temp", "SaveRevisionProbe", Guid.NewGuid().ToString("N")));
+                _profile = ScriptableObject.CreateInstance<SaveProfile>();
+                _profile.Configure("fixture", new[] { "state" });
+                Policy = _profile.Freeze();
+                string directory = System.IO.Path.Combine(_root, Policy.Id);
+                Directory.CreateDirectory(directory);
+                Path = System.IO.Path.Combine(directory, "slot.save");
+                Store = new FileSaveStore(_root);
+            }
+
+            /// <summary>Creates a deterministic save envelope with one authored participant payload.</summary>
+            /// <param name="size">The participant payload length in characters.</param>
+            /// <returns>The complete input for the fixture profile.</returns>
+            internal SaveEnvelope CreateEnvelope(int size) => new SaveEnvelope
+            {
+                profileId = Policy.Id, slotId = "slot", savedUtc = "2026-01-01T00:00:00.0000000Z",
+                progress = "fixture", sessionId = "fixture", cheatsEnabled = false,
+                parts = new[] { new SavePart { id = "state", data = new string('p', size), version = 1 } }
+            };
+
+            /// <summary>Releases fixture-owned metadata and removes only this disposable directory.</summary>
+            public void Dispose()
+            {
+                UnityEngine.Object.DestroyImmediate(_profile);
+                if (Directory.Exists(_root)) Directory.Delete(_root, true);
+            }
+        }
+    }
+}

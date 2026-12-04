@@ -1,44 +1,32 @@
 {
   "packageId": "com.geurts.gameforge.saveload",
-  "packageVersion": "0.6.13",
-  "testedSourceCommit": "6df81f43c6f0c0807d849a76693e961b8d5255b2",
+  "packageVersion": "0.6.14",
+  "testedSourceCommit": "af319b13732c210c054a0ce1f911bd5fb1655622",
+  "commandmentsVersion": "0.81.177",
+  "commandmentsCommit": "bd99d3eed942f475bee32759f9189412a487205a",
   "unityVersion": "6000.6.10f1",
   "publicationReady": true,
   "testedPackageSources": [
     {
       "packageId": "com.geurts.gameforge.compatibility",
-      "version": "0.6.5",
+      "version": "0.6.7",
       "source": "git",
-      "commit": "b71b492ec1c7299789014e7c4c99c6cdbfd40d28",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#b71b492ec1c7299789014e7c4c99c6cdbfd40d28"
-    },
-    {
-      "packageId": "com.geurts.gameforge.diagnostics",
-      "version": "0.11.22",
-      "source": "git",
-      "commit": "e24b823ebfab9fe7fa4b0971d15ad7268603376a",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.diagnostics.git#e24b823ebfab9fe7fa4b0971d15ad7268603376a"
+      "commit": "74bd89d3558e3c0097e391abbddeba9ef27074d8",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.compatibility.git#74bd89d3558e3c0097e391abbddeba9ef27074d8"
     },
     {
       "packageId": "com.geurts.gameforge.god",
-      "version": "0.50.4",
+      "version": "0.50.6",
       "source": "git",
-      "commit": "5c43ee19291ebd958ed52d3a3ea87e9508bb7f20",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#5c43ee19291ebd958ed52d3a3ea87e9508bb7f20"
-    },
-    {
-      "packageId": "com.geurts.gameforge.objectpooling",
-      "version": "0.9.9",
-      "source": "git",
-      "commit": "97e7c64d846ca660bd73b26afcfb8fbe3430038d",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.objectpooling.git#97e7c64d846ca660bd73b26afcfb8fbe3430038d"
+      "commit": "b9a82da8134626de44ed0f131fe5ec94449003f4",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.god.git#b9a82da8134626de44ed0f131fe5ec94449003f4"
     },
     {
       "packageId": "com.geurts.gameforge.saveload",
-      "version": "0.6.13",
+      "version": "0.6.14",
       "source": "git",
-      "commit": "6df81f43c6f0c0807d849a76693e961b8d5255b2",
-      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#6df81f43c6f0c0807d849a76693e961b8d5255b2"
+      "commit": "af319b13732c210c054a0ce1f911bd5fb1655622",
+      "gitUrl": "https://github.com/Geurtsy/com.geurts.gameforge.saveload.git#af319b13732c210c054a0ce1f911bd5fb1655622"
     }
   ],
   "localDependencyProfile": {
@@ -47,327 +35,340 @@
     "com.unity.test-framework": "1.8.1-geurts.1",
     "com.unity.ugui": "2.6.3-geurts.1"
   },
-  "passed": 10,
+  "passed": 11,
   "failed": 0,
   "skipped": 0,
   "passedTests": [
     "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"account\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"provider\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.IdentityAndLifetimeChangesRejectReview(\"generation\")",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ImportCommitFencePreservesLocal",
     "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.ReviewedSlotRoundTripPreservesBackupAndExplicitLoad",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CancellationBeforeCommitRetainsPrimary",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(True)",
+    "Geurts.GameForge.SaveLoad.Tests.SaveCloudTests.StaleLocalReviewPreservesBothCopies(False)",
     "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.CorruptionIsReportedWithoutResetAndBackupRemainsAvailable",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Café 水 🌊\")",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.EncodingMatchesTheReleasedFormatAtTheSizeLimit(\"Chapter 2\")",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.InterruptedWritePreservesLastValidSaveAndBackup",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.ListingValidatesLaterSlotsAfterChecksumMismatch",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OverwriteWritesOnlyTheNewFileAndRetainsThePreviousPrimary(16384,4096)",
-    "Geurts.GameForge.SaveLoad.Tests.SavePersistenceTests.OverwriteWritesOnlyTheNewFileAndRetainsThePreviousPrimary(4096,16384)"
+    "Geurts.GameForge.SaveLoad.Tests.SaveRevisionBufferProbe.CanonicalRevisionIgnoresSpareCapacityAndAllowsGrowth",
+    "Geurts.GameForge.SaveLoad.Tests.SaveRevisionBufferProbe.MeasuresFileBackedRevisionBufferReuse"
   ],
   "examplesCompiled": true,
   "integrationRecipes": [
     {
       "source": "Tools~/Examples/GameplayExample.cs",
       "compiled": true,
-      "failed": 0,
-      "skipped": 0,
       "passedTests": [
         "Geurts.GameForge.Examples.Tests.SaveLoadIntegrationRecipeTests.ScoreRoundTripFailureAndCleanup"
-      ]
+      ],
+      "failed": 0,
+      "skipped": 0
     }
   ],
   "compilerQualification": {
     "diagnosticPolicyVersion": "native-default-diagnostics-v1",
+    "testedSourceCommit": "af319b13732c210c054a0ce1f911bd5fb1655622",
     "unityVersion": "6000.6.10f1",
-    "testedSourceCommit": "6df81f43c6f0c0807d849a76693e961b8d5255b2",
     "diagnostics": 0,
     "inputsUnchanged": true,
+    "diagnosticPolicyCopiesUnchanged": true,
+    "qualifierPackageCommit": "74bd89d3558e3c0097e391abbddeba9ef27074d8",
     "assemblies": [
       {
         "assembly": "com.rlabrecque.steamworks.net.editor",
-        "sourceCount": 5,
         "diagnostics": 0,
+        "sourceCount": 5,
         "ownerSources": []
       },
       {
         "assembly": "com.rlabrecque.steamworks.net",
-        "sourceCount": 108,
         "diagnostics": 0,
+        "sourceCount": 108,
         "ownerSources": []
       },
       {
         "assembly": "Geurts.GameForge.Compatibility.Editor",
+        "diagnostics": 0,
         "sourceCount": 7,
-        "diagnostics": 0,
-        "ownerSources": []
-      },
-      {
-        "assembly": "Geurts.GameForge.Diagnostics.EditModeTests",
-        "sourceCount": 13,
-        "diagnostics": 0,
-        "ownerSources": []
-      },
-      {
-        "assembly": "Geurts.GameForge.Diagnostics.Editor",
-        "sourceCount": 11,
-        "diagnostics": 0,
-        "ownerSources": []
-      },
-      {
-        "assembly": "Geurts.GameForge.Diagnostics.PlayModeTests",
-        "sourceCount": 1,
-        "diagnostics": 0,
-        "ownerSources": []
-      },
-      {
-        "assembly": "Geurts.GameForge.Diagnostics.Runtime",
-        "sourceCount": 30,
-        "diagnostics": 0,
         "ownerSources": []
       },
       {
         "assembly": "Geurts.GameForge.God.Editor",
-        "sourceCount": 79,
         "diagnostics": 0,
+        "sourceCount": 79,
         "ownerSources": []
       },
       {
         "assembly": "Geurts.GameForge.God",
+        "diagnostics": 0,
         "sourceCount": 27,
-        "diagnostics": 0,
-        "ownerSources": []
-      },
-      {
-        "assembly": "Geurts.GameForge.ObjectPooling.Editor",
-        "sourceCount": 5,
-        "diagnostics": 0,
-        "ownerSources": []
-      },
-      {
-        "assembly": "Geurts.GameForge.ObjectPooling.Editor.Tests",
-        "sourceCount": 7,
-        "diagnostics": 0,
-        "ownerSources": []
-      },
-      {
-        "assembly": "Geurts.GameForge.ObjectPooling",
-        "sourceCount": 11,
-        "diagnostics": 0,
-        "ownerSources": []
-      },
-      {
-        "assembly": "Geurts.GameForge.ObjectPooling.TestHooks",
-        "sourceCount": 2,
-        "diagnostics": 0,
         "ownerSources": []
       },
       {
         "assembly": "Geurts.GameForge.SaveLoad.Editor",
-        "sourceCount": 3,
         "diagnostics": 0,
-        "ownerSources": [
-          "Editor/SaveLoadAuthoring.cs",
-          "Editor/SaveLoadAutomationProvider.cs",
-          "Editor/SaveLoadWindow.cs"
-        ]
+        "sourceCount": 3,
+        "ownerSources": []
       },
       {
         "assembly": "Geurts.GameForge.SaveLoad.Editor.Tests",
-        "sourceCount": 6,
         "diagnostics": 0,
+        "sourceCount": 7,
         "ownerSources": [
-          "Tests/Editor/SaveCloudTests.cs",
-          "Tests/Editor/SaveLoadStarterTests.cs",
-          "Tests/Editor/SavePersistenceTests.cs",
           "Tools~/Examples/AutomationExample.cs",
+          "Tools~/Examples/GameplayExample.cs",
           "Tools~/Examples/GameIntegrationRecipeTests.cs",
-          "Tools~/Examples/GameplayExample.cs"
+          "Tests/Editor/SavePersistenceTests.cs",
+          "Tests/Editor/SaveCloudTests.cs"
         ]
       },
       {
         "assembly": "Geurts.GameForge.SaveLoad",
-        "sourceCount": 12,
         "diagnostics": 0,
+        "sourceCount": 12,
         "ownerSources": [
-          "Runtime/AssemblyInfo.cs",
           "Runtime/FileSaveStore.cs",
-          "Runtime/SaveCloudBinding.cs",
-          "Runtime/SaveCloudContracts.cs",
-          "Runtime/SaveCloudService.cs",
-          "Runtime/SaveContracts.cs",
-          "Runtime/SaveLoadBinding.cs",
           "Runtime/SaveLoadBrick.cs",
-          "Runtime/SaveLoadService.cs",
-          "Runtime/SaveProfile.cs",
-          "Runtime/SavedTransformParticipant.cs",
-          "Runtime/SavedValueParticipant.cs"
+          "Runtime/SaveCloudService.cs",
+          "Runtime/SaveCloudContracts.cs",
+          "Runtime/SaveProfile.cs"
         ]
       },
       {
         "assembly": "QFSW.QC.Demo",
-        "sourceCount": 4,
         "diagnostics": 0,
+        "sourceCount": 4,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.Editor",
-        "sourceCount": 8,
         "diagnostics": 0,
+        "sourceCount": 8,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.Editor.Tools",
-        "sourceCount": 1,
         "diagnostics": 0,
+        "sourceCount": 1,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.Extras",
-        "sourceCount": 19,
         "diagnostics": 0,
+        "sourceCount": 19,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.Grammar",
-        "sourceCount": 15,
         "diagnostics": 0,
+        "sourceCount": 15,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.Parsers",
-        "sourceCount": 19,
         "diagnostics": 0,
+        "sourceCount": 19,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.QGUI",
-        "sourceCount": 3,
         "diagnostics": 0,
+        "sourceCount": 3,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC",
-        "sourceCount": 114,
         "diagnostics": 0,
+        "sourceCount": 114,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.ScanRules",
-        "sourceCount": 2,
         "diagnostics": 0,
+        "sourceCount": 2,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.Serializers",
-        "sourceCount": 13,
         "diagnostics": 0,
+        "sourceCount": 13,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.Suggestors",
-        "sourceCount": 11,
         "diagnostics": 0,
+        "sourceCount": 11,
         "ownerSources": []
       },
       {
         "assembly": "QFSW.QC.UI",
-        "sourceCount": 5,
         "diagnostics": 0,
+        "sourceCount": 5,
         "ownerSources": []
       },
       {
         "assembly": "Unity.InputSystem.DocCodeSamples",
-        "sourceCount": 3,
         "diagnostics": 0,
+        "sourceCount": 3,
         "ownerSources": []
       },
       {
         "assembly": "Unity.InputSystem.ForUI.Editor",
-        "sourceCount": 2,
         "diagnostics": 0,
+        "sourceCount": 2,
         "ownerSources": []
       },
       {
         "assembly": "Unity.InputSystem.ForUI",
-        "sourceCount": 2,
         "diagnostics": 0,
+        "sourceCount": 2,
         "ownerSources": []
       },
       {
         "assembly": "Unity.InputSystem",
-        "sourceCount": 428,
         "diagnostics": 0,
+        "sourceCount": 428,
         "ownerSources": []
       },
       {
         "assembly": "Unity.InputSystem.TestFramework",
-        "sourceCount": 7,
         "diagnostics": 0,
+        "sourceCount": 7,
         "ownerSources": []
       },
       {
         "assembly": "Unity.InternalAPIEngineBridge.004",
-        "sourceCount": 3,
         "diagnostics": 0,
+        "sourceCount": 3,
         "ownerSources": []
       },
       {
         "assembly": "Unity.TextMeshPro.Editor",
-        "sourceCount": 55,
         "diagnostics": 0,
+        "sourceCount": 55,
         "ownerSources": []
       },
       {
         "assembly": "Unity.TextMeshPro",
-        "sourceCount": 59,
         "diagnostics": 0,
+        "sourceCount": 59,
         "ownerSources": []
       },
       {
         "assembly": "UnityEditor.TestRunner",
-        "sourceCount": 247,
         "diagnostics": 0,
+        "sourceCount": 247,
         "ownerSources": []
       },
       {
         "assembly": "UnityEditor.UI.Analytics",
-        "sourceCount": 3,
         "diagnostics": 0,
+        "sourceCount": 3,
         "ownerSources": []
       },
       {
         "assembly": "UnityEditor.UI",
-        "sourceCount": 42,
         "diagnostics": 0,
+        "sourceCount": 42,
         "ownerSources": []
       },
       {
         "assembly": "UnityEngine.TestRunner",
-        "sourceCount": 148,
         "diagnostics": 0,
+        "sourceCount": 148,
         "ownerSources": []
       },
       {
         "assembly": "UnityEngine.UI",
-        "sourceCount": 89,
         "diagnostics": 0,
+        "sourceCount": 89,
         "ownerSources": []
       }
     ]
   },
-  "cohortQualification": {
-    "commandmentsCommit": "3758dd75274e9f00ed5d3f7db1d8f5324a9b22ad",
-    "packages": [
-      "com.geurts.gameforge.diagnostics",
-      "com.geurts.gameforge.objectpooling",
-      "com.geurts.gameforge.saveload"
-    ],
-    "testsInSharedFixture": 23,
-    "scope": "A single isolated Git-resolved Unity Editor fixture compiled and ran the owning checks for all three packages. The complete compiler response graph was replayed once with default diagnostics.",
-    "metadataAction": "Geurtsy/GeurtsGameForge_Commandments/Tools/GitHub/ValidateBrickMetadata@3758dd75274e9f00ed5d3f7db1d8f5324a9b22ad"
+  "canonicalRevisionValidation": {
+    "baselineCommit": "4e44f72bf4640e76257b21a62bdeb5520297f590",
+    "testedSourceCommit": "af319b13732c210c054a0ce1f911bd5fb1655622",
+    "fileBytes": 1048831,
+    "pairedSamples": 7,
+    "readsPerSample": 4,
+    "medians": {
+      "baseline": {
+        "allocationEvents": 1360,
+        "elapsedMilliseconds": 820.344
+      },
+      "candidate": {
+        "allocationEvents": 1356,
+        "elapsedMilliseconds": 816.3338
+      }
+    },
+    "samples": {
+      "baseline": [
+        {
+          "allocationEvents": 1360,
+          "elapsedMilliseconds": 820.344
+        },
+        {
+          "allocationEvents": 1360,
+          "elapsedMilliseconds": 831.5291
+        },
+        {
+          "allocationEvents": 1360,
+          "elapsedMilliseconds": 824.977
+        },
+        {
+          "allocationEvents": 1360,
+          "elapsedMilliseconds": 813.5927
+        },
+        {
+          "allocationEvents": 1360,
+          "elapsedMilliseconds": 795.6106
+        },
+        {
+          "allocationEvents": 1360,
+          "elapsedMilliseconds": 822.3217
+        },
+        {
+          "allocationEvents": 1360,
+          "elapsedMilliseconds": 803.3877
+        }
+      ],
+      "candidate": [
+        {
+          "allocationEvents": 1356,
+          "elapsedMilliseconds": 821.1615
+        },
+        {
+          "allocationEvents": 1356,
+          "elapsedMilliseconds": 816.3338
+        },
+        {
+          "allocationEvents": 1356,
+          "elapsedMilliseconds": 789.5783
+        },
+        {
+          "allocationEvents": 1356,
+          "elapsedMilliseconds": 799.6635
+        },
+        {
+          "allocationEvents": 1356,
+          "elapsedMilliseconds": 818.3989
+        },
+        {
+          "allocationEvents": 1356,
+          "elapsedMilliseconds": 939.4261
+        },
+        {
+          "allocationEvents": 1356,
+          "elapsedMilliseconds": 794.4795
+        }
+      ]
+    },
+    "managedAllocationEventsRemovedPerRead": 1,
+    "reusedBufferBytes": 1048831,
+    "probeSource": "Documentation~/Validation/SaveRevisionBufferProbe.cs.txt",
+    "scope": "Matched file-backed canonical revision reads in one warmed Unity 6000.6.10f1 Editor process. The baseline repeats the released decode-then-encode call using the same file store and serializer. GC.Alloc event counting was calibrated with an actual allocation. The reused buffer capacity follows the canonical file length."
   },
-  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.6.12.json",
+  "previousValidation": "Documentation~/History/AIUsabilityValidation-0.6.13.json",
   "limits": [
-    "Validation exercised the selected isolated Editor fixtures. Native services, player builds and installed consumer acceptance were outside its scope. Previous performance results retain their original evidence."
-  ],
-  "commandmentsVersion": "0.81.160",
-  "commandmentsCommit": "3758dd75274e9f00ed5d3f7db1d8f5324a9b22ad"
+    "The measurements cover local revision checks. Cloud behavior was exercised with a controlled provider and recorded identity and preservation checks."
+  ]
 }

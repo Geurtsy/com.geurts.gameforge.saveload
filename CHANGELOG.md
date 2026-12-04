@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.14
+
+- Reuse the local save read buffer when calculating the canonical revision for reviewed cloud actions.
+
 ## 0.6.13
 
 - Check committed Unity metadata in the existing release job using the shared Commandments action.
