@@ -266,12 +266,21 @@ namespace Geurts.GameForge.SaveLoad
         {
             string path = PathFor(policy, slot, ".save");
             if (!File.Exists(path)) return "missing";
-            return Hash(Encode(Decode(path, policy, slot, token), policy.MaximumBytes));
+            byte[] buffer = null;
+            var envelope = Decode(path, policy, slot, token, ref buffer);
+            int byteCount = Encode(envelope, policy.MaximumBytes, ref buffer);
+            return Hash(buffer, byteCount);
         }
 
         /// <summary>Hashes complete bytes for review comparisons, never as authentication.</summary>
-        internal static string Hash(byte[] bytes)
-        { using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
+        internal static string Hash(byte[] bytes) => Hash(bytes, bytes?.Length ?? 0);
+
+        /// <summary>Hashes only the canonical save bytes in a buffer that may have spare capacity.</summary>
+        /// <param name="bytes">The operation-owned byte buffer.</param>
+        /// <param name="byteCount">The exact number of bytes to include in the revision.</param>
+        /// <returns>The lowercase hexadecimal revision.</returns>
+        private static string Hash(byte[] bytes, int byteCount)
+        { using (var hash = SHA256.Create()) return BitConverter.ToString(hash.ComputeHash(bytes, 0, byteCount)).Replace("-", "").ToLowerInvariant(); }
 
         /// <summary>Validates complete bounded slot bytes without writing files or touching gameplay.</summary>
         internal static SaveEnvelope DecodeBytes(byte[] bytes, SavePolicy policy, string slot, CancellationToken token)
